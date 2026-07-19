@@ -23,3 +23,6 @@ build/
 # Logs
 *.log
 logs/
+
+# untracked submodule dir (not part of this repo)
+mission-control/
