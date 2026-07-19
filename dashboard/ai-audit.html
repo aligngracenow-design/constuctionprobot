@@ -1,0 +1,1001 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AgentForce.works — Hire AI Employees</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0a0a0f;
+  --surface: #13131a;
+  --surface2: #1a1a24;
+  --surface3: #22222e;
+  --border: #2a2a38;
+  --text: #e8e8ed;
+  --text2: #a0a0b0;
+  --text3: #6b6b7b;
+  --green: #22c55e;
+  --green2: #16a34a;
+  --green3: #064e1f;
+  --amber: #f59e0b;
+  --amber2: #92400e;
+  --red: #ef4444;
+  --blue: #3b82f6;
+  --purple: #8b5cf6;
+  --radius: 12px;
+  --radius-sm: 8px;
+  --radius-xs: 6px;
+  --font: 'Inter', system-ui, sans-serif;
+  --mono: 'JetBrains Mono', monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{font-family:var(--font);background:var(--bg);color:var(--text);line-height:1.6;min-height:100vh;overflow-x:hidden}
+body{background:radial-gradient(ellipse 80% 60% at 50% 0%, #0f1a12 0%, var(--bg) 60%)}
+
+.container{max-width:900px;margin:0 auto;padding:0 24px}
+
+/* Landing */
+.hero{padding:100px 0 60px;text-align:center;position:relative}
+.hero-badge{display:inline-flex;align-items:center;gap:8px;background:var(--green3);color:var(--green);border:1px solid rgba(34,197,94,0.2);border-radius:100px;padding:6px 16px;font-size:13px;font-weight:500;margin-bottom:32px;letter-spacing:0.02em}
+.hero-badge::before{content:'';width:8px;height:8px;background:var(--green);border-radius:50%;animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:0.5}}
+.hero h1{font-size:clamp(36px,6vw,64px);font-weight:900;line-height:1.08;letter-spacing:-0.03em;margin-bottom:24px}
+.hero h1 .green{color:var(--green)}
+.hero p{font-size:18px;color:var(--text2);max-width:600px;margin:0 auto 40px;line-height:1.7}
+.hero-cta{display:inline-flex;align-items:center;gap:10px;background:var(--green);color:#000;font-weight:700;font-size:16px;padding:16px 36px;border-radius:100px;border:none;cursor:pointer;transition:all .2s;text-decoration:none}
+.hero-cta:hover{background:var(--green2);transform:translateY(-1px);box-shadow:0 12px 40px rgba(34,197,94,0.25)}
+.hero-cta:active{transform:translateY(0)}
+.hero-arrow{margin-left:4px}
+.hero-meta{display:flex;gap:40px;justify-content:center;margin-top:48px;flex-wrap:wrap}
+.meta-item{text-align:center}
+.meta-item .num{font-size:28px;font-weight:800;font-family:var(--mono);color:var(--green)}
+.meta-item .label{font-size:13px;color:var(--text3);margin-top:4px}
+
+/* Steps indicator */
+.steps{display:flex;gap:4px;justify-content:center;margin-bottom:48px;flex-wrap:wrap}
+.step-dot{width:40px;height:4px;background:var(--surface3);border-radius:2px;transition:all .3s}
+.step-dot.active{background:var(--green);width:48px}
+.step-dot.done{background:var(--green2)}
+
+/* Cards */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:32px;margin-bottom:20px}
+.card h2{font-size:22px;font-weight:700;margin-bottom:8px;letter-spacing:-0.01em}
+.card .subtitle{color:var(--text2);font-size:14px;margin-bottom:24px}
+.card-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+
+/* Question */
+.question-block{margin-bottom:28px}
+.question-block:last-child{margin-bottom:0}
+.question-label{font-size:13px;font-weight:600;color:var(--text2);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:10px}
+.question-text{font-size:17px;font-weight:500;margin-bottom:16px;color:var(--text)}
+
+/* Options */
+.options{display:flex;flex-direction:column;gap:8px}
+.option{display:flex;align-items:center;gap:14px;padding:14px 18px;background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius-sm);cursor:pointer;transition:all .15s;font-size:15px}
+.option:hover{border-color:var(--green2);background:var(--surface3)}
+.option.selected{border-color:var(--green);background:var(--green3);color:var(--green)}
+.option-radio{width:20px;height:20px;border-radius:50%;border:2px solid var(--border);flex-shrink:0;transition:all .15s;display:flex;align-items:center;justify-content:center}
+.option.selected .option-radio{border-color:var(--green);background:var(--green)}
+.option.selected .option-radio::after{content:'';width:8px;height:8px;background:#000;border-radius:50%}
+.option-check{width:20px;height:20px;border-radius:4px;border:2px solid var(--border);flex-shrink:0;transition:all .15s;display:flex;align-items:center;justify-content:center;font-size:11px}
+.option.selected .option-check{border-color:var(--green);background:var(--green);color:#000}
+
+/* Text input */
+.text-input{width:100%;padding:14px 18px;background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius-sm);color:var(--text);font-family:var(--font);font-size:15px;outline:none;transition:border-color .15s}
+.text-input:focus{border-color:var(--green)}
+.text-input::placeholder{color:var(--text3)}
+
+/* Slider */
+.slider-group{display:flex;align-items:center;gap:16px}
+.slider-input{flex:1;-webkit-appearance:none;height:6px;background:var(--surface3);border-radius:3px;outline:none}
+.slider-input::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;background:var(--green);border-radius:50%;cursor:pointer;border:3px solid var(--bg)}
+.slider-value{font-family:var(--mono);font-size:14px;color:var(--green);min-width:50px;text-align:right}
+
+/* Buttons */
+.btn{display:inline-flex;align-items:center;gap:8px;padding:12px 28px;border-radius:100px;font-weight:600;font-size:15px;cursor:pointer;transition:all .15s;border:none;font-family:var(--font)}
+.btn-primary{background:var(--green);color:#000}
+.btn-primary:hover{background:var(--green2);box-shadow:0 8px 30px rgba(34,197,94,0.2)}
+.btn-secondary{background:var(--surface3);color:var(--text);border:1px solid var(--border)}
+.btn-secondary:hover{background:var(--border)}
+.btn-ghost{background:transparent;color:var(--text2);padding:12px 20px}
+.btn-ghost:hover{color:var(--text);background:var(--surface2)}
+.btn-row{display:flex;justify-content:space-between;align-items:center;margin-top:32px;gap:12px}
+
+/* Progress */
+.progress-wrap{margin-bottom:32px}
+.progress-bar{height:3px;background:var(--surface3);border-radius:2px;overflow:hidden}
+.progress-fill{height:100%;background:var(--green);border-radius:2px;transition:width .4s ease}
+.progress-text{font-size:12px;color:var(--text3);margin-top:8px;font-family:var(--mono)}
+
+/* Results */
+.results{display:none}
+.results.active{display:block}
+.result-hero{text-align:center;padding:60px 0 40px}
+.score-ring{width:140px;height:140px;border-radius:50%;border:4px solid var(--border);margin:0 auto 24px;display:flex;align-items:center;justify-content:center;position:relative}
+.score-ring svg{position:absolute;transform:rotate(-90deg)}
+.score-num{font-size:48px;font-weight:900;font-family:var(--mono);color:var(--green)}
+.result-tagline{font-size:20px;color:var(--text2);margin-bottom:8px}
+.result-title{font-size:32px;font-weight:800;letter-spacing:-0.02em}
+
+.section-title{font-size:15px;font-weight:700;color:var(--green);text-transform:uppercase;letter-spacing:0.1em;margin:40px 0 16px;display:flex;align-items:center;gap:10px}
+.section-title::before{content:'';width:24px;height:2px;background:var(--green);border-radius:1px}
+
+.insight-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:24px;margin-bottom:12px}
+.insight-card h4{font-size:15px;font-weight:600;margin-bottom:6px}
+.insight-card p{font-size:14px;color:var(--text2);line-height:1.6}
+.insight-card .tag{display:inline-block;padding:3px 10px;border-radius:100px;font-size:11px;font-weight:600;margin-bottom:10px}
+.tag-green{background:var(--green3);color:var(--green)}
+.tag-amber{background:var(--amber2);color:var(--amber)}
+.tag-blue{background:rgba(59,130,246,0.15);color:var(--blue)}
+.tag-purple{background:rgba(139,92,246,0.15);color:var(--purple)}
+
+.roadmap-step{display:flex;gap:16px;padding:20px 0;border-bottom:1px solid var(--border)}
+.roadmap-step:last-child{border-bottom:none}
+.roadmap-num{width:36px;height:36px;border-radius:50%;background:var(--surface3);display:flex;align-items:center;justify-content:center;font-weight:700;font-family:var(--mono);font-size:14px;flex-shrink:0}
+.roadmap-num.done{background:var(--green3);color:var(--green)}
+.roadmap-content h5{font-size:15px;font-weight:600;margin-bottom:4px}
+.roadmap-content p{font-size:13px;color:var(--text2)}
+.roadmap-roi{font-family:var(--mono);font-size:13px;color:var(--green);margin-top:6px}
+
+.agent-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:20px;display:flex;gap:16px;align-items:flex-start;margin-bottom:12px}
+.agent-icon{width:48px;height:48px;border-radius:var(--radius-sm);display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0}
+.agent-icon.green{background:var(--green3)}
+.agent-icon.blue{background:rgba(59,130,246,0.15)}
+.agent-icon.purple{background:rgba(139,92,246,0.15)}
+.agent-icon.amber{background:var(--amber2)}
+.agent-info h4{font-size:15px;font-weight:600;margin-bottom:4px}
+.agent-info p{font-size:13px;color:var(--text2);line-height:1.5}
+.agent-info .agent-cost{font-family:var(--mono);font-size:12px;color:var(--green);margin-top:6px}
+
+.cta-block{text-align:center;padding:60px 0}
+.cta-block h2{font-size:28px;font-weight:800;margin-bottom:12px;letter-spacing:-0.01em}
+.cta-block p{color:var(--text2);margin-bottom:32px}
+
+/* Footer */
+.footer{text-align:center;padding:40px 0;color:var(--text3);font-size:13px;border-top:1px solid var(--border);margin-top:60px}
+.footer a{color:var(--green);text-decoration:none}
+
+/* Agent chips */
+.agent-chip{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-xs);padding:8px 12px;font-size:13px;cursor:pointer;transition:all .15s;text-align:center;white-space:nowrap}
+.agent-chip:hover{border-color:var(--green);background:var(--surface2);transform:translateY(-1px)}
+
+/* Share section */
+.share-section{text-align:center;padding:40px 0;border-top:1px solid var(--border);margin-top:40px}
+.share-section h3{font-size:18px;margin-bottom:8px}
+.share-section p{color:var(--text2);font-size:14px;margin-bottom:20px}
+.share-buttons{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.share-btn{display:inline-flex;align-items:center;gap:8px;padding:10px 20px;border-radius:100px;font-size:14px;font-weight:600;cursor:pointer;border:none;font-family:var(--font);transition:all .15s}
+.share-btn.twitter{background:#1d9bf0;color:#fff}
+.share-btn.copy{background:var(--surface2);color:var(--text);border:1px solid var(--border)}
+.share-btn:hover{opacity:0.9;transform:translateY(-1px)}
+.share-btn.copied{background:var(--green);color:#000}
+
+/* Animations */
+.fade-in{animation:fadeIn .5s ease both}
+@keyframes fadeIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+.slide-up{animation:slideUp .4s ease both}
+@keyframes slideUp{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
+
+/* Hidden */
+.hidden{display:none!important}
+
+/* Mobile */
+@media(max-width:640px){
+  .hero{padding:60px 0 40px}
+  .hero h1{font-size:30px}
+  .hero p{font-size:16px}
+  .card{padding:20px}
+  .hero-meta{gap:20px}
+  .btn-row{flex-direction:column;gap:12px}
+  .btn-row .btn{width:100%;justify-content:center}
+  .score-ring{width:110px;height:110px}
+  .score-num{font-size:36px}
+}
+
+@media print{body{background:#fff;color:#000}.card,.insight-card,.agent-card{border:1px solid #ddd;background:#fff}.hidden{display:none!important}}
+</style>
+</head>
+<body>
+
+<!-- LANDING -->
+<section id="landing" class="hero fade-in">
+  <div class="container">
+    <div class="hero-badge">🤖 AI Employees for Your Business</div>
+    <h1>Hire Your First<br><span class="green">AI Employee</span> Today</h1>
+    <p>15 plug-and-play AI agents. One platform. Take the audit, see your match, deploy in 48 hours. Subscription + one-time setup — all handled automatically.</p>
+    <button class="hero-cta" onclick="startAudit()">
+      Find Your AI Workforce →
+      <svg class="hero-arrow" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+    </button>
+    <div class="hero-meta">
+      <div class="meta-item"><div class="num">15</div><div class="label">AI Agent Types</div></div>
+      <div class="meta-item"><div class="num">5</div><div class="label">Minute Assessment</div></div>
+      <div class="meta-item"><div class="num">48h</div><div class="label">To Deployment</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- AGENT SHOWCASE -->
+<section id="agent-showcase" class="fade-in" style="padding:0 0 80px">
+  <div class="container">
+    <div class="section-title" style="justify-content:center;margin-bottom:32px">YOUR AI WORKFORCE CATALOG</div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px;max-width:900px;margin:0 auto">
+      <div class="agent-chip" onclick="startAudit()">📞 Receptionist</div>
+      <div class="agent-chip" onclick="startAudit()">🎯 Lead Capture</div>
+      <div class="agent-chip" onclick="startAudit()">📅 Appointments</div>
+      <div class="agent-chip" onclick="startAudit()">💬 Support</div>
+      <div class="agent-chip" onclick="startAudit()">⭐ Reviews</div>
+      <div class="agent-chip" onclick="startAudit()">📱 Social Media</div>
+      <div class="agent-chip" onclick="startAudit()">📧 Email Marketing</div>
+      <div class="agent-chip" onclick="startAudit()">🎙️ Meeting Notes</div>
+      <div class="agent-chip" onclick="startAudit()">📊 CRM Updates</div>
+      <div class="agent-chip" onclick="startAudit()">📄 Documents</div>
+      <div class="agent-chip" onclick="startAudit()">💰 Sales Follow-Up</div>
+      <div class="agent-chip" onclick="startAudit()">🔍 SEO Audit</div>
+      <div class="agent-chip" onclick="startAudit()">🧾 Invoicing</div>
+      <div class="agent-chip" onclick="startAudit()">🧠 Knowledge Base</div>
+      <div class="agent-chip" onclick="startAudit()">👔 Exec Assistant</div>
+    </div>
+  </div>
+</section>
+
+<!-- AUDIT WIZARD -->
+<section id="wizard" class="hidden">
+  <div class="container">
+    <div class="progress-wrap">
+      <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+      <div class="progress-text" id="progressText">Question 1 of 18</div>
+    </div>
+    <div id="questionCard" class="card slide-up"></div>
+  </div>
+</section>
+
+<!-- RESULTS -->
+<section id="results" class="hidden">
+  <div class="container" id="resultsContent"></div>
+</section>
+
+<div class="footer">
+  <p><a href="https://agentforce.works">AgentForce.works</a> — Hire AI Employees · We Build Different</p>
+</div>
+
+<script>
+// ===== APP STATE =====
+const state = {
+  phase: 'landing', // landing | wizard | results
+  currentStep: 0,
+  answers: {},
+  results: null
+};
+
+// ===== QUESTIONS =====
+const phases = [
+  {
+    id: 'company',
+    title: 'Company Profile',
+    subtitle: 'Tell us about your construction business',
+    questions: [
+      {
+        id: 'company_size',
+        label: 'COMPANY SIZE',
+        text: 'How many people work at your company?',
+        type: 'single',
+        options: [
+          { value: 'solo', label: 'Just me (solo operator)' },
+          { value: 'small', label: '2-10 employees' },
+          { value: 'medium', label: '11-50 employees' },
+          { value: 'large', label: '50+ employees' }
+        ]
+      },
+      {
+        id: 'company_type',
+        label: 'BUSINESS TYPE',
+        text: 'What type of construction work do you primarily do?',
+        type: 'single',
+        options: [
+          { value: 'residential', label: 'Residential (homes, apartments)' },
+          { value: 'commercial', label: 'Commercial (offices, retail)' },
+          { value: 'industrial', label: 'Industrial (warehouses, factories)' },
+          { value: 'specialty', label: 'Specialty trade (electrical, plumbing, HVAC)' },
+          { value: 'renovation', label: 'Renovation & Remodeling' },
+          { value: 'civil', label: 'Civil / Infrastructure' }
+        ]
+      },
+      {
+        id: 'annual_revenue',
+        label: 'ANNUAL REVENUE',
+        text: 'What is your approximate annual revenue?',
+        type: 'single',
+        options: [
+          { value: 'under_500k', label: 'Under $500K' },
+          { value: '500k_2m', label: '$500K - $2M' },
+          { value: '2m_10m', label: '$2M - $10M' },
+          { value: '10m_plus', label: '$10M+' }
+        ]
+      }
+    ]
+  },
+  {
+    id: 'projects',
+    title: 'Project Management',
+    subtitle: 'How do you manage your projects today?',
+    questions: [
+      {
+        id: 'project_tracking',
+        label: 'PROJECT TRACKING',
+        text: 'How do you currently track project progress and tasks?',
+        type: 'single',
+        options: [
+          { value: 'paper', label: 'Paper / Whiteboard' },
+          { value: 'spreadsheets', label: 'Spreadsheets & Email' },
+          { value: 'basic_software', label: 'Basic software (QuickBooks, etc.)' },
+          { value: 'construction_software', label: 'Construction-specific software (Procore, Buildertrend)' },
+          { value: 'custom', label: 'Custom / In-house system' }
+        ]
+      },
+      {
+        id: 'active_projects',
+        label: 'ACTIVE PROJECTS',
+        text: 'How many projects do you typically have running at once?',
+        type: 'single',
+        options: [
+          { value: '1-3', label: '1-3 projects' },
+          { value: '4-10', label: '4-10 projects' },
+          { value: '11-25', label: '11-25 projects' },
+          { value: '25+', label: '25+ projects' }
+        ]
+      },
+      {
+        id: 'biggest_pain',
+        label: 'BIGGEST HEADACHE',
+        text: 'What is your single biggest operational headache?',
+        type: 'single',
+        options: [
+          { value: 'communication', label: 'Client communication & updates' },
+          { value: 'scheduling', label: 'Scheduling crews & subcontractors' },
+          { value: 'documentation', label: 'Paperwork, permits & documentation' },
+          { value: 'estimating', label: 'Estimating & bidding' },
+          { value: 'change_orders', label: 'Change orders & scope creep' },
+          { value: 'cashflow', label: 'Cash flow & invoicing' }
+        ]
+      }
+    ]
+  },
+  {
+    id: 'tech',
+    title: 'Technology Stack',
+    subtitle: 'Let\'s assess your current tech setup',
+    questions: [
+      {
+        id: 'tech_comfort',
+        label: 'TECH COMFORT',
+        text: 'How comfortable is your team with technology?',
+        type: 'single',
+        options: [
+          { value: 'low', label: 'Mostly paper-based, limited computer use' },
+          { value: 'basic', label: 'Comfortable with email, phones, basic apps' },
+          { value: 'moderate', label: 'Use multiple software tools daily' },
+          { value: 'high', label: 'Tech-savvy, always trying new tools' }
+        ]
+      },
+      {
+        id: 'software_count',
+        label: 'SOFTWARE TOOLS',
+        text: 'How many different software tools do you use to run your business?',
+        type: 'single',
+        options: [
+          { value: '1-2', label: '1-2 tools' },
+          { value: '3-5', label: '3-5 tools' },
+          { value: '6-10', label: '6-10 tools' },
+          { value: '10+', label: '10+ tools' }
+        ]
+      },
+      {
+        id: 'ai_familiarity',
+        label: 'AI FAMILIARITY',
+        text: 'Have you used any AI tools (ChatGPT, Copilot, etc.) in your business?',
+        type: 'single',
+        options: [
+          { value: 'none', label: 'Never used AI tools' },
+          { value: 'curious', label: 'Tried them but not regularly' },
+          { value: 'regular', label: 'Use ChatGPT or similar regularly' },
+          { value: 'integrated', label: 'AI is integrated into our workflows' }
+        ]
+      }
+    ]
+  },
+  {
+    id: 'clients',
+    title: 'Client Experience',
+    subtitle: 'How do you interact with your clients?',
+    questions: [
+      {
+        id: 'client_comms',
+        label: 'CLIENT COMMUNICATION',
+        text: 'How do clients primarily communicate with you?',
+        type: 'multi',
+        options: [
+          { value: 'phone', label: 'Phone calls' },
+          { value: 'text', label: 'Text messages / WhatsApp' },
+          { value: 'email', label: 'Email' },
+          { value: 'portal', label: 'Client portal / App' },
+          { value: 'in_person', label: 'In-person meetings' }
+        ]
+      },
+      {
+        id: 'lead_source',
+        label: 'LEAD GENERATION',
+        text: 'Where do most of your new projects come from?',
+        type: 'multi',
+        options: [
+          { value: 'referrals', label: 'Word of mouth / Referrals' },
+          { value: 'social', label: 'Social media (Instagram, Facebook)' },
+          { value: 'website', label: 'Website / Google Search' },
+          { value: 'bidding', label: 'Bidding platforms' },
+          { value: 'network', label: 'Networking / Industry events' }
+        ]
+      },
+      {
+        id: 'follow_up',
+        label: 'FOLLOW-UP',
+        text: 'Do you have a system for following up with leads and past clients?',
+        type: 'single',
+        options: [
+          { value: 'none', label: 'No system — we wing it' },
+          { value: 'manual', label: 'Manual — we try to remember' },
+          { value: 'basic_crm', label: 'Basic CRM or spreadsheet' },
+          { value: 'automated', label: 'Automated CRM with sequences' }
+        ]
+      }
+    ]
+  },
+  {
+    id: 'finance',
+    title: 'Financial Operations',
+    subtitle: 'Money matters — how automated are you?',
+    questions: [
+      {
+        id: 'invoicing',
+        label: 'INVOICING',
+        text: 'How do you handle invoicing and payments?',
+        type: 'single',
+        options: [
+          { value: 'paper', label: 'Paper invoices, checks by mail' },
+          { value: 'digital_manual', label: 'Digital invoices but manual tracking' },
+          { value: 'software', label: 'Accounting software (QuickBooks, Xero)' },
+          { value: 'automated', label: 'Fully automated billing & collections' }
+        ]
+      },
+      {
+        id: 'estimating_time',
+        label: 'ESTIMATING SPEED',
+        text: 'How long does it typically take to prepare a bid?',
+        type: 'single',
+        options: [
+          { value: 'hours', label: 'A few hours' },
+          { value: 'day', label: '1 day' },
+          { value: 'days', label: '2-5 days' },
+          { value: 'week+', label: 'A week or more' }
+        ]
+      },
+      {
+        id: 'reporting',
+        label: 'REPORTING',
+        text: 'How do you track profitability per project?',
+        type: 'single',
+        options: [
+          { value: 'none', label: 'We don\'t track per-project profit' },
+          { value: 'basic', label: 'Basic spreadsheet tracking' },
+          { value: 'accounting', label: 'Accounting software reports' },
+          { value: 'realtime', label: 'Real-time dashboards & analytics' }
+        ]
+      }
+    ]
+  },
+  {
+    id: 'future',
+    title: 'Future Vision',
+    subtitle: 'Where do you want to go?',
+    questions: [
+      {
+        id: 'growth_goal',
+        label: 'GROWTH GOAL',
+        text: 'What is your primary growth goal for the next 12 months?',
+        type: 'single',
+        options: [
+          { value: 'more_projects', label: 'Win more projects' },
+          { value: 'higher_margin', label: 'Increase profit margins' },
+          { value: 'scale', label: 'Scale operations (hire, expand)' },
+          { value: 'efficiency', label: 'Work less, earn the same' },
+          { value: 'new_market', label: 'Enter a new market or service' }
+        ]
+      },
+      {
+        id: 'automation_interest',
+        label: 'AUTOMATION INTEREST',
+        text: 'Which area would you most want to automate first?',
+        type: 'single',
+        options: [
+          { value: 'client_updates', label: 'Client updates & communication' },
+          { value: 'scheduling', label: 'Crew scheduling & dispatching' },
+          { value: 'estimating', label: 'Estimating & takeoffs' },
+          { value: 'paperwork', label: 'Paperwork & compliance' },
+          { value: 'marketing', label: 'Marketing & lead generation' },
+          { value: 'finance', label: 'Invoicing & financial tracking' }
+        ]
+      },
+      {
+        id: 'budget',
+        label: 'TECH BUDGET',
+        text: 'What monthly budget could you allocate to automation tools?',
+        type: 'single',
+        options: [
+          { value: 'under_100', label: 'Under $100/month' },
+          { value: '100_500', label: '$100 - $500/month' },
+          { value: '500_2000', label: '$500 - $2,000/month' },
+          { value: '2000_plus', label: '$2,000+/month' }
+        ]
+      }
+    ]
+  }
+];
+
+// ===== WIZARD ENGINE =====
+function flattenQuestions() {
+  const flat = [];
+  phases.forEach(p => p.questions.forEach(q => flat.push({ ...q, phaseId: p.id })));
+  return flat;
+}
+
+const allQuestions = flattenQuestions();
+
+function startAudit() {
+  state.phase = 'wizard';
+  state.currentStep = 0;
+  state.answers = {};
+  state.results = null;
+  document.getElementById('landing').classList.add('hidden');
+  document.getElementById('agent-showcase').classList.add('hidden');
+  document.getElementById('results').classList.add('hidden');
+  document.getElementById('results').classList.remove('active');
+  document.getElementById('wizard').classList.remove('hidden');
+  renderQuestion();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function renderQuestion() {
+  const q = allQuestions[state.currentStep];
+  const total = allQuestions.length;
+  const pct = Math.round((state.currentStep / total) * 100);
+  document.getElementById('progressFill').style.width = pct + '%';
+  document.getElementById('progressText').textContent = `Question ${state.currentStep + 1} of ${total}`;
+
+  const card = document.getElementById('questionCard');
+  card.classList.remove('slide-up');
+  void card.offsetWidth;
+  card.classList.add('slide-up');
+
+  const existing = state.answers[q.id];
+  let optionsHTML = '';
+
+  if (q.type === 'single') {
+    optionsHTML = q.options.map(opt => `
+      <div class="option${existing === opt.value ? ' selected' : ''}" onclick="selectSingle('${q.id}', '${opt.value}')">
+        <div class="option-radio"></div>
+        <span>${opt.label}</span>
+      </div>
+    `).join('');
+  } else if (q.type === 'multi') {
+    const selected = Array.isArray(existing) ? existing : [];
+    optionsHTML = q.options.map(opt => `
+      <div class="option${selected.includes(opt.value) ? ' selected' : ''}" onclick="toggleMulti('${q.id}', '${opt.value}')">
+        <div class="option-check">${selected.includes(opt.value) ? '✓' : ''}</div>
+        <span>${opt.label}</span>
+      </div>
+    `).join('');
+  }
+
+  const isLast = state.currentStep === allQuestions.length - 1;
+
+  card.innerHTML = `
+    <h2>${q.text}</h2>
+    <div class="subtitle" style="margin-bottom:20px">${q.label}</div>
+    <div class="options">${optionsHTML}</div>
+    <div class="btn-row">
+      <button class="btn btn-ghost" onclick="prevQuestion()" ${state.currentStep === 0 ? 'disabled style="opacity:0.3;pointer-events:none"' : ''}>
+        ← Back
+      </button>
+      <button class="btn btn-primary" onclick="nextQuestion()" ${!existing ? 'disabled style="opacity:0.4;pointer-events:none"' : ''} id="nextBtn">
+        ${isLast ? 'See My Results →' : 'Next →'}
+      </button>
+    </div>
+  `;
+}
+
+function selectSingle(qid, value) {
+  state.answers[qid] = value;
+  renderQuestion();
+}
+
+function toggleMulti(qid, value) {
+  if (!Array.isArray(state.answers[qid])) state.answers[qid] = [];
+  const arr = state.answers[qid];
+  const idx = arr.indexOf(value);
+  if (idx > -1) arr.splice(idx, 1);
+  else arr.push(value);
+  if (arr.length === 0) delete state.answers[qid];
+  renderQuestion();
+}
+
+function nextQuestion() {
+  const q = allQuestions[state.currentStep];
+  if (!state.answers[q.id]) return;
+  if (state.currentStep < allQuestions.length - 1) {
+    state.currentStep++;
+    renderQuestion();
+  } else {
+    generateResults();
+  }
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function prevQuestion() {
+  if (state.currentStep > 0) {
+    state.currentStep--;
+    renderQuestion();
+  }
+}
+
+// ===== ANALYSIS ENGINE =====
+function generateResults() {
+  const a = state.answers;
+
+  // Calculate scores
+  let techScore = 0;
+  if (a.tech_comfort === 'low') techScore = 10;
+  else if (a.tech_comfort === 'basic') techScore = 30;
+  else if (a.tech_comfort === 'moderate') techScore = 60;
+  else if (a.tech_comfort === 'high') techScore = 85;
+
+  if (a.ai_familiarity === 'integrated') techScore += 15;
+  else if (a.ai_familiarity === 'regular') techScore += 10;
+  else if (a.ai_familiarity === 'curious') techScore += 5;
+
+  if (a.software_count === '1-2') techScore += 0;
+  else if (a.software_count === '3-5') techScore += 5;
+  else if (a.software_count === '6-10') techScore += 8;
+  else if (a.software_count === '10+') techScore += 10;
+
+  techScore = Math.min(100, techScore);
+
+  let opsScore = 0;
+  if (a.project_tracking === 'paper') opsScore = 10;
+  else if (a.project_tracking === 'spreadsheets') opsScore = 25;
+  else if (a.project_tracking === 'basic_software') opsScore = 50;
+  else if (a.project_tracking === 'construction_software') opsScore = 75;
+  else if (a.project_tracking === 'custom') opsScore = 85;
+
+  if (a.invoicing === 'paper') opsScore += 0;
+  else if (a.invoicing === 'digital_manual') opsScore += 8;
+  else if (a.invoicing === 'software') opsScore += 15;
+  else if (a.invoicing === 'automated') opsScore += 20;
+
+  if (a.reporting === 'realtime') opsScore += 15;
+  else if (a.reporting === 'accounting') opsScore += 10;
+  else if (a.reporting === 'basic') opsScore += 5;
+
+  opsScore = Math.min(100, opsScore);
+
+  let clientScore = 0;
+  if (a.follow_up === 'automated') clientScore = 90;
+  else if (a.follow_up === 'basic_crm') clientScore = 65;
+  else if (a.follow_up === 'manual') clientScore = 35;
+  else if (a.follow_up === 'none') clientScore = 15;
+
+  const clientComms = Array.isArray(a.client_comms) ? a.client_comms : [a.client_comms];
+  if (clientComms.includes('portal')) clientScore += 10;
+  if (clientComms.includes('text')) clientScore += 5;
+
+  clientScore = Math.min(100, clientScore);
+
+  const overallScore = Math.round((techScore * 0.35 + opsScore * 0.35 + clientScore * 0.3));
+
+  let tier, tierColor, tierDesc;
+  if (overallScore >= 75) { tier = 'AI Pioneer'; tierColor = '#22c55e'; tierDesc = 'You\'re well-positioned to lead with AI. The opportunity is in refinement and integration.'; }
+  else if (overallScore >= 50) { tier = 'Ready to Scale'; tierColor = '#3b82f6'; tierDesc = 'Solid foundation. Strategic AI investments will give you a major competitive edge.'; }
+  else if (overallScore >= 30) { tier = 'Digital Awakening'; tierColor = '#f59e0b'; tierDesc = 'You have quick wins available. Focus on the fundamentals first.'; }
+  else { tier = 'Green Field'; tierColor = '#ef4444'; tierDesc = 'Massive opportunity. Every dollar spent on automation will return 5-10x.'; }
+
+  // Pain analysis
+  const painMap = {
+    communication: { priority: 'High', agent: 'Client Comms Agent', roi: 'Save 10-15 hrs/week on status updates' },
+    scheduling: { priority: 'High', agent: 'Dispatch & Scheduling Agent', roi: 'Reduce scheduling conflicts by 80%' },
+    documentation: { priority: 'Medium', agent: 'Document AI Agent', roi: 'Cut paperwork time by 60%' },
+    estimating: { priority: 'High', agent: 'Estimation AI Agent', roi: '2-3x faster bid turnaround' },
+    change_orders: { priority: 'Medium', agent: 'Change Order Tracker Agent', roi: 'Reduce scope creep losses by 40%' },
+    cashflow: { priority: 'High', agent: 'Finance AI Agent', roi: 'Improve cash flow predictability by 50%' }
+  };
+
+  // Agent stack
+  const agents = [];
+  const flagship = painMap[a.biggest_pain];
+
+  agents.push({
+    name: flagship.agent,
+    role: 'Flagship Agent',
+    desc: `Your primary automation — directly addresses your biggest pain point: ${a.biggest_pain.replace(/_/g, ' ')}.`,
+    icon: '🎯',
+    color: 'green',
+    cost: '$150-300/mo'
+  });
+
+  if (opsScore < 60) {
+    agents.push({
+      name: 'Project Command Center',
+      role: 'Core Agent',
+      desc: 'Centralized project hub: task tracking, crew coordination, deadline alerts, and automated daily reports.',
+      icon: '🏗️',
+      color: 'blue',
+      cost: '$200-400/mo'
+    });
+  }
+
+  if (clientScore < 65) {
+    agents.push({
+      name: 'Client Experience Agent',
+      role: 'Growth Agent',
+      desc: 'Automated client updates, photo sharing, milestone celebrations, review requests, and referral follow-ups.',
+      icon: '🤝',
+      color: 'purple',
+      cost: '$100-250/mo'
+    });
+  }
+
+  if (a.estimating_time === 'days' || a.estimating_time === 'week+') {
+    agents.push({
+      name: 'Smart Estimator',
+      role: 'Revenue Agent',
+      desc: 'AI-assisted takeoffs and estimates. Upload plans → get material quantities and cost estimates in minutes.',
+      icon: '📐',
+      color: 'amber',
+      cost: '$300-600/mo'
+    });
+  }
+
+  if (a.lead_source && (!Array.isArray(a.lead_source) || a.lead_source.length <= 2)) {
+    agents.push({
+      name: 'Lead Gen Engine',
+      role: 'Marketing Agent',
+      desc: 'Automated social posting, SEO content, review collection, and lead capture — built for construction.',
+      icon: '📢',
+      color: 'purple',
+      cost: '$150-350/mo'
+    });
+  }
+
+  state.results = {
+    overallScore, tier, tierColor, tierDesc,
+    techScore, opsScore, clientScore,
+    painMap, agents,
+    budget: a.budget || '100_500',
+    growthGoal: a.growth_goal || 'efficiency',
+    companySize: a.company_size || 'small'
+  };
+
+  renderResults();
+}
+
+// ===== RESULTS RENDERING =====
+function renderResults() {
+  const r = state.results;
+  document.getElementById('wizard').classList.add('hidden');
+  document.getElementById('results').classList.remove('hidden');
+  document.getElementById('results').classList.add('active');
+
+  // Budget display
+  const budgetLabels = { under_100: 'Under $100/mo', '100_500': '$100-500/mo', '500_2000': '$500-2,000/mo', '2000_plus': '$2,000+/mo' };
+  const budgetLabel = budgetLabels[r.budget] || '$100-500/mo';
+
+  const growthLabels = { more_projects: 'Win More Projects', higher_margin: 'Higher Margins', scale: 'Scale Operations', efficiency: 'Work Smarter', new_market: 'New Markets' };
+  const growthLabel = growthLabels[r.growthGoal] || 'Grow';
+
+  const container = document.getElementById('resultsContent');
+  container.innerHTML = `
+    <div class="result-hero fade-in">
+      <div class="score-ring">
+        <svg width="140" height="140" viewBox="0 0 140 140">
+          <circle cx="70" cy="70" r="64" fill="none" stroke="var(--border)" stroke-width="4"/>
+          <circle cx="70" cy="70" r="64" fill="none" stroke="${r.tierColor}" stroke-width="4"
+            stroke-dasharray="${2 * Math.PI * 64}" stroke-dashoffset="${2 * Math.PI * 64 * (1 - r.overallScore / 100)}"
+            stroke-linecap="round"/>
+        </svg>
+        <div class="score-num">${r.overallScore}</div>
+      </div>
+      <div class="result-tagline">AI Readiness Score</div>
+      <div class="result-title">You're an <span style="color:${r.tierColor}">${r.tier}</span></div>
+      <p style="color:var(--text2);margin-top:12px;max-width:500px;margin-left:auto;margin-right:auto">${r.tierDesc}</p>
+    </div>
+
+    <div class="section-title">Score Breakdown</div>
+    <div class="card-grid">
+      <div class="card" style="text-align:center">
+        <div style="font-size:36px;font-weight:900;font-family:var(--mono);color:${techColor(r.techScore)}">${r.techScore}</div>
+        <div style="font-size:13px;color:var(--text3);margin-top:4px">Technology Readiness</div>
+        <div style="height:4px;background:var(--surface3);border-radius:2px;margin-top:12px;overflow:hidden">
+          <div style="height:100%;background:${techColor(r.techScore)};width:${r.techScore}%;border-radius:2px"></div>
+        </div>
+      </div>
+      <div class="card" style="text-align:center">
+        <div style="font-size:36px;font-weight:900;font-family:var(--mono);color:${techColor(r.opsScore)}">${r.opsScore}</div>
+        <div style="font-size:13px;color:var(--text3);margin-top:4px">Operations Maturity</div>
+        <div style="height:4px;background:var(--surface3);border-radius:2px;margin-top:12px;overflow:hidden">
+          <div style="height:100%;background:${techColor(r.opsScore)};width:${r.opsScore}%;border-radius:2px"></div>
+        </div>
+      </div>
+      <div class="card" style="text-align:center">
+        <div style="font-size:36px;font-weight:900;font-family:var(--mono);color:${techColor(r.clientScore)}">${r.clientScore}</div>
+        <div style="font-size:13px;color:var(--text3);margin-top:4px">Client Experience</div>
+        <div style="height:4px;background:var(--surface3);border-radius:2px;margin-top:12px;overflow:hidden">
+          <div style="height:100%;background:${techColor(r.clientScore)};width:${r.clientScore}%;border-radius:2px"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-title">Your AI Agent Team</div>
+    <p style="color:var(--text2);margin-bottom:20px">Based on your audit, here's your recommended AI agent stack. Each agent handles a specific part of your business.</p>
+    ${r.agents.map((ag, i) => `
+      <div class="agent-card fade-in" style="animation-delay:${i * 0.1}s">
+        <div class="agent-icon ${ag.color}">${ag.icon}</div>
+        <div class="agent-info">
+          <h4>${ag.name}</h4>
+          <span class="tag tag-${ag.color === 'green' ? 'green' : ag.color === 'blue' ? 'blue' : ag.color === 'amber' ? 'amber' : 'purple'}">${ag.role}</span>
+          <p>${ag.desc}</p>
+          <div class="agent-cost">Est. cost: ${ag.cost}</div>
+        </div>
+      </div>
+    `).join('')}
+
+    <div style="margin-top:16px;padding:16px 20px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px">
+      <div>
+        <span style="color:var(--text2);font-size:13px">Total estimated agent stack</span>
+        <div style="font-size:20px;font-weight:800;font-family:var(--mono);color:var(--green)">$${estTotal(r.agents)}/mo</div>
+      </div>
+      <div style="text-align:right">
+        <span style="color:var(--text2);font-size:13px">Your stated budget</span>
+        <div style="font-size:16px;font-weight:600;color:var(--text)">${budgetLabel}</div>
+      </div>
+    </div>
+
+    <div class="section-title">Automation Roadmap</div>
+    <p style="color:var(--text2);margin-bottom:20px">Your step-by-step plan to ${growthLabel.toLowerCase()} with AI. Start with Phase 1 this week.</p>
+    ${buildRoadmap(r).map((step, i) => `
+      <div class="roadmap-step fade-in" style="animation-delay:${i * 0.12}s">
+        <div class="roadmap-num${i === 0 ? ' done' : ''}">${i + 1}</div>
+        <div class="roadmap-content">
+          <h5>${step.title}</h5>
+          <p>${step.desc}</p>
+          <div class="roadmap-roi">${step.roi}</div>
+        </div>
+      </div>
+    `).join('')}
+
+    <div class="section-title">Deploy Your AI Team</div>
+    <div style="margin-bottom:20px;padding:12px 18px;background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius-sm);display:flex;align-items:center;gap:10px;font-size:13px;color:var(--text2)">
+      <span style="font-size:16px">🎨</span> <strong style="color:var(--text)">White-Label Available:</strong> Enterprise customers get fully branded agents. Your logo, your bot names, your domain. Pro gets co-branded.
+    </div>
+    <div class="card-grid" style="grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px">
+      <div class="card" style="text-align:center;border-color:var(--green2)">
+        <div style="font-size:13px;color:var(--text3);text-transform:uppercase;letter-spacing:0.1em;margin-bottom:8px">Starter</div>
+        <div style="font-size:36px;font-weight:900;font-family:var(--mono)">$499<span style="font-size:16px;color:var(--text2)">/mo</span></div>
+        <div style="font-size:13px;color:var(--amber);margin:4px 0 12px">+ $1,500 one-time setup</div>
+        <div style="color:var(--text2);font-size:14px">2 AI agents<br>Perfect for solo operators</div>
+        <ul style="text-align:left;font-size:13px;color:var(--text2);margin:16px 0;padding-left:20px;line-height:2">
+          <li>2 custom AI agents</li><li>Telegram bot setup</li><li>1 team training session</li><li>Email support</li>
+        </ul>
+        <a href="/checkout/starter" class="hero-cta" style="display:block;text-align:center;padding:14px 20px;font-size:14px;width:100%;background:var(--surface3);color:var(--text);border:1px solid var(--border)">Get Started →</a>
+      </div>
+      <div class="card" style="text-align:center;border-color:var(--green);border-width:2px;position:relative">
+        <div style="position:absolute;top:-12px;left:50%;transform:translateX(-50%);background:var(--green);color:#000;padding:3px 14px;border-radius:100px;font-size:11px;font-weight:700">MOST POPULAR</div>
+        <div style="font-size:13px;color:var(--text3);text-transform:uppercase;letter-spacing:0.1em;margin-bottom:8px;margin-top:8px">Professional</div>
+        <div style="font-size:36px;font-weight:900;font-family:var(--mono)">$999<span style="font-size:16px;color:var(--text2)">/mo</span></div>
+        <div style="font-size:13px;color:var(--amber);margin:4px 0 12px">+ $3,000 one-time setup</div>
+        <div style="color:var(--text2);font-size:14px">4 AI agents<br>Best for crews 2-10</div>
+        <ul style="text-align:left;font-size:13px;color:var(--text2);margin:16px 0;padding-left:20px;line-height:2">
+          <li>4 custom AI agents</li><li>Telegram + dashboard</li><li>Priority onboarding</li><li>2 team training sessions</li><li>Phone support</li>
+        </ul>
+        <a href="/checkout/professional" class="hero-cta" style="display:block;text-align:center;padding:14px 20px;font-size:14px;width:100%">Get Started →</a>
+      </div>
+      <div class="card" style="text-align:center">
+        <div style="font-size:13px;color:var(--text3);text-transform:uppercase;letter-spacing:0.1em;margin-bottom:8px">Enterprise</div>
+        <div style="font-size:36px;font-weight:900;font-family:var(--mono)">$2,499<span style="font-size:16px;color:var(--text2)">/mo</span></div>
+        <div style="font-size:13px;color:var(--amber);margin:4px 0 12px">+ Custom setup (call)</div>
+        <div style="color:var(--text2);font-size:14px">6+ AI agents<br>For growing firms</div>
+        <ul style="text-align:left;font-size:13px;color:var(--text2);margin:16px 0;padding-left:20px;line-height:2">
+          <li>6+ custom AI agents</li><li>Full platform access</li><li>Dedicated account manager</li><li>Unlimited training</li><li>24/7 priority support</li>
+        </ul>
+        <a href="/checkout/enterprise" class="hero-cta" style="display:block;text-align:center;padding:14px 20px;font-size:14px;width:100%;background:var(--surface3);color:var(--text);border:1px solid var(--border)">Get Started →</a>
+      </div>
+    </div>
+    <p style="text-align:center;color:var(--text3);font-size:12px;margin-top:16px">14-day money-back guarantee · Cancel anytime · Agents deployed within 48 hours</p>
+    <div class="share-section fade-in">
+      <h3>📢 Know a business owner who needs this?</h3>
+      <p>Share their AI readiness score — or share your own results</p>
+      <div class="share-buttons">
+        <button class="share-btn twitter" onclick="shareTwitter()">🐦 Share on X</button>
+        <button class="share-btn copy" id="copyBtn" onclick="shareCopy()">📋 Copy Link</button>
+      </div>
+    </div>
+    <div class="cta-block fade-in" style="padding:30px 0">
+      <button class="btn btn-ghost" onclick="startAudit()">← Take the Audit Again</button>
+    </div>
+  `;
+}
+
+function techColor(score) {
+  if (score >= 70) return 'var(--green)';
+  if (score >= 40) return 'var(--amber)';
+  return 'var(--red)';
+}
+
+function estTotal(agents) {
+  const costs = agents.map(a => {
+    const m = a.cost.match(/\$(\d+)-(\d+)/);
+    if (m) return (parseInt(m[1]) + parseInt(m[2])) / 2;
+    return 200;
+  });
+  return costs.reduce((s, c) => s + c, 0);
+}
+
+function buildRoadmap(r) {
+  const steps = [
+    { title: 'Centralize Communication', desc: 'Move all client and crew communication into one platform. Stop losing messages across text, email, and calls.', roi: '⏱ Save 5-8 hrs/week · $0 to start (use free tools)' },
+    { title: 'Deploy Your Flagship Agent', desc: `Launch the ${r.agents[0].name} to tackle your #1 pain point immediately.`, roi: '🎯 Direct impact on biggest bottleneck · ' + (r.agents[0].cost || '$150-300/mo') },
+    { title: 'Automate Client Updates', desc: 'Set up automated daily/weekly project updates, photo galleries, and milestone notifications to clients.', roi: '🤝 40% fewer client check-in calls · $100-250/mo' }
+  ];
+
+  if (r.opsScore < 60) {
+    steps.push({ title: 'Digitize Project Tracking', desc: 'Replace spreadsheets and whiteboards with a real project management system integrated with your agents.', roi: '📋 60% less admin work · $200-400/mo' });
+  }
+
+  if (r.techScore < 40) {
+    steps.push({ title: 'Team Tech Upskilling', desc: 'Basic digital literacy training for your crew. Tablets on-site, simple apps, photo documentation habits.', roi: '📱 Foundation for all future automation · $500-1,500 one-time' });
+  }
+
+  steps.push(
+    { title: 'Deploy Full Agent Stack', desc: `Roll out all ${r.agents.length} AI agents. They work together — project data flows automatically between them.`, roi: `🚀 Full automation suite · $${estTotal(r.agents)}/mo total` },
+    { title: 'AI-Powered Growth Engine', desc: 'Your agent stack now generates leads, closes deals, manages projects, and optimizes margins automatically.', roi: `💎 Target: 20-40% revenue growth · ROI: 5-10x on agent costs` }
+  );
+
+  return steps;
+}
+
+// ===== SHARE FUNCTIONS =====
+function shareTwitter() {
+  const r = state.results;
+  const score = r ? r.overallScore : '??';
+  const tier = r ? r.tier : 'AI-Ready';
+  const text = `I just took the AI Readiness Audit and scored ${score}/100 — ${tier}! 🚀 Find out which AI employees your business needs:`;
+  const url = encodeURIComponent(window.location.href);
+  window.open(`https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}&url=${url}`, '_blank');
+}
+
+function shareCopy() {
+  const url = window.location.href;
+  const r = state.results;
+  const score = r ? r.overallScore : '??';
+  const tier = r ? r.tier : '';
+  const text = `🤖 My AI Readiness Score: ${score}/100 — ${tier}\nFind your AI workforce match → ${url}`;
+  navigator.clipboard.writeText(text).then(() => {
+    const btn = document.getElementById('copyBtn');
+    btn.textContent = '✅ Copied!';
+    btn.classList.add('copied');
+    setTimeout(() => { btn.textContent = '📋 Copy Link'; btn.classList.remove('copied'); }, 2000);
+  });
+}
+</script>
+</body>
+</html>

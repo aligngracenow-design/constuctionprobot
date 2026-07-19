@@ -1,0 +1,25 @@
+# Env / secrets
+.env
+.env.*
+*.local
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+*.egg-info/
+
+# Node
+node_modules/
+dist/
+build/
+
+# Editor / OS
+.DS_Store
+*.swp
+.idea/
+
+# Logs
+*.log
+logs/

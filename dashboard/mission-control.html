@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AgentForce Mission Control</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#03050a;--surface:rgba(10,14,23,0.85);--surface2:rgba(16,20,32,0.9);--border:rgba(255,255,255,0.06);--border2:rgba(34,197,94,0.15);--text:#e8e8ed;--text2:#8890a4;--text3:#4a5064;--green:#22c55e;--green2:#16a34a;--green3:rgba(34,197,94,0.08);--green4:rgba(34,197,94,0.15);--amber:#f59e0b;--red:#ef4444;--blue:#3b82f6;--purple:#8b5cf6;--radius:12px;--radius-sm:8px;--radius-xs:6px;--font:'Inter',system-ui,sans-serif;--mono:'JetBrains Mono',monospace}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:var(--font);background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden}
+body::before{content:'';position:fixed;top:0;left:0;width:100%;height:100%;background:radial-gradient(ellipse 80% 50% at 50% -20%,rgba(34,197,94,0.04),transparent 60%),radial-gradient(ellipse 60% 40% at 80% 80%,rgba(34,197,94,0.03),transparent 50%),url("data:image/svg+xml,%3Csvg width='60' height='60' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M0 0h60v60H0z' fill='none'/%3E%3Cpath d='M30 0v60M0 30h60' stroke='rgba(34,197,94,0.015)' stroke-width='0.5'/%3E%3C/svg%3E");pointer-events:none;z-index:0}
+.app{position:relative;z-index:1;display:grid;grid-template-columns:220px 1fr;min-height:100vh}
+/* Sidebar */
+.sidebar{background:rgba(6,10,18,0.95);border-right:1px solid var(--border);padding:24px 0;display:flex;flex-direction:column;position:sticky;top:0;height:100vh;backdrop-filter:blur(20px)}
+.sidebar-logo{padding:0 20px 24px;border-bottom:1px solid var(--border);margin-bottom:16px}
+.sidebar-logo h1{font-size:16px;font-weight:800;letter-spacing:-0.02em;display:flex;align-items:center;gap:10px}
+.sidebar-logo .dot{width:10px;height:10px;background:var(--green);border-radius:50%;box-shadow:0 0 12px var(--green);animation:pulse 2s infinite}
+.sidebar-nav{flex:1}
+.nav-item{display:flex;align-items:center;gap:12px;padding:10px 20px;font-size:13px;color:var(--text2);cursor:pointer;transition:all .15s;border-left:2px solid transparent;margin:2px 0}
+.nav-item:hover{color:var(--text);background:var(--green3)}
+.nav-item.active{color:var(--green);background:var(--green3);border-left-color:var(--green)}
+.nav-item .icon{font-size:16px;width:20px;text-align:center}
+.nav-badge{margin-left:auto;font-size:10px;padding:2px 8px;border-radius:100px;font-weight:600}
+.nav-badge.green{background:var(--green3);color:var(--green)}
+.nav-badge.amber{background:rgba(245,158,11,0.1);color:var(--amber)}
+.sidebar-footer{padding:16px 20px;border-top:1px solid var(--border);margin-top:auto}
+.sidebar-footer .status{font-size:11px;color:var(--text3);display:flex;align-items:center;gap:6px}
+.sidebar-footer .status-dot{width:6px;height:6px;background:var(--green);border-radius:50%}
+/* Main */
+.main{padding:32px;overflow-y:auto}
+/* Header */
+.header{display:flex;justify-content:space-between;align-items:center;margin-bottom:32px}
+.header-left h2{font-size:24px;font-weight:700;letter-spacing:-0.02em;margin-bottom:4px}
+.header-left p{font-size:13px;color:var(--text2);font-family:var(--mono)}
+.header-right{display:flex;align-items:center;gap:16px}
+.header-time{font-family:var(--mono);font-size:13px;color:var(--text2);background:var(--surface);border:1px solid var(--border);padding:8px 14px;border-radius:var(--radius-xs)}
+.header-btn{background:var(--surface);border:1px solid var(--border);color:var(--text);padding:8px 16px;border-radius:var(--radius-xs);font-size:13px;cursor:pointer;transition:all .15s;font-family:var(--font)}
+.header-btn:hover{border-color:var(--green2);background:var(--green3)}
+/* Metrics row */
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:24px}
+.metric-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:20px;position:relative;overflow:hidden;backdrop-filter:blur(10px);transition:all .2s}
+.metric-card:hover{border-color:var(--border2)}
+.metric-card::before{content:'';position:absolute;top:0;left:0;width:100%;height:1px;background:linear-gradient(90deg,transparent,var(--green4),transparent);opacity:0;transition:opacity .3s}
+.metric-card:hover::before{opacity:1}
+.metric-label{font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:0.1em;margin-bottom:8px}
+.metric-value{font-size:32px;font-weight:800;font-family:var(--mono);letter-spacing:-0.02em}
+.metric-value.green{color:var(--green)}
+.metric-change{font-size:12px;margin-top:6px;font-family:var(--mono)}
+.metric-change.up{color:var(--green)}
+/* Agent grid */
+.section-title{font-size:13px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:0.12em;margin-bottom:16px;display:flex;align-items:center;gap:10px}
+.section-title::after{content:'';flex:1;height:1px;background:var(--border)}
+.agent-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:12px;margin-bottom:32px}
+.agent-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:20px;transition:all .2s;position:relative;backdrop-filter:blur(10px)}
+.agent-card:hover{border-color:var(--border2);transform:translateY(-1px)}
+.agent-card-header{display:flex;align-items:center;gap:14px;margin-bottom:14px}
+.agent-avatar{width:44px;height:44px;border-radius:var(--radius-sm);display:flex;align-items:center;justify-content:center;font-size:20px;position:relative}
+.agent-avatar::after{content:'';position:absolute;bottom:-2px;right:-2px;width:10px;height:10px;border-radius:50%;border:2px solid var(--bg)}
+.agent-avatar.online::after{background:var(--green);box-shadow:0 0 6px var(--green)}
+.agent-avatar.working::after{background:var(--green);box-shadow:0 0 8px var(--green);animation:pulse 1.5s infinite}
+.agent-avatar.idle::after{background:var(--amber)}
+.agent-avatar.offline::after{background:var(--red)}
+.agent-info{flex:1}
+.agent-name{font-size:14px;font-weight:600;margin-bottom:2px}
+.agent-customer{font-size:11px;color:var(--text3)}
+.agent-status{font-size:11px;font-weight:600;padding:3px 10px;border-radius:100px;display:inline-block;margin-top:4px}
+.agent-status.working{background:var(--green3);color:var(--green)}
+.agent-status.online{background:var(--green3);color:var(--green)}
+.agent-status.idle{background:rgba(245,158,11,0.1);color:var(--amber)}
+.agent-stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding-top:14px;border-top:1px solid var(--border)}
+.agent-stat-label{font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:0.06em}
+.agent-stat-value{font-size:14px;font-weight:600;font-family:var(--mono);margin-top:2px}
+.agent-stat-value.green{color:var(--green)}
+.agent-current-task{font-size:12px;color:var(--text2);margin-top:10px;padding:8px 10px;background:rgba(255,255,255,0.02);border-radius:var(--radius-xs);font-family:var(--mono);font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* Bottom panels */
+.bottom-panels{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.panel{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:20px;backdrop-filter:blur(10px)}
+.panel-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
+.panel-title{font-size:13px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:0.12em}
+.revenue-row{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid var(--border)}
+.revenue-row:last-child{border-bottom:none}
+.revenue-customer{font-size:13px;font-weight:500}
+.revenue-plan{font-size:11px;color:var(--text3);margin-top:2px}
+.revenue-amount{font-size:14px;font-weight:700;font-family:var(--mono)}
+.revenue-amount.green{color:var(--green)}
+.customer-row{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--border)}
+.customer-row:last-child{border-bottom:none}
+.customer-name{font-size:13px;font-weight:500}
+.customer-agents{font-size:11px;color:var(--text2);margin-top:2px}
+.customer-tier{padding:2px 8px;border-radius:100px;font-size:10px;font-weight:600;text-transform:uppercase}
+.tier-enterprise{background:rgba(139,92,246,0.1);color:var(--purple)}
+.tier-pro{background:var(--green3);color:var(--green)}
+.tier-starter{background:rgba(59,130,246,0.1);color:var(--blue)}
+/* Activity feed */
+.activity-item{display:flex;gap:12px;padding:10px 0;border-bottom:1px solid var(--border);align-items:flex-start}
+.activity-item:last-child{border-bottom:none}
+.activity-dot{width:8px;height:8px;border-radius:50%;margin-top:4px;flex-shrink:0}
+.activity-dot.green{background:var(--green)}
+.activity-dot.blue{background:var(--blue)}
+.activity-dot.purple{background:var(--purple)}
+.activity-text{font-size:12px;color:var(--text2);line-height:1.5}
+.activity-time{font-size:10px;color:var(--text3);margin-top:2px;font-family:var(--mono)}
+/* Animations */
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:0.4}}
+@keyframes scan{0%{background-position:0 0}100%{background-position:0 60px}}
+.fade-in{animation:fadeIn .5s ease both}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+/* Responsive */
+@media(max-width:900px){.app{grid-template-columns:1fr}.sidebar{display:none}.metrics{grid-template-columns:repeat(2,1fr)}.bottom-panels{grid-template-columns:1fr}.agent-grid{grid-template-columns:1fr}.main{padding:16px}}
+</style>
+</head>
+<body>
+
+<div class="app">
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sidebar-logo">
+      <h1><span class="dot"></span> AGENTFORCE</h1>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-item active"><span class="icon">⊞</span> Mission Control</div>
+      <div class="nav-item"><span class="icon">🤖</span> Agents <span class="nav-badge green">8</span></div>
+      <div class="nav-item"><span class="icon">👥</span> Customers <span class="nav-badge green">4</span></div>
+      <div class="nav-item"><span class="icon">📋</span> Tasks <span class="nav-badge amber">12</span></div>
+      <div class="nav-item"><span class="icon">💰</span> Revenue</div>
+      <div class="nav-item"><span class="icon">⚙️</span> Settings</div>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="status"><span class="status-dot"></span> System Online · v1.0</div>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="main" id="main-content">
+    <div class="header fade-in">
+      <div class="header-left">
+        <h2>Mission Control</h2>
+        <p id="clock">--</p>
+      </div>
+      <div class="header-right">
+        <div class="header-time" id="time-display">--</div>
+        <button class="header-btn" onclick="refreshData()">⟳ Refresh</button>
+      </div>
+    </div>
+
+    <!-- METRICS -->
+    <div class="metrics fade-in">
+      <div class="metric-card">
+        <div class="metric-label">Active Agents</div>
+        <div class="metric-value green" id="metric-agents">8</div>
+        <div class="metric-change up">+2 this week</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label">Tasks Completed</div>
+        <div class="metric-value" id="metric-tasks">1,247</div>
+        <div class="metric-change up">+184 today</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label">Monthly Revenue</div>
+        <div class="metric-value green" id="metric-mrr">$4,497</div>
+        <div class="metric-change up">+$999 this month</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label">System Uptime</div>
+        <div class="metric-value" id="metric-uptime">99.9%</div>
+        <div class="metric-change" style="color:var(--text2)">30 days</div>
+      </div>
+    </div>
+
+    <!-- AGENT GRID -->
+    <div class="section-title fade-in" style="animation-delay:0.1s">Live Agents</div>
+    <div class="agent-grid fade-in" style="animation-delay:0.15s" id="agent-grid"></div>
+
+    <!-- BOTTOM PANELS -->
+    <div class="bottom-panels fade-in" style="animation-delay:0.2s">
+      <div class="panel">
+        <div class="panel-header">
+          <div class="panel-title">Revenue</div>
+          <span style="font-size:11px;color:var(--text3);font-family:var(--mono)">Last 30 days</span>
+        </div>
+        <div id="revenue-list"></div>
+        <div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--border);display:flex;justify-content:space-between">
+          <span style="font-size:13px;font-weight:600">Total MRR</span>
+          <span style="font-size:16px;font-weight:800;font-family:var(--mono);color:var(--green)">$4,497/mo</span>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="panel-header">
+          <div class="panel-title">Customers</div>
+          <span style="font-size:11px;color:var(--text3);font-family:var(--mono)">4 active</span>
+        </div>
+        <div id="customer-list"></div>
+      </div>
+    </div>
+
+    <!-- ACTIVITY -->
+    <div class="section-title fade-in" style="animation-delay:0.3s;margin-top:24px">Recent Activity</div>
+    <div class="panel fade-in" style="animation-delay:0.35s" id="activity-feed"></div>
+  </main>
+</div>
+
+<script>
+// ─── LIVE CLOCK ───
+function updateClock(){const n=new Date();document.getElementById('clock').textContent=n.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'});document.getElementById('time-display').textContent=n.toLocaleTimeString('en-US',{hour12:false})}
+setInterval(updateClock,1000);updateClock();
+
+// ─── DEMO AGENTS ───
+const agents=[
+  {id:'rec-1',name:'AI Receptionist',emoji:'📞',customer:'Acme Construction',tier:'professional',status:'working',task:'Booking 3 client consultations',tasks:247,cost:12.34,avatar:'online'},
+  {id:'lead-1',name:'Lead Capture Agent',emoji:'🎯',customer:'Acme Construction',tier:'professional',status:'online',task:'Qualifying 2 new website leads',tasks:89,cost:5.67,avatar:'online'},
+  {id:'appt-1',name:'Appointment Agent',emoji:'📅',customer:'Acme Construction',tier:'professional',status:'idle',task:'Waiting for next schedule request',tasks:156,cost:8.90,avatar:'idle'},
+  {id:'meet-1',name:'Meeting Notes Agent',emoji:'🎙️',customer:'Acme Construction',tier:'professional',status:'working',task:'Summarizing weekly standup meeting',tasks:43,cost:3.21,avatar:'working'},
+  {id:'rec-2',name:'AI Receptionist',emoji:'📞',customer:'Bay Area Builders',tier:'starter',status:'working',task:'Answering FAQ about services',tasks:112,cost:6.45,avatar:'working'},
+  {id:'lead-2',name:'Lead Capture Agent',emoji:'🎯',customer:'Bay Area Builders',tier:'starter',status:'online',task:'Monitoring website chat',tasks:34,cost:2.10,avatar:'online'},
+  {id:'rec-3',name:'AI Receptionist',emoji:'📞',customer:'Smith & Sons Roofing',tier:'enterprise',status:'working',task:'Scheduling site visits for 5 projects',tasks:389,cost:18.76,avatar:'working'},
+  {id:'exec-1',name:'Executive Assistant',emoji:'👔',customer:'Smith & Sons Roofing',tier:'enterprise',status:'online',task:'Preparing daily briefing for CEO',tasks:78,cost:4.50,avatar:'online'},
+];
+
+// ─── RENDER AGENTS ───
+function renderAgents(){
+  const grid=document.getElementById('agent-grid');
+  grid.innerHTML=agents.map((a,i)=>`
+    <div class="agent-card fade-in" style="animation-delay:${i*0.05}s">
+      <div class="agent-card-header">
+        <div class="agent-avatar ${a.avatar}">${a.emoji}</div>
+        <div class="agent-info">
+          <div class="agent-name">${a.name}</div>
+          <div class="agent-customer">${a.customer} · ${a.tier.toUpperCase()}</div>
+          <span class="agent-status ${a.avatar==='working'?'working':a.status}">${a.avatar==='working'?'● Working':a.status==='online'?'● Online':'◐ Idle'}</span>
+        </div>
+      </div>
+      <div class="agent-current-task">${a.task}</div>
+      <div class="agent-stats">
+        <div><div class="agent-stat-label">Tasks</div><div class="agent-stat-value">${a.tasks.toLocaleString()}</div></div>
+        <div><div class="agent-stat-label">API Cost</div><div class="agent-stat-value green">$${a.cost.toFixed(2)}</div></div>
+      </div>
+    </div>
+  `).join('');
+}
+
+// ─── REVENUE ───
+const revenue=[
+  {name:'Smith & Sons Roofing',plan:'Enterprise · $2,499/mo',amount:'$5,499',note:'+ $3,000 setup'},
+  {name:'Acme Construction',plan:'Professional · $999/mo',amount:'$3,999',note:'+ $3,000 setup'},
+  {name:'Bay Area Builders',plan:'Starter · $499/mo',amount:'$1,999',note:'+ $1,500 setup'},
+  {name:'Pacific Coast Renovations',plan:'Starter · $499/mo',amount:'$1,999',note:'+ $1,500 setup'},
+];
+function renderRevenue(){
+  document.getElementById('revenue-list').innerHTML=revenue.map(r=>`
+    <div class="revenue-row">
+      <div><div class="revenue-customer">${r.name}</div><div class="revenue-plan">${r.plan} <span style="color:var(--text3);font-size:10px">${r.note}</span></div></div>
+      <div class="revenue-amount green">${r.amount}</div>
+    </div>
+  `).join('');
+}
+
+// ─── CUSTOMERS ───
+const customers=[
+  {name:'Smith & Sons Roofing',agents:6,tier:'enterprise'},
+  {name:'Acme Construction',agents:4,tier:'professional'},
+  {name:'Bay Area Builders',agents:2,tier:'starter'},
+  {name:'Pacific Coast Renovations',agents:2,tier:'starter'},
+];
+function renderCustomers(){
+  document.getElementById('customer-list').innerHTML=customers.map(c=>`
+    <div class="customer-row">
+      <div><div class="customer-name">${c.name}</div><div class="customer-agents">${c.agents} agents deployed</div></div>
+      <span class="customer-tier tier-${c.tier}">${c.tier}</span>
+    </div>
+  `).join('');
+}
+
+// ─── ACTIVITY ───
+const activity=[
+  {dot:'green',text:'<strong>Smith & Sons AI Receptionist</strong> completed task: Scheduled 5 site visits',time:'2 min ago'},
+  {dot:'purple',text:'<strong>New customer onboarded:</strong> Pacific Coast Renovations (Starter · $499/mo)',time:'18 min ago'},
+  {dot:'green',text:'<strong>Acme Meeting Notes Agent</strong> generated summary for weekly standup — 12 action items extracted',time:'42 min ago'},
+  {dot:'blue',text:'<strong>Bay Area Lead Capture</strong> qualified 3 new leads from website chat',time:'1 hour ago'},
+  {dot:'green',text:'<strong>Smith & Sons Exec Assistant</strong> delivered daily briefing to CEO',time:'2 hours ago'},
+  {dot:'purple',text:'<strong>Revenue milestone:</strong> $13,496 total revenue this month (+$4,497 MRR)',time:'3 hours ago'},
+];
+function renderActivity(){
+  document.getElementById('activity-feed').innerHTML=activity.map(a=>`
+    <div class="activity-item">
+      <div class="activity-dot ${a.dot}"></div>
+      <div><div class="activity-text">${a.text}</div><div class="activity-time">${a.time}</div></div>
+    </div>
+  `).join('');
+}
+
+// ─── INIT ───
+renderAgents();renderRevenue();renderCustomers();renderActivity();
+
+// ─── REFRESH ───
+function refreshData(){
+  document.querySelectorAll('.fade-in').forEach(el=>{el.style.animation='none';el.offsetHeight;el.style.animation=''});
+  const agentsEl=document.getElementById('metric-agents');
+  const tasksEl=document.getElementById('metric-tasks');
+  agentsEl.textContent=Math.floor(Math.random()*3)+7;
+  tasksEl.textContent=(1247+Math.floor(Math.random()*20)).toLocaleString();
+  agentsEl.style.transform='scale(1.1)';setTimeout(()=>agentsEl.style.transform='',200);
+  tasksEl.style.transform='scale(1.1)';setTimeout(()=>tasksEl.style.transform='',200);
+}
+</script>
+</body>
+</html>
