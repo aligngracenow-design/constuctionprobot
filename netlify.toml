@@ -1,0 +1,87 @@
+[build]
+  publish = "."
+  functions = "netlify/functions"
+
+# ── Storefront-critical APIs served by netlify/functions/api.js ──
+# api.js self-routes on event.path: /api/templates, /api/audit, /api/health
+[[redirects]]
+  from = "/api/templates"
+  to = "/.netlify/functions/api"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/api/audit"
+  to = "/.netlify/functions/api"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/api/health"
+  to = "/.netlify/functions/api"
+  status = 200
+  force = true
+
+# ── Heavy/conversational APIs proxied to the live Factory (cloudflared tunnel) ──
+# murvis.fun DNS is dead; point at the working tunnel until DNS is restored.
+# Tunnel URL is written by watchdog.py to /opt/data/agentforce/tunnel_url.txt
+[[redirects]]
+  from = "/api/chat"
+  to = "https://broadcasting-operators-blocked-saw.trycloudflare.com/api/chat"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/api/voice"
+  to = "https://broadcasting-operators-blocked-saw.trycloudflare.com/api/voice"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/api/sse/*"
+  to = "https://broadcasting-operators-blocked-saw.trycloudflare.com/api/sse/:splat"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/api/factory/*"
+  to = "https://broadcasting-operators-blocked-saw.trycloudflare.com/api/factory/:splat"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/api/brain/*"
+  to = "https://broadcasting-operators-blocked-saw.trycloudflare.com/api/brain/:splat"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/api/agent/chat"
+  to = "https://broadcasting-operators-blocked-saw.trycloudflare.com/api/agent/chat"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/api/orchestrate"
+  to = "https://broadcasting-operators-blocked-saw.trycloudflare.com/api/orchestrate"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/api/conversation/*"
+  to = "https://broadcasting-operators-blocked-saw.trycloudflare.com/api/conversation/:splat"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/api/missions/*"
+  to = "https://broadcasting-operators-blocked-saw.trycloudflare.com/api/missions/:splat"
+  status = 200
+  force = true
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Frame-Options = "DENY"
+    X-Content-Type-Options = "nosniff"
+    Access-Control-Allow-Origin = "*"

@@ -26,3 +26,7 @@ logs/
 
 # untracked submodule dir (not part of this repo)
 mission-control/
+
+cloudflared
+*.log
+__pycache__/
