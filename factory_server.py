@@ -1230,6 +1230,10 @@ class FactoryHandler(PortalMixin, WorkspaceMixin, AIMixin, OpsMixin, EventBusMix
             self.handle_proposal_data_get()
         elif self.path == '/api/subs':
             self.handle_subs_get()
+        elif self.path == '/api/blueprint' or self.path == '/api/blueprints':
+            self.handle_blueprint_get()
+        elif self.path.startswith('/api/blueprint') and 'id=' in self.path:
+            self.handle_blueprint_get()
         elif self.path.startswith('/api/ops'):
             self.handle_ops_get()
         elif self.path.startswith('/api/events'):
@@ -1645,6 +1649,48 @@ loadGallery();
     def _ops_save(self, data):
         with open(OPS_FILE, 'w') as f:
             json.dump(data, f, indent=2)
+
+    def handle_blueprint_post(self):
+        """POST /api/blueprint — save a Digital Twin Assessment."""
+        try:
+            body = json.loads(self.rfile.read(int(self.headers.get('Content-Length', 0))))
+            ops = self._ops_load()
+            if 'blueprints' not in ops:
+                ops['blueprints'] = []
+            # Generate ID if not provided
+            if not body.get('id'):
+                import secrets
+                body['id'] = 'bp-' + secrets.token_hex(6)
+            body['saved_at'] = time.strftime('%Y-%m-%d %H:%M')
+            # Check if updating existing
+            existing = next((b for b in ops['blueprints'] if b.get('id') == body['id']), None)
+            if existing:
+                existing.update(body)
+            else:
+                ops['blueprints'].append(body)
+            self._ops_save(ops)
+            self.send_json({'ok': True, 'id': body['id']})
+        except Exception as e:
+            self.send_json({'ok': False, 'error': str(e)}, 500)
+
+    def handle_blueprint_get(self):
+        """GET /api/blueprint?id=XXX — retrieve a saved assessment."""
+        try:
+            from urllib.parse import urlparse, parse_qs
+            qs = parse_qs(urlparse(self.path).query)
+            bp_id = qs.get('id', [None])[0]
+            ops = self._ops_load()
+            blueprints = ops.get('blueprints', [])
+            if bp_id:
+                bp = next((b for b in blueprints if b.get('id') == bp_id), None)
+                if bp:
+                    self.send_json({'ok': True, 'blueprint': bp})
+                else:
+                    self.send_json({'ok': False, 'error': 'Not found'}, 404)
+            else:
+                self.send_json({'ok': True, 'blueprints': blueprints, 'count': len(blueprints)})
+        except Exception as e:
+            self.send_json({'ok': False, 'error': str(e)}, 500)
 
     def handle_ops_get(self):
         """GET /api/ops?collection=punch&project=xxx
@@ -2693,6 +2739,8 @@ loadGallery();
             self.handle_subs_post()
         elif self.path == '/api/subs/delete':
             self.handle_subs_delete()
+        elif self.path == '/api/blueprint':
+            self.handle_blueprint_post()
         elif self.path == '/api/ops':
             self.handle_ops_post()
         elif self.path == '/api/events':
@@ -2736,6 +2784,12 @@ loadGallery();
             self.handle_export_docx()
         elif self.path == '/api/export/xlsx':
             self.handle_export_xlsx()
+        elif self.path == '/api/blueprint/ai-summary':
+            self.handle_blueprint_ai_summary()
+        elif self.path == '/api/blueprint/cost-of-nothing':
+            self.handle_blueprint_cost_of_nothing()
+        elif self.path == '/api/blueprint/recommend-agents':
+            self.handle_blueprint_recommend_agents()
         else:
             self.send_json({'error': 'not found'}, 404)
 

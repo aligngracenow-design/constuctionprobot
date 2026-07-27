@@ -1,0 +1,1445 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ProBot Blueprint — Digital Twin Assessment</title>
+<style>
+:root{
+  --bg:#0d1117; --surface:#161b22; --surface2:#1c2230; --surface3:#262d3a;
+  --border:#2d333b; --border2:#3d444d;
+  --text:#e6edf3; --text2:#9da7b3; --text3:#6e7681;
+  --green:#3fb950; --green2:#2ea043; --green3:#0d2818;
+  --amber:#d29922; --amber2:#3b2c00; --red:#f85149; --red2:#3b0d0d;
+  --blue:#58a6ff; --purple:#bc8cff;
+  --radius:12px; --radius-sm:8px; --radius-xs:6px;
+  --font:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;
+  --mono:'JetBrains Mono','SF Mono',Menlo,Consolas,monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{font-family:var(--font);background:var(--bg);color:var(--text);line-height:1.6;min-height:100vh;overflow-x:hidden}
+body{background:radial-gradient(ellipse 80% 60% at 50% 0%, #0f1c14 0%, var(--bg) 60%)}
+.container{max-width:920px;margin:0 auto;padding:0 24px}
+
+/* Header */
+.topbar{position:sticky;top:0;z-index:50;background:rgba(13,17,23,0.85);backdrop-filter:blur(12px);border-bottom:1px solid var(--border)}
+.topbar-inner{max-width:920px;margin:0 auto;padding:12px 24px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.topbar-logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:16px;color:var(--text);text-decoration:none;letter-spacing:-0.01em}
+.topbar-logo .logo-mark{width:28px;height:28px;border-radius:8px;background:linear-gradient(135deg,var(--green) 0%,#2ea043 100%);display:flex;align-items:center;justify-content:center;font-size:15px;color:#000;font-weight:900}
+.topbar-meta{font-size:13px;color:var(--text3);font-family:var(--mono)}
+
+/* Hero */
+.hero{padding:80px 0 40px;text-align:center;position:relative}
+.hero-badge{display:inline-flex;align-items:center;gap:8px;background:var(--green3);color:var(--green);border:1px solid rgba(63,185,80,0.25);border-radius:100px;padding:6px 16px;font-size:13px;font-weight:500;margin-bottom:28px;letter-spacing:0.02em}
+.hero-badge::before{content:'';width:8px;height:8px;background:var(--green);border-radius:50%;animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:0.4}}
+.hero h1{font-size:clamp(32px,5.5vw,56px);font-weight:900;line-height:1.1;letter-spacing:-0.03em;margin-bottom:20px}
+.hero h1 .green{color:var(--green)}
+.hero p{font-size:17px;color:var(--text2);max-width:600px;margin:0 auto 36px;line-height:1.7}
+.hero-cta{display:inline-flex;align-items:center;gap:10px;background:var(--green);color:#000;font-weight:700;font-size:16px;padding:16px 36px;border-radius:100px;border:none;cursor:pointer;transition:all .2s;text-decoration:none}
+.hero-cta:hover{background:var(--green2);transform:translateY(-1px);box-shadow:0 12px 40px rgba(63,185,80,0.25)}
+.hero-cta:active{transform:translateY(0)}
+.hero-meta{display:flex;gap:40px;justify-content:center;margin-top:44px;flex-wrap:wrap}
+.meta-item{text-align:center}
+.meta-item .num{font-size:26px;font-weight:800;font-family:var(--mono);color:var(--green)}
+.meta-item .label{font-size:12px;color:var(--text3);margin-top:4px;text-transform:uppercase;letter-spacing:0.08em}
+
+/* Wizard */
+.wizard{display:none;padding:40px 0 80px}
+.wizard.active{display:block}
+.progress-wrap{margin-bottom:28px}
+.progress-bar{height:6px;background:var(--surface3);border-radius:3px;overflow:hidden}
+.progress-fill{height:100%;background:linear-gradient(90deg,var(--green) 0%,var(--green2) 100%);border-radius:3px;transition:width .5s cubic-bezier(.4,0,.2,1);width:0%}
+.progress-text{display:flex;justify-content:space-between;font-size:12px;color:var(--text3);margin-top:8px;font-family:var(--mono);letter-spacing:0.04em}
+
+/* Stage dots */
+.stage-dots{display:flex;gap:6px;justify-content:center;margin-bottom:24px;flex-wrap:wrap}
+.stage-dot{width:32px;height:4px;background:var(--surface3);border-radius:2px;transition:all .3s;cursor:pointer}
+.stage-dot.active{background:var(--green);width:48px}
+.stage-dot.done{background:var(--green2)}
+
+/* Card */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:32px;margin-bottom:20px;position:relative}
+.card h2{font-size:22px;font-weight:700;margin-bottom:6px;letter-spacing:-0.01em}
+.card .subtitle{color:var(--text2);font-size:14px;margin-bottom:24px}
+.stage-label{display:inline-block;font-size:11px;font-weight:700;color:var(--green);text-transform:uppercase;letter-spacing:0.12em;margin-bottom:8px}
+
+/* Question */
+.q-block{margin-bottom:28px}
+.q-block:last-child{margin-bottom:0}
+.q-label{font-size:12px;font-weight:600;color:var(--text2);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:8px}
+.q-text{font-size:17px;font-weight:500;margin-bottom:14px;color:var(--text);line-height:1.5}
+.q-counter{font-size:12px;color:var(--text3);font-family:var(--mono);margin-bottom:16px}
+
+/* Options */
+.options{display:flex;flex-direction:column;gap:8px}
+.option{display:flex;align-items:center;gap:14px;padding:14px 18px;background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius-sm);cursor:pointer;transition:all .15s;font-size:15px}
+.option:hover{border-color:var(--green2);background:var(--surface3)}
+.option.selected{border-color:var(--green);background:var(--green3);color:var(--green)}
+.option-radio{width:20px;height:20px;border-radius:50%;border:2px solid var(--border);flex-shrink:0;transition:all .15s;display:flex;align-items:center;justify-content:center}
+.option.selected .option-radio{border-color:var(--green);background:var(--green)}
+.option.selected .option-radio::after{content:'';width:8px;height:8px;background:#000;border-radius:50%}
+
+/* Inputs */
+.text-input,.textarea-input,select.text-input{width:100%;padding:14px 18px;background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius-sm);color:var(--text);font-family:var(--font);font-size:15px;outline:none;transition:border-color .15s}
+.textarea-input{min-height:100px;resize:vertical;line-height:1.6}
+.text-input:focus,.textarea-input:focus,select.text-input:focus{border-color:var(--green);box-shadow:0 0 0 3px rgba(63,185,80,0.12)}
+.text-input::placeholder,.textarea-input::placeholder{color:var(--text3)}
+select.text-input{cursor:pointer;-webkit-appearance:none;appearance:none;background-image:url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3e%3cpath fill='%236e7681' d='M6 8L0 0h12z'/%3e%3c/svg%3e");background-repeat:no-repeat;background-position:right 16px center;padding-right:40px}
+select.text-input option{background:var(--surface);color:var(--text)}
+.field-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}
+
+/* Buttons */
+.btn{display:inline-flex;align-items:center;gap:8px;padding:12px 28px;border-radius:100px;font-weight:600;font-size:15px;cursor:pointer;transition:all .15s;border:none;font-family:var(--font);text-decoration:none}
+.btn:disabled{opacity:0.4;pointer-events:none}
+.btn-primary{background:var(--green);color:#000}
+.btn-primary:hover{background:var(--green2);box-shadow:0 8px 30px rgba(63,185,80,0.2);transform:translateY(-1px)}
+.btn-secondary{background:var(--surface3);color:var(--text);border:1px solid var(--border)}
+.btn-secondary:hover{background:var(--border2)}
+.btn-ghost{background:transparent;color:var(--text2);padding:12px 20px}
+.btn-ghost:hover{color:var(--text);background:var(--surface2)}
+.btn-lg{padding:16px 36px;font-size:16px}
+.btn-row{display:flex;justify-content:space-between;align-items:center;margin-top:32px;gap:12px}
+
+/* Results */
+.results{display:none;padding:40px 0 80px}
+.results.active{display:block}
+.result-hero{text-align:center;padding:20px 0 40px}
+.result-tagline{font-size:16px;color:var(--text2);margin-bottom:6px;text-transform:uppercase;letter-spacing:0.08em;font-weight:600}
+.result-title{font-size:clamp(28px,4vw,40px);font-weight:800;letter-spacing:-0.02em;margin-bottom:8px}
+.result-total{font-size:clamp(40px,7vw,72px);font-weight:900;font-family:var(--mono);color:var(--green);letter-spacing:-0.03em;line-height:1;margin:16px 0}
+.result-total-label{font-size:14px;color:var(--text3);text-transform:uppercase;letter-spacing:0.1em}
+
+.section-title{font-size:13px;font-weight:700;color:var(--green);text-transform:uppercase;letter-spacing:0.12em;margin:48px 0 16px;display:flex;align-items:center;gap:10px}
+.section-title::before{content:'';width:24px;height:2px;background:var(--green);border-radius:1px}
+.section-title .stage-num{font-family:var(--mono);color:var(--text3);font-weight:500;margin-left:auto;font-size:12px;letter-spacing:0.04em}
+
+/* Score bars */
+.score-bar-row{margin-bottom:20px}
+.score-bar-label{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.score-bar-name{font-size:15px;font-weight:600}
+.score-bar-val{font-family:var(--mono);font-weight:700;font-size:18px}
+.score-bar-track{height:10px;background:var(--surface3);border-radius:5px;overflow:hidden;position:relative}
+.score-bar-fill{height:100%;border-radius:5px;transition:width 1.2s cubic-bezier(.4,0,.2,1);width:0%;position:relative}
+.score-bar-fill::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,transparent 0%,rgba(255,255,255,0.15) 50%,transparent 100%);animation:shimmer 2.5s infinite}
+@keyframes shimmer{0%{transform:translateX(-100%)}100%{transform:translateX(100%)}}
+.score-green{background:linear-gradient(90deg,var(--green) 0%,var(--green2) 100%)}
+.score-yellow{background:linear-gradient(90deg,#e3b341 0%,#d29922 100%)}
+.score-red{background:linear-gradient(90deg,#f85149 0%,#da3633 100%)}
+.text-green{color:var(--green)} .text-yellow{color:#d29922} .text-red{color:var(--red)}
+
+/* ROI cards */
+.roi-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:22px;margin-bottom:14px;transition:all .2s}
+.roi-card:hover{border-color:var(--border2);transform:translateY(-1px)}
+.roi-card-head{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:14px;gap:12px;flex-wrap:wrap}
+.roi-card-title{font-size:15px;font-weight:700;display:flex;align-items:center;gap:8px}
+.roi-card-emoji{font-size:20px}
+.roi-card-reduction{font-family:var(--mono);font-size:12px;color:var(--green);background:var(--green3);padding:3px 10px;border-radius:100px;font-weight:600}
+.roi-flow{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px;font-size:14px}
+.roi-flow-box{padding:8px 14px;background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius-sm);font-family:var(--mono)}
+.roi-flow-box.before{border-color:rgba(248,81,73,0.3)}
+.roi-flow-box.after{border-color:rgba(63,185,80,0.4);background:var(--green3)}
+.roi-arrow{color:var(--text3);font-size:18px}
+.roi-detail{font-size:13px;color:var(--text2);margin-bottom:10px;line-height:1.5}
+.roi-savings{font-family:var(--mono);font-size:22px;font-weight:800;color:var(--green);text-align:right}
+.roi-savings small{font-size:12px;color:var(--text3);font-weight:400;display:block}
+
+/* Totals banner */
+.totals-banner{background:linear-gradient(135deg,var(--green3) 0%,var(--surface) 100%);border:1px solid rgba(63,185,80,0.3);border-radius:var(--radius);padding:36px;margin:24px 0;text-align:center}
+.totals-banner .big-num{font-size:clamp(36px,6vw,60px);font-weight:900;font-family:var(--mono);color:var(--green);letter-spacing:-0.03em;line-height:1}
+.totals-banner .big-label{font-size:13px;color:var(--text3);text-transform:uppercase;letter-spacing:0.12em;margin-top:8px}
+.totals-banner .sub-row{display:flex;justify-content:center;gap:40px;margin-top:20px;flex-wrap:wrap}
+.totals-banner .sub-item .sub-num{font-size:24px;font-weight:800;font-family:var(--mono);color:var(--text)}
+.totals-banner .sub-item .sub-label{font-size:12px;color:var(--text3);text-transform:uppercase;letter-spacing:0.08em}
+
+/* Agent cards */
+.agent-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:22px;margin-bottom:14px;display:flex;gap:18px;align-items:flex-start;transition:all .2s}
+.agent-card:hover{border-color:var(--green2);transform:translateY(-1px)}
+.agent-card.recommended{border-color:var(--green);box-shadow:0 0 0 1px rgba(63,185,80,0.2)}
+.agent-icon{width:52px;height:52px;border-radius:var(--radius-sm);display:flex;align-items:center;justify-content:center;font-size:24px;flex-shrink:0;background:var(--surface3)}
+.agent-body{flex:1;min-width:0}
+.agent-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:6px;flex-wrap:wrap}
+.agent-name{font-size:16px;font-weight:700}
+.agent-price{font-family:var(--mono);font-size:13px;color:var(--green);background:var(--green3);padding:4px 12px;border-radius:100px;font-weight:600}
+.agent-why{font-size:13px;color:var(--text2);margin-bottom:8px;line-height:1.5}
+.agent-why strong{color:var(--text)}
+.agent-savings{font-family:var(--mono);font-size:15px;color:var(--green);font-weight:700}
+
+/* Summary box */
+.summary-box{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:24px;margin-bottom:14px}
+.summary-box h3{font-size:16px;font-weight:700;margin-bottom:12px;display:flex;align-items:center;gap:8px}
+.summary-box p{font-size:14px;color:var(--text2);line-height:1.7;margin-bottom:10px}
+.summary-box ul{padding-left:20px;font-size:14px;color:var(--text2);line-height:1.9}
+.summary-box li strong{color:var(--text)}
+
+/* Cost section */
+.cost-section{margin-bottom:14px}
+.cost-section-head{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.cost-section-head .icon{width:36px;height:36px;border-radius:var(--radius-xs);display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+.cost-section h4{font-size:15px;font-weight:700}
+.cost-section .tag{display:inline-block;padding:2px 10px;border-radius:100px;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:0.06em}
+.cost-section p{font-size:14px;color:var(--text2);line-height:1.6}
+
+/* Phase plan */
+.phase-plan{display:flex;gap:16px;flex-wrap:wrap;margin-top:16px}
+.phase-card{flex:1;min-width:200px;background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius-sm);padding:18px}
+.phase-card .phase-num{font-family:var(--mono);font-size:13px;color:var(--green);font-weight:700;margin-bottom:6px}
+.phase-card h5{font-size:15px;font-weight:600;margin-bottom:6px}
+.phase-card p{font-size:13px;color:var(--text2);line-height:1.5}
+
+/* CTA block */
+.cta-block{text-align:center;padding:48px 0 24px}
+.cta-block h2{font-size:28px;font-weight:800;margin-bottom:12px;letter-spacing:-0.01em}
+.cta-block p{color:var(--text2);margin-bottom:32px;font-size:15px}
+.cta-buttons{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin-bottom:24px}
+.save-row{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:20px}
+.save-status{font-size:13px;color:var(--text3);font-family:var(--mono);margin-top:12px;min-height:20px}
+.save-status.ok{color:var(--green)}
+.save-status.err{color:var(--red)}
+.share-link{background:var(--surface2);border:1px dashed var(--border2);border-radius:var(--radius-sm);padding:10px 16px;font-family:var(--mono);font-size:13px;color:var(--green);margin-top:12px;word-break:break-all;display:none}
+.share-link.show{display:block}
+
+/* Loading */
+.loading{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:60px 20px;gap:16px}
+.spinner{width:36px;height:36px;border:3px solid var(--surface3);border-top-color:var(--green);border-radius:50%;animation:spin 0.9s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.loading-text{color:var(--text2);font-size:14px}
+
+/* Footer */
+.footer{text-align:center;padding:32px 0;color:var(--text3);font-size:13px;border-top:1px solid var(--border);margin-top:40px}
+.footer a{color:var(--green);text-decoration:none}
+
+/* Animations */
+.fade-in{animation:fadeIn .5s ease both}
+@keyframes fadeIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+.slide-up{animation:slideUp .4s ease both}
+@keyframes slideUp{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
+.hidden{display:none!important}
+
+/* Mobile */
+@media(max-width:640px){
+  .hero{padding:48px 0 32px}
+  .hero h1{font-size:28px}
+  .hero p{font-size:15px}
+  .card{padding:20px}
+  .hero-meta{gap:20px}
+  .btn-row{flex-direction:column-reverse;gap:10px}
+  .btn-row .btn{width:100%;justify-content:center}
+  .field-grid{grid-template-columns:1fr}
+  .roi-flow{font-size:13px}
+  .agent-card{flex-direction:column}
+  .totals-banner .sub-row{gap:24px}
+  .phase-plan{flex-direction:column}
+}
+@media print{body{background:#fff;color:#000}.topbar{position:static}.card,.roi-card,.agent-card,.summary-box{border:1px solid #ddd;background:#fff}.hidden{display:none!important}}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="topbar-inner">
+    <a href="/" class="topbar-logo"><div class="logo-mark">P</div> ProBot Blueprint</a>
+    <div class="topbar-meta" id="topbarMeta">Digital Twin Assessment</div>
+  </div>
+</div>
+
+<!-- HERO / LANDING -->
+<section id="hero" class="hero fade-in">
+  <div class="container">
+    <div class="hero-badge">🧬 Digital Twin Assessment</div>
+    <h1>Build Your Company's<br><span class="green">Digital Twin</span></h1>
+    <p>A 34-question deep audit of how your business actually runs. We map your operations, humans, knowledge, and finances — then calculate exactly what an AI workforce will recover.</p>
+    <button class="hero-cta" onclick="startAssessment()">
+      Begin the Blueprint →
+    </button>
+    <div class="hero-meta">
+      <div class="meta-item"><div class="num">34</div><div class="label">Questions</div></div>
+      <div class="meta-item"><div class="num">7</div><div class="label">DNA Stages</div></div>
+      <div class="meta-item"><div class="num">$XXXK</div><div class="label">Recoverable</div></div>
+      <div class="meta-item"><div class="num">5</div><div class="label">Score Dimensions</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- WIZARD -->
+<section id="wizard" class="wizard">
+  <div class="container">
+    <div class="progress-wrap">
+      <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+      <div class="progress-text">
+        <span id="progressStage">Stage 0 · Company Profile</span>
+        <span id="progressCount">Question 1 of 34</span>
+      </div>
+    </div>
+    <div class="stage-dots" id="stageDots"></div>
+    <div id="questionCard" class="card slide-up"></div>
+  </div>
+</section>
+
+<!-- RESULTS -->
+<section id="results" class="results">
+  <div class="container" id="resultsContent"></div>
+</section>
+
+<div class="footer">
+  <p><a href="/">ProBot</a> · Digital Twin Blueprint · We Build Different</p>
+</div>
+
+<script>
+// ====================================================================
+// PROBOT BLUEPRINT — Digital Twin Assessment SPA
+// ====================================================================
+
+const state = {
+  phase: 'hero',            // hero | wizard | results
+  currentStage: 0,          // 0-6 (question stages)
+  currentQuestion: 0,       // index within current stage
+  answers: {},              // {stageId_qN: value, profile_*: value}
+  results: null,            // computed results
+  savedId: null
+};
+
+// ---- STAGE DEFINITIONS ----
+// Each stage: id, title, subtitle, questions[]
+// Question types: 'single' (radio), 'text', 'textarea', 'select'
+const STAGES = [
+  {
+    id: 'profile', title: 'Company Profile', subtitle: 'Quick context about your business',
+    questions: [
+      { id: 'company_name', label: 'COMPANY NAME', text: 'What is your company name?', type: 'text', placeholder: 'Acme Construction Co.' },
+      { id: 'industry', label: 'INDUSTRY', text: 'What industry are you in?', type: 'select',
+        options: [
+          {value:'GC', label:'General Contractor'},
+          {value:'Roofing', label:'Roofing'},
+          {value:'Electrical', label:'Electrical'},
+          {value:'HVAC', label:'HVAC'},
+          {value:'Plumbing', label:'Plumbing'},
+          {value:'Other', label:'Other'}
+        ]},
+      { id: 'employees', label: 'EMPLOYEES', text: 'How many employees?', type: 'select',
+        options: [
+          {value:'1-5', label:'1-5'},
+          {value:'6-15', label:'6-15'},
+          {value:'16-50', label:'16-50'},
+          {value:'51-100', label:'51-100'},
+          {value:'100+', label:'100+'}
+        ]},
+      { id: 'revenue', label: 'ANNUAL REVENUE', text: 'What is your annual revenue?', type: 'select',
+        options: [
+          {value:'under_500k', label:'Under $500K'},
+          {value:'500k_2m', label:'$500K - $2M'},
+          {value:'2m_5m', label:'$2M - $5M'},
+          {value:'5m_15m', label:'$5M - $15M'},
+          {value:'15m_plus', label:'$15M+'}
+        ]},
+      { id: 'services', label: 'PRIMARY SERVICES', text: 'What are your primary services?', type: 'text', placeholder: 'Commercial roofing, residential roof replacement, repairs...' },
+      { id: 'growth_goal', label: 'GROWTH GOAL', text: 'What is your primary growth goal?', type: 'select',
+        options: [
+          {value:'more_revenue', label:'Increase revenue'},
+          {value:'higher_margin', label:'Improve profit margins'},
+          {value:'scale', label:'Scale operations'},
+          {value:'efficiency', label:'Work less, earn the same'},
+          {value:'new_market', label:'Enter new market'}
+        ]}
+    ]
+  },
+  {
+    id: 'company_dna', title: 'Company DNA', subtitle: 'How decisions, approvals, and work flow',
+    questions: [
+      { id: 'q1', label: 'DECISIONS', text: 'Who makes decisions in your company?', type: 'single',
+        options: [
+          {value:'owner_solo', label:'Owner solo'},
+          {value:'leadership_team', label:'Leadership team'},
+          {value:'department_heads', label:'Department heads'},
+          {value:'distributed', label:'Distributed across team'}
+        ]},
+      { id: 'q2', label: 'APPROVALS', text: 'Where do approvals happen?', type: 'single',
+        options: [
+          {value:'email', label:'Email'},
+          {value:'meetings', label:'Meetings'},
+          {value:'phone', label:'Phone'},
+          {value:'verbal', label:'Verbal / in-person'},
+          {value:'software', label:'Software / system'}
+        ]},
+      { id: 'q3', label: 'SOFTWARE', text: 'What software runs the company?', type: 'textarea', placeholder: 'QuickBooks, Procore, Excel spreadsheets, Google Workspace, WhatsApp...' },
+      { id: 'q4', label: 'WORK START', text: 'Where does work begin? Describe the start of a typical project.', type: 'textarea', placeholder: 'A signed contract arrives, then the PM creates a job folder, calls the subs...' },
+      { id: 'q5', label: 'WORK END', text: 'Where does work end? Describe project closeout.', type: 'textarea', placeholder: 'Final walkthrough, punch list, invoice sent, warranty docs filed...' }
+    ]
+  },
+  {
+    id: 'process_dna', title: 'Process DNA', subtitle: 'Your daily operational reality',
+    questions: [
+      { id: 'q1', label: 'YESTERDAY', text: 'Walk through yesterday. What happened first?', type: 'textarea', placeholder: 'Opened laptop, checked 40 emails, called the supplier about the delayed material...' },
+      { id: 'q2', label: 'STUCK', text: 'Where did someone get stuck?', type: 'textarea', placeholder: 'Waiting on the architect RFI for 3 days. Crew sat idle Tuesday morning...' },
+      { id: 'q3', label: 'VOLUME', text: 'How many emails/day? Phone calls?', type: 'text', placeholder: '60 emails, 25 calls' },
+      { id: 'q4', label: 'PAPERWORK', text: 'Who creates the most paperwork? How long does it take?', type: 'text', placeholder: 'Office manager, ~3 hours/day on invoices and compliance docs' },
+      { id: 'q5', label: 'LONGEST PROCESS', text: 'What process takes the longest?', type: 'textarea', placeholder: 'Monthly billing — we gather timecards from each crew, verify, enter into QB...' },
+      { id: 'q6', label: 'BIDS', text: 'How many bids/week? Hours each?', type: 'text', placeholder: '4 bids/week, ~6 hours each' },
+      { id: 'q7', label: 'MEETINGS', text: 'How many meetings/week? Avg length? Attendees?', type: 'text', placeholder: '8 meetings/week, 45 min avg, 6 attendees' }
+    ]
+  },
+  {
+    id: 'human_dna', title: 'Human DNA', subtitle: 'The people who make it run',
+    questions: [
+      { id: 'q1', label: 'KEY EMPLOYEE', text: 'Tell me about a key employee. Role, and decisions they can make?', type: 'textarea', placeholder: 'Maria, lead PM. Can approve change orders under $5K, schedules crews, signs off on invoices...' },
+      { id: 'q2', label: 'REPETITIVE', text: 'What do they do that feels repetitive?', type: 'textarea', placeholder: 'Same status update email to 5 clients every Friday. Re-entering the same data in 3 systems...' },
+      { id: 'q3', label: 'BREAKS', text: 'If they disappeared — what breaks?', type: 'textarea', placeholder: 'Scheduling collapses. No one knows which crew is where. Client comms goes dark...' },
+      { id: 'q4', label: 'TOOLS', text: 'What software tools do they use daily?', type: 'text', placeholder: 'Procore, Outlook, Excel, WhatsApp, QuickBooks' },
+      { id: 'q5', label: 'LOVE / HATE', text: 'What do they love? What do they hate?', type: 'textarea', placeholder: 'Loves solving problems on-site. Hates data entry and the weekly report spreadsheet...' }
+    ]
+  },
+  {
+    id: 'knowledge_dna', title: 'Knowledge DNA', subtitle: 'Where your institutional memory lives',
+    questions: [
+      { id: 'q1', label: 'KNOWLEDGE HOME', text: 'Where does critical knowledge live?', type: 'textarea', placeholder: 'Mostly in Bob\'s head. Some in shared Google Drive folders. Vendor lists in a spreadsheet...' },
+      { id: 'q2', label: 'TRIBAL', text: 'What exists ONLY in someone\'s head?', type: 'textarea', placeholder: 'Which subs are reliable for which job types. Pricing history. Client preferences...' },
+      { id: 'q3', label: 'PLATFORMS', text: 'What platforms hold important data?', type: 'textarea', placeholder: 'QuickBooks (financials), Procore (some projects), Google Drive (docs), physical filing cabinets...' },
+      { id: 'q4', label: 'FIND A CONTRACT', text: 'Find a contract from 2 years ago — how? How long?', type: 'text', placeholder: 'Ask Susan to dig through the filing cabinet. Takes 20-40 minutes if she\'s here.' }
+    ]
+  },
+  {
+    id: 'comm_dna', title: 'Communication DNA', subtitle: 'How information moves (or stalls)',
+    questions: [
+      { id: 'q1', label: 'JOB ASSIGNMENT', text: 'How are jobs assigned?', type: 'text', placeholder: 'PM calls the crew foreman the night before. Sometimes a group text.' },
+      { id: 'q2', label: 'EMERGENCIES', text: 'How are emergencies handled? Who\'s called first?', type: 'textarea', placeholder: 'Site super calls PM, PM calls owner. Owner decides. Response time: 2-4 hours.' },
+      { id: 'q3', label: 'BOTTLENECK', text: 'Where do approvals stall? Who\'s the bottleneck?', type: 'textarea', placeholder: 'Change orders sit on owner\'s desk for days. He travels and doesn\'t check email.' },
+      { id: 'q4', label: 'MEETING DOCS', text: 'How are meetings documented?', type: 'text', placeholder: 'Someone takes notes in a notebook. Sometimes. Action items rarely tracked.' },
+      { id: 'q5', label: 'FORGOTTEN', text: 'Who gets forgotten in communications?', type: 'text', placeholder: 'Field crews find out about changes late. Suppliers aren\'t told about spec changes.' }
+    ]
+  },
+  {
+    id: 'financial_dna', title: 'Financial DNA', subtitle: 'Where money is made, tracked, and lost',
+    questions: [
+      { id: 'q1', label: 'LEADS / CAC', text: 'Where do leads come from? Approx CAC?', type: 'text', placeholder: 'Mostly referrals, some Google. CAC ~$200 per acquired job.' },
+      { id: 'q2', label: 'MARGINS', text: 'Profit margin on best service? Worst?', type: 'text', placeholder: 'Roof replacement: 35% margin. Repairs: 12% margin.' },
+      { id: 'q3', label: 'INVOICING', text: 'Walk through invoicing. How many/month? Time to paid?', type: 'textarea', placeholder: '30 invoices/month, manual in QB. Avg 45 days to paid. Some stretch to 75.' },
+      { id: 'q4', label: 'MONEY LOST', text: 'Where do you lose money?', type: 'textarea', placeholder: 'Change orders not tracked. Rework from miscommunication. Discounted to keep clients happy.' },
+      { id: 'q5', label: 'PROFITABLE SERVICE', text: 'Most/least profitable service?', type: 'text', placeholder: 'Most: commercial flat roof. Least: emergency leak repair.' },
+      { id: 'q6', label: 'RECURRING', text: 'Recurring revenue? What %?', type: 'text', placeholder: 'Maintenance contracts: ~15% of revenue is recurring.' },
+      { id: 'q7', label: 'REPORTS', text: 'What reports do you wish you had?', type: 'textarea', placeholder: 'Real-time job profitability. Crew utilization. Cash flow forecast. Lead source ROI.' }
+    ]
+  }
+];
+
+// Flatten for progress tracking
+const TOTAL_QUESTIONS = STAGES.reduce((s, st) => s + st.questions.length, 0); // 34
+
+// ---- WAGE / REDUCTION CONSTANTS ----
+const WAGES = { Estimator: 90, PM: 85, Superintendent: 95, Admin: 45, Blended: 65 };
+const REDUCTIONS = { proposals: 0.60, scheduling: 0.70, email: 0.60, meetings: 0.35, invoicing: 0.83, collections: 0.75, marketing: 0.50 };
+
+// ---- AGENT CATALOG (for recommendations fallback) ----
+const AGENT_CATALOG = [
+  { name: 'Estimator Agent', emoji: '📐', price: 450, role: 'proposals', color: 'green', desc: 'AI-assisted takeoffs, bid generation, and proposal writing from project plans.' },
+  { name: 'Scheduling Agent', emoji: '📅', price: 350, role: 'scheduling', color: 'blue', desc: 'Automated crew dispatch, calendar sync, conflict detection, and route optimization.' },
+  { name: 'Communications Agent', emoji: '💬', price: 300, role: 'email', color: 'purple', desc: 'Auto-drafts and triages email, sends status updates, summarizes threads.' },
+  { name: 'Meeting Agent', emoji: '🎙️', price: 250, role: 'meetings', color: 'amber', desc: 'Records, transcribes, and action-itemizes every meeting. Auto-distributes notes.' },
+  { name: 'Invoicing Agent', emoji: '🧾', price: 400, role: 'invoicing', color: 'green', desc: 'Generates invoices from approved timecards, syncs to accounting, tracks payment status.' },
+  { name: 'Collections Agent', emoji: '💰', price: 300, role: 'collections', color: 'blue', desc: 'Automated payment reminders, aging reports, escalation sequences, follow-up calls.' },
+  { name: 'Marketing Agent', emoji: '📢', price: 350, role: 'marketing', color: 'purple', desc: 'Social posting, review requests, lead nurture sequences, content generation.' },
+  { name: 'Knowledge Agent', emoji: '🧠', price: 400, role: 'knowledge', color: 'green', desc: 'Centralizes tribal knowledge, searchable SOPs, contract archive, vendor intelligence.' },
+  { name: 'Executive Agent', emoji: '👔', price: 500, role: 'visibility', color: 'amber', desc: 'Morning briefing, KPI dashboards, exception alerts, weekly performance digests.' }
+];
+
+// ====================================================================
+// WIZARD ENGINE
+// ====================================================================
+
+function startAssessment() {
+  state.phase = 'wizard';
+  state.currentStage = 0;
+  state.currentQuestion = 0;
+  state.answers = {};
+  state.results = null;
+  state.savedId = null;
+  document.getElementById('hero').classList.add('hidden');
+  document.getElementById('results').classList.remove('active');
+  document.getElementById('wizard').classList.add('active');
+  renderStageDots();
+  renderQuestion();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function renderStageDots() {
+  const dots = document.getElementById('stageDots');
+  dots.innerHTML = STAGES.map((s, i) => {
+    const cls = i === state.currentStage ? 'active' : (i < state.currentStage ? 'done' : '');
+    return `<div class="stage-dot ${cls}" title="${s.title}" onclick="jumpToStage(${i})"></div>`;
+  }).join('');
+}
+
+function jumpToStage(idx) {
+  // Only allow jumping back to completed stages, or current
+  if (idx <= state.currentStage) {
+    state.currentStage = idx;
+    state.currentQuestion = 0;
+    renderStageDots();
+    renderQuestion();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+}
+
+function currentQuestionObj() {
+  return STAGES[state.currentStage].questions[state.currentQuestion];
+}
+
+function answerKey() {
+  return STAGES[state.currentStage].id + '_' + currentQuestionObj().id;
+}
+
+function totalAnsweredCount() {
+  let count = 0;
+  STAGES.forEach((s, si) => {
+    s.questions.forEach((q, qi) => {
+      const key = s.id + '_' + q.id;
+      if (state.answers[key] !== undefined && state.answers[key] !== '') count++;
+    });
+  });
+  return count;
+}
+
+function globalQuestionIndex() {
+  let idx = 0;
+  for (let si = 0; si < state.currentStage; si++) idx += STAGES[si].questions.length;
+  idx += state.currentQuestion;
+  return idx;
+}
+
+function renderQuestion() {
+  const stage = STAGES[state.currentStage];
+  const q = stage.questions[state.currentQuestion];
+  const gIdx = globalQuestionIndex();
+  const pct = Math.round((gIdx / TOTAL_QUESTIONS) * 100);
+
+  document.getElementById('progressFill').style.width = pct + '%';
+  document.getElementById('progressStage').textContent = `Stage ${state.currentStage} · ${stage.title}`;
+  document.getElementById('progressCount').textContent = `Question ${gIdx + 1} of ${TOTAL_QUESTIONS}`;
+  document.getElementById('topbarMeta').textContent = `${stage.title} · ${gIdx + 1}/${TOTAL_QUESTIONS}`;
+  renderStageDots();
+
+  const card = document.getElementById('questionCard');
+  card.classList.remove('slide-up');
+  void card.offsetWidth;
+  card.classList.add('slide-up');
+
+  const key = stage.id + '_' + q.id;
+  const existing = state.answers[key];
+  let inputHTML = '';
+
+  if (q.type === 'single') {
+    inputHTML = `<div class="options">` + q.options.map(opt => `
+      <div class="option${existing === opt.value ? ' selected' : ''}" onclick="selectSingle('${key}','${opt.value}')">
+        <div class="option-radio"></div><span>${opt.label}</span>
+      </div>`).join('') + `</div>`;
+  } else if (q.type === 'select') {
+    inputHTML = `<select class="text-input" id="input_${key}" onchange="setTextAnswer('${key}', this.value)">
+      <option value="">Select...</option>` +
+      q.options.map(opt => `<option value="${opt.value}"${existing === opt.value ? ' selected' : ''}>${opt.label}</option>`).join('') +
+      `</select>`;
+  } else if (q.type === 'text') {
+    inputHTML = `<input type="text" class="text-input" id="input_${key}" placeholder="${q.placeholder || ''}" value="${existing || ''}" oninput="setTextAnswer('${key}', this.value)" onkeydown="if(event.key==='Enter'){event.preventDefault();nextQuestion();}">`;
+  } else if (q.type === 'textarea') {
+    inputHTML = `<textarea class="textarea-input" id="input_${key}" placeholder="${q.placeholder || ''}" oninput="setTextAnswer('${key}', this.value)">${existing || ''}</textarea>`;
+  }
+
+  const isLastQ = gIdx === TOTAL_QUESTIONS - 1;
+  const canProceed = existing !== undefined && existing !== '';
+
+  card.innerHTML = `
+    <div class="stage-label">Stage ${state.currentStage}: ${stage.title}</div>
+    <h2>${stage.title}</h2>
+    <div class="subtitle">${stage.subtitle}</div>
+    <div class="q-block">
+      <div class="q-label">${q.label}</div>
+      <div class="q-text">${q.text}</div>
+      <div class="q-counter">${state.currentQuestion + 1} of ${stage.questions.length} in this stage</div>
+      ${inputHTML}
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-ghost" onclick="prevQuestion()" ${gIdx === 0 ? 'disabled' : ''}>← Back</button>
+      ${isLastQ
+        ? `<button class="btn btn-primary" onclick="finishAssessment()" ${!canProceed ? 'disabled' : ''}>Generate Blueprint →</button>`
+        : `<button class="btn btn-primary" onclick="nextQuestion()" ${!canProceed ? 'disabled' : ''}>Next →</button>`}
+    </div>`;
+  // focus text inputs
+  const inp = document.getElementById('input_' + key);
+  if (inp && q.type === 'text') setTimeout(() => inp.focus(), 100);
+}
+
+function selectSingle(key, value) {
+  state.answers[key] = value;
+  renderQuestion();
+}
+
+function setTextAnswer(key, value) {
+  state.answers[key] = value;
+  // Enable/disable next button live for text inputs
+  const nextBtn = document.querySelector('.btn-row .btn-primary');
+  if (nextBtn) nextBtn.disabled = (value === '');
+}
+
+function nextQuestion() {
+  const key = answerKey();
+  if (state.answers[key] === undefined || state.answers[key] === '') return;
+  const stage = STAGES[state.currentStage];
+  if (state.currentQuestion < stage.questions.length - 1) {
+    state.currentQuestion++;
+  } else if (state.currentStage < STAGES.length - 1) {
+    state.currentStage++;
+    state.currentQuestion = 0;
+  } else {
+    finishAssessment();
+    return;
+  }
+  renderQuestion();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function prevQuestion() {
+  if (state.currentQuestion > 0) {
+    state.currentQuestion--;
+  } else if (state.currentStage > 0) {
+    state.currentStage--;
+    state.currentQuestion = STAGES[state.currentStage].questions.length - 1;
+  } else {
+    return;
+  }
+  renderQuestion();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// ====================================================================
+// ANALYSIS ENGINES
+// ====================================================================
+
+function finishAssessment() {
+  // Compute all results
+  const roi = computeROI();
+  const scores = computeScores();
+  state.results = { roi, scores, answers: { ...state.answers } };
+  renderResults();
+  // Trigger score bar animations after render
+  setTimeout(animateScoreBars, 100);
+  setTimeout(animateRoiNumbers, 200);
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// --- Number parsing helpers ---
+function parseNumber(str, fallback) {
+  if (typeof str !== 'string') str = String(str || '');
+  const nums = str.match(/[\d.]+/g);
+  if (!nums || !nums.length) return fallback;
+  // take the first reasonable number
+  let n = parseFloat(nums[0]);
+  if (isNaN(n)) return fallback;
+  return n;
+}
+
+function parseBidsPerWeek(str) {
+  // "4 bids/week, ~6 hours each"
+  if (typeof str !== 'string') str = String(str || '');
+  const m = str.match(/(\d+)\s*bids?\s*\/?\s*week/i);
+  const bids = m ? parseInt(m[1]) : (parseNumber(str, 4));
+  const hm = str.match(/(\d+)\s*hrs?\s*(each|per bid|\/?bid)?/i);
+  const hoursEach = hm ? parseFloat(hm[1]) : parseNumber(str.split(',').pop() || '', 6);
+  return { bidsPerWeek: bids, hoursEach: hoursEach || 6 };
+}
+
+function parseMeetings(str) {
+  if (typeof str !== 'string') str = String(str || '');
+  const m = str.match(/(\d+)\s*meetings?\s*\/?\s*week/i);
+  const count = m ? parseInt(m[1]) : parseNumber(str, 8);
+  const lm = str.match(/(\d+)\s*(min|minutes)/i);
+  const lengthMin = lm ? parseInt(lm[1]) : 45;
+  const am = str.match(/(\d+)\s*attendees?/i);
+  const attendees = am ? parseInt(am[1]) : 6;
+  return { count, lengthMin, attendees };
+}
+
+function parseEmailsCalls(str) {
+  if (typeof str !== 'string') str = String(str || '');
+  const em = str.match(/(\d+)\s*emails?/i);
+  const emails = em ? parseInt(em[1]) : parseNumber(str, 40);
+  const cm = str.match(/(\d+)\s*(calls?|phone)/i);
+  const calls = cm ? parseInt(cm[1]) : 20;
+  return { emails, calls };
+}
+
+function parseInvoicing(str) {
+  if (typeof str !== 'string') str = String(str || '');
+  const m = str.match(/(\d+)\s*invoices?\s*\/?\s*month/i);
+  const count = m ? parseInt(m[1]) : parseNumber(str, 30);
+  const dm = str.match(/(\d+)\s*days?/i);
+  const daysToPaid = dm ? parseInt(dm[1]) : 45;
+  return { count, daysToPaid };
+}
+
+// --- ROI ENGINE ---
+function computeROI() {
+  const a = state.answers;
+  const bids = parseBidsPerWeek(a.financial_dna_q6 || a.process_dna_q6 || '');
+  const meetings = parseMeetings(a.process_dna_q7 || '');
+  const emails = parseEmailsCalls(a.process_dna_q3 || '');
+  const invoicing = parseInvoicing(a.financial_dna_q3 || '');
+
+  const annualBids = bids.bidsPerWeek * 50; // ~50 working weeks
+  const annualMeetings = meetings.count * 50;
+  const annualEmails = emails.emails * 250; // working days
+  const annualInvoices = invoicing.count * 12;
+
+  // 7 ROI categories
+  const cats = [
+    {
+      key: 'proposals', emoji: '📐', title: 'Proposals & Bids',
+      before_hours: bids.hoursEach, volume: annualBids, wage: WAGES.Estimator,
+      reduction: REDUCTIONS.proposals,
+      detail: `${bids.hoursEach} hrs × ${annualBids} proposals/year`,
+      before_label: `${bids.hoursEach} hrs/bid`, after_label: `${(bids.hoursEach * (1 - REDUCTIONS.proposals)).toFixed(1)} hrs/bid`
+    },
+    {
+      key: 'scheduling', emoji: '📅', title: 'Scheduling & Dispatch',
+      before_hours: 1.5, volume: annualBids * 2, wage: WAGES.PM,
+      reduction: REDUCTIONS.scheduling,
+      detail: `1.5 hrs × ${annualBids * 2} schedule events/year`,
+      before_label: '1.5 hrs/event', after_label: `${(1.5 * (1 - REDUCTIONS.scheduling)).toFixed(2)} hrs/event`
+    },
+    {
+      key: 'email', emoji: '💬', title: 'Email & Comms',
+      before_hours: 0.15, volume: annualEmails, wage: WAGES.Blended,
+      reduction: REDUCTIONS.email,
+      detail: `9 min × ${annualEmails} emails/year`,
+      before_label: '9 min/email', after_label: `${(9 * (1 - REDUCTIONS.email)).toFixed(1)} min/email`
+    },
+    {
+      key: 'meetings', emoji: '🎙️', title: 'Meetings',
+      before_hours: meetings.lengthMin / 60, volume: annualMeetings, wage: WAGES.Blended,
+      reduction: REDUCTIONS.meetings,
+      detail: `${meetings.lengthMin} min × ${annualMeetings} meetings/year (${meetings.attendees} attendees)`,
+      before_label: `${meetings.lengthMin} min/meeting`, after_label: `${(meetings.lengthMin * (1 - REDUCTIONS.meetings)).toFixed(0)} min/meeting`
+    },
+    {
+      key: 'invoicing', emoji: '🧾', title: 'Invoicing',
+      before_hours: 0.5, volume: annualInvoices, wage: WAGES.Admin,
+      reduction: REDUCTIONS.invoicing,
+      detail: `30 min × ${annualInvoices} invoices/year`,
+      before_label: '30 min/invoice', after_label: `${(30 * (1 - REDUCTIONS.invoicing)).toFixed(0)} min/invoice`
+    },
+    {
+      key: 'collections', emoji: '💰', title: 'Collections',
+      before_hours: 0.25, volume: annualInvoices, wage: WAGES.Admin,
+      reduction: REDUCTIONS.collections,
+      detail: `15 min × ${annualInvoices} invoices chasing payments (avg ${invoicing.daysToPaid}d to paid)`,
+      before_label: '15 min/invoice', after_label: `${(15 * (1 - REDUCTIONS.collections)).toFixed(0)} min/invoice`
+    },
+    {
+      key: 'marketing', emoji: '📢', title: 'Marketing & Follow-up',
+      before_hours: 2, volume: 52, wage: WAGES.Blended,
+      reduction: REDUCTIONS.marketing,
+      detail: `2 hrs/week × 52 weeks of marketing & follow-up`,
+      before_label: '2 hrs/week', after_label: `${(2 * (1 - REDUCTIONS.marketing)).toFixed(1)} hrs/week`
+    }
+  ];
+
+  // Compute savings
+  cats.forEach(c => {
+    c.before_total = c.before_hours * c.volume;
+    c.after_total = c.before_total * (1 - c.reduction);
+    c.hours_saved = c.before_total - c.after_total;
+    c.annual_savings = c.hours_saved * c.wage;
+    c.reduction_pct = Math.round(c.reduction * 100);
+  });
+
+  const totalSavings = cats.reduce((s, c) => s + c.annual_savings, 0);
+  const totalHoursSaved = cats.reduce((s, c) => s + c.hours_saved, 0);
+  const totalBeforeHours = cats.reduce((s, c) => s + c.before_total, 0);
+
+  return {
+    categories: cats,
+    total_savings: Math.round(totalSavings),
+    total_hours_saved: Math.round(totalHoursSaved),
+    total_before_hours: Math.round(totalBeforeHours),
+    parsed: { bids, meetings, emails, invoicing, annualBids, annualMeetings, annualEmails, annualInvoices }
+  };
+}
+
+// --- DIGITAL TWIN SCORES ---
+function computeScores() {
+  const a = state.answers;
+  const has = (k) => a[k] !== undefined && a[k] !== '' && a[k] !== null;
+  const len = (k) => has(k) ? String(a[k]).length : 0;
+  const wordCount = (k) => has(k) ? String(a[k]).trim().split(/\s+/).filter(Boolean).length : 0;
+
+  // 1. Operational Intelligence — project tracking, process documentation
+  let ops = 15;
+  if (has('company_dna_q3')) ops += 10; // software described
+  if (has('company_dna_q4')) ops += 12; // work begin documented
+  if (has('company_dna_q5')) ops += 12; // work end documented
+  if (has('process_dna_q5')) ops += 15; // longest process identified
+  if (has('process_dna_q1')) ops += 8;  // yesterday walkthrough
+  if (wordCount('company_dna_q3') > 10) ops += 8;  // detailed software
+  if (wordCount('process_dna_q5') > 15) ops += 10;
+  // approvals in software = higher
+  if (a.company_dna_q2 === 'software') ops += 10;
+  else if (a.company_dna_q2 === 'email') ops += 5;
+  else if (a.company_dna_q2 === 'verbal') ops -= 5;
+  ops = Math.max(5, Math.min(100, ops));
+
+  // 2. Communication Maturity
+  let comm = 15;
+  if (has('comm_dna_q1')) comm += 12; // job assignment documented
+  if (has('comm_dna_q2')) comm += 12; // emergencies handled
+  if (has('comm_dna_q3')) comm += 12; // bottleneck identified
+  if (has('comm_dna_q4')) comm += 10; // meeting docs
+  if (has('comm_dna_q5')) comm += 8;  // forgotten parties
+  if (wordCount('comm_dna_q2') > 10) comm += 8;
+  if (wordCount('comm_dna_q3') > 10) comm += 8;
+  if (a.comm_dna_q4 && /doc|note|system|crm|software/i.test(a.comm_dna_q4)) comm += 10;
+  else if (a.comm_dna_q4 && /notebook|nothing|none|verbal/i.test(a.comm_dna_q4)) comm -= 5;
+  comm = Math.max(5, Math.min(100, comm));
+
+  // 3. Knowledge Capture
+  let know = 15;
+  if (has('knowledge_dna_q1')) know += 15;
+  if (has('knowledge_dna_q2')) know += 15;
+  if (has('knowledge_dna_q3')) know += 12;
+  if (has('knowledge_dna_q4')) know += 12;
+  if (wordCount('knowledge_dna_q1') > 15) know += 10;
+  if (wordCount('knowledge_dna_q2') > 10) know += 8;
+  // If knowledge is "in someone's head" only — lower score
+  if (a.knowledge_dna_q1 && /head|brain|bob|maria|sue|him|her/i.test(a.knowledge_dna_q1)) know -= 8;
+  if (a.knowledge_dna_q4 && /dig|filing cabinet|hours|call|ask/i.test(a.knowledge_dna_q4)) know -= 8;
+  if (a.knowledge_dna_q3 && /drive|sharepoint|dropbox|confluence|wiki|notion/i.test(a.knowledge_dna_q3)) know += 10;
+  know = Math.max(5, Math.min(100, know));
+
+  // 4. Automation Readiness — tech comfort, software tools, AI familiarity
+  let auto = 20;
+  if (has('company_dna_q3')) auto += 15; // software listed
+  if (has('human_dna_q4')) auto += 12;   // tools used daily
+  if (wordCount('company_dna_q3') > 8) auto += 10;
+  if (wordCount('human_dna_q4') > 5) auto += 8;
+  // More software tools = higher readiness
+  const toolCount = (a.company_dna_q3 || '').split(/,|&|and|\+/).filter(s => s.trim()).length;
+  auto += Math.min(15, toolCount * 3);
+  // Approvals via software boosts
+  if (a.company_dna_q2 === 'software') auto += 10;
+  // Repetitive work identified = readiness for automation
+  if (has('human_dna_q2')) auto += 10;
+  auto = Math.max(5, Math.min(100, auto));
+
+  // 5. Executive Visibility — reports, dashboards, briefings
+  let vis = 15;
+  if (has('financial_dna_q7')) vis += 20; // wished-for reports
+  if (has('financial_dna_q2')) vis += 10; // margin awareness
+  if (has('financial_dna_q5')) vis += 10; // profitable service awareness
+  if (has('financial_dna_q6')) vis += 8;  // recurring revenue tracked
+  if (has('financial_dna_q4')) vis += 8;  // knows where money is lost
+  if (wordCount('financial_dna_q7') > 10) vis += 10;
+  if (wordCount('financial_dna_q4') > 10) vis += 8;
+  // If reports wished = real-time/dashboard → higher
+  if (a.financial_dna_q7 && /real.time|dashboard|forecast|utilization|kpi/i.test(a.financial_dna_q7)) vis += 11;
+  vis = Math.max(5, Math.min(100, vis));
+
+  const overall = Math.round((ops + comm + know + auto + vis) / 5);
+
+  return {
+    operational: Math.round(ops),
+    communication: Math.round(comm),
+    knowledge: Math.round(know),
+    automation: Math.round(auto),
+    visibility: Math.round(vis),
+    overall
+  };
+}
+
+function scoreColor(s) {
+  if (s > 70) return { cls: 'score-green', text: 'text-green' };
+  if (s >= 40) return { cls: 'score-yellow', text: 'text-yellow' };
+  return { cls: 'score-red', text: 'text-red' };
+}
+
+// ====================================================================
+// RESULTS RENDERING
+// ====================================================================
+
+function renderResults() {
+  document.getElementById('wizard').classList.remove('active');
+  document.getElementById('hero').classList.add('hidden');
+  const r = state.results;
+  const companyName = state.answers.profile_company_name || 'Your Company';
+  document.getElementById('topbarMeta').textContent = companyName + ' · Blueprint';
+
+  const c = document.getElementById('resultsContent');
+  c.innerHTML = `
+    <!-- STAGE 7: ROI ENGINE -->
+    <div class="result-hero fade-in">
+      <div class="result-tagline">Annual Recoverable Value</div>
+      <div class="result-title">${escapeHtml(companyName)}</div>
+      <div class="result-total" id="roiTotal">$0</div>
+      <div class="result-total-label">ProBot AI Workforce Recovery Potential</div>
+    </div>
+
+    <div class="section-title">Stage 7 · ROI Engine <span class="stage-num">7 categories · auto-calculated</span></div>
+    <p style="color:var(--text2);font-size:14px;margin-bottom:20px;line-height:1.6">
+      Each category shows your current time investment, the time after ProBot automation, and the dollar value recovered.
+      Reductions are based on industry benchmarks for AI-augmented construction operations.
+    </p>
+    <div id="roiCards">${r.roi.categories.map((cat, i) => renderRoiCard(cat, i)).join('')}</div>
+
+    <div class="totals-banner fade-in">
+      <div class="big-num" id="bigTotal">$0</div>
+      <div class="big-label">Annual Recoverable Value</div>
+      <div class="sub-row">
+        <div class="sub-item"><div class="sub-num" id="bigHours">0</div><div class="sub-label">Hours Recovered</div></div>
+        <div class="sub-item"><div class="sub-num" id="bigBefore">0</div><div class="sub-label">Current Hours/Year</div></div>
+        <div class="sub-item"><div class="sub-num">${Math.round((r.roi.total_hours_saved / r.roi.total_before_hours) * 100)}%</div><div class="sub-label">Reduction</div></div>
+      </div>
+    </div>
+
+    <!-- STAGE 8: DIGITAL TWIN SCORE -->
+    <div class="section-title">Stage 8 · Digital Twin Score <span class="stage-num">5 dimensions</span></div>
+    <div class="card">
+      ${renderScoreBar('Operational Intelligence', r.scores.operational, 'Project tracking, process documentation, workflow clarity')}
+      ${renderScoreBar('Communication Maturity', r.scores.communication, 'Channels, documentation, follow-up systems')}
+      ${renderScoreBar('Knowledge Capture', r.scores.knowledge, 'Where knowledge lives, written down vs tribal')}
+      ${renderScoreBar('Automation Readiness', r.scores.automation, 'Tech comfort, software tools, AI familiarity')}
+      ${renderScoreBar('Executive Visibility', r.scores.visibility, 'Reports, dashboards, morning briefings')}
+      <div style="margin-top:20px;padding-top:20px;border-top:1px solid var(--border);text-align:center">
+        <div style="font-size:13px;color:var(--text3);text-transform:uppercase;letter-spacing:0.1em">Overall Digital Twin Score</div>
+        <div style="font-size:42px;font-weight:900;font-family:var(--mono);color:${scoreColor(r.scores.overall).cls.includes('green')?'var(--green)':scoreColor(r.scores.overall).cls.includes('yellow')?'#d29922':'var(--red)'}">${r.scores.overall}<span style="font-size:18px;color:var(--text3)">/100</span></div>
+      </div>
+    </div>
+
+    <!-- STAGE 9: AI WORKFORCE RECOMMENDATIONS -->
+    <div class="section-title">Stage 9 · AI Workforce Recommendations <span class="stage-num">sorted by savings</span></div>
+    <div id="agentRecs"><div class="loading"><div class="spinner"></div><div class="loading-text">Analyzing your audit and matching agents...</div></div></div>
+
+    <!-- STAGE 10: COST OF DOING NOTHING -->
+    <div class="section-title">Stage 10 · Cost of Doing Nothing <span class="stage-num">5 risk areas</span></div>
+    <div id="costNothing"><div class="loading"><div class="spinner"></div><div class="loading-text">Projecting 12-month risk...</div></div></div>
+
+    <!-- STAGE 11: EXECUTIVE SUMMARY -->
+    <div class="section-title">Stage 11 · Executive Summary <span class="stage-num">AI-generated</span></div>
+    <div id="execSummary"><div class="loading"><div class="spinner"></div><div class="loading-text">Drafting your executive summary...</div></div></div>
+
+    <!-- FINAL CTA -->
+    <div class="cta-block fade-in">
+      <h2>Deploy Your AI Workforce</h2>
+      <p>Your blueprint is ready. Implementation takes 48 hours from this call.</p>
+      <div class="cta-buttons">
+        <a href="https://calendly.com/probot-implementation" target="_blank" class="btn btn-secondary btn-lg">📅 Book Implementation Call</a>
+        <a href="/portal.html" class="btn btn-primary btn-lg">Deploy ProBot Now →</a>
+      </div>
+      <div class="save-row">
+        <button class="btn btn-ghost" onclick="saveBlueprint()">💾 Save Blueprint</button>
+        <button class="btn btn-ghost" onclick="window.print()">🖨️ Print / PDF</button>
+        <button class="btn btn-ghost" onclick="startAssessment()">↻ Retake Assessment</button>
+      </div>
+      <div class="save-status" id="saveStatus"></div>
+      <div class="share-link" id="shareLink"></div>
+    </div>
+  `;
+
+  // Now load AI-powered sections asynchronously
+  loadAgentRecommendations();
+  loadCostOfNothing();
+  loadExecSummary();
+}
+
+function renderRoiCard(cat, i) {
+  return `
+    <div class="roi-card fade-in" style="animation-delay:${i * 0.06}s">
+      <div class="roi-card-head">
+        <div class="roi-card-title"><span class="roi-card-emoji">${cat.emoji}</span> ${cat.title}</div>
+        <div class="roi-card-reduction">−${cat.reduction_pct}% time</div>
+      </div>
+      <div class="roi-flow">
+        <div class="roi-flow-box before">BEFORE: ${cat.before_label}</div>
+        <span class="roi-arrow">→</span>
+        <div class="roi-flow-box after">AFTER: ${cat.after_label}</div>
+      </div>
+      <div class="roi-detail">${cat.detail} · @ $${cat.wage}/hr</div>
+      <div class="roi-savings">$${Math.round(cat.annual_savings).toLocaleString()}<small>${Math.round(cat.hours_saved).toLocaleString()} hrs recovered</small></div>
+    </div>`;
+}
+
+function renderScoreBar(name, score, desc) {
+  const c = scoreColor(score);
+  return `
+    <div class="score-bar-row">
+      <div class="score-bar-label">
+        <div>
+          <div class="score-bar-name">${name}</div>
+          <div style="font-size:12px;color:var(--text3)">${desc}</div>
+        </div>
+        <div class="score-bar-val ${c.text}" data-target="${score}">0</div>
+      </div>
+      <div class="score-bar-track">
+        <div class="score-bar-fill ${c.cls}" data-target="${score}"></div>
+      </div>
+    </div>`;
+}
+
+function escapeHtml(s) {
+  return String(s || '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+}
+
+// ---- ANIMATIONS ----
+function animateScoreBars() {
+  document.querySelectorAll('.score-bar-fill').forEach(el => {
+    const target = el.dataset.target;
+    setTimeout(() => { el.style.width = target + '%'; }, 50);
+  });
+  document.querySelectorAll('.score-bar-val').forEach(el => {
+    const target = parseInt(el.dataset.target);
+    animateNumber(el, 0, target, 1200);
+  });
+}
+
+function animateRoiNumbers() {
+  const r = state.results.roi;
+  animateMoney(document.getElementById('roiTotal'), 0, r.total_savings, 1600);
+  animateMoney(document.getElementById('bigTotal'), 0, r.total_savings, 1800);
+  animateNumber(document.getElementById('bigHours'), 0, r.total_hours_saved, 1500);
+  animateNumber(document.getElementById('bigBefore'), 0, r.total_before_hours, 1500);
+}
+
+function animateNumber(el, from, to, duration) {
+  if (!el) return;
+  const start = performance.now();
+  const step = (now) => {
+    const t = Math.min(1, (now - start) / duration);
+    const eased = 1 - Math.pow(1 - t, 3);
+    el.textContent = Math.round(from + (to - from) * eased).toLocaleString();
+    if (t < 1) requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+}
+
+function animateMoney(el, from, to, duration) {
+  if (!el) return;
+  const start = performance.now();
+  const step = (now) => {
+    const t = Math.min(1, (now - start) / duration);
+    const eased = 1 - Math.pow(1 - t, 3);
+    const v = Math.round(from + (to - from) * eased);
+    el.textContent = '$' + v.toLocaleString();
+    if (t < 1) requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+}
+
+// ====================================================================
+// AI SECTION LOADERS (with graceful fallback)
+// ====================================================================
+
+async function loadAgentRecommendations() {
+  const container = document.getElementById('agentRecs');
+  const r = state.results;
+  const industry = state.answers.profile_industry || 'GC';
+  const needs = buildNeedsFromAnswers();
+  const payload = { industry, needs, roi: r.roi };
+
+  try {
+    const resp = await fetch('/api/blueprint/recommend-agents', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+    if (resp.ok) {
+      const data = await resp.json();
+      renderAgentRecs(data.agents || data.recommendations || []);
+      return;
+    }
+    throw new Error('endpoint unavailable');
+  } catch (e) {
+    // Fallback: compute locally
+    renderAgentRecs(localRecommendAgents(payload));
+  }
+}
+
+function buildNeedsFromAnswers() {
+  const a = state.answers;
+  const needs = [];
+  if (a.financial_dna_q6) needs.push('proposals');
+  if (a.process_dna_q7) needs.push('meetings');
+  if (a.process_dna_q3) needs.push('email');
+  if (a.financial_dna_q3) needs.push('invoicing');
+  if (a.comm_dna_q3) needs.push('collections');
+  if (a.financial_dna_q1) needs.push('marketing');
+  if (a.knowledge_dna_q2) needs.push('knowledge');
+  if (a.financial_dna_q7) needs.push('visibility');
+  return needs;
+}
+
+function localRecommendAgents(payload) {
+  // Match agent catalog to ROI categories + needs
+  const roiByKey = {};
+  (payload.roi.categories || []).forEach(c => roiByKey[c.key] = c);
+
+  const agents = AGENT_CATALOG.map(agent => {
+    const roiCat = roiByKey[agent.role];
+    const savings = roiCat ? roiCat.annual_savings : 0;
+    return {
+      name: agent.name,
+      emoji: agent.emoji,
+      price: agent.price,
+      savings: Math.round(savings),
+      why: buildAgentWhy(agent, payload),
+      desc: agent.desc,
+      color: agent.color
+    };
+  }).filter(a => a.savings > 0 || payload.needs.includes(a.color));
+
+  // Sort by savings desc
+  agents.sort((a, b) => b.savings - a.savings);
+  return agents;
+}
+
+function buildAgentWhy(agent, payload) {
+  const a = state.answers;
+  const whys = {
+    proposals: `You produce ${payload.roi.parsed.annualBids} bids/year at ${payload.roi.parsed.bids.hoursEach} hrs each. Estimator Agent cuts that by 60%.`,
+    scheduling: `${payload.roi.parsed.annualBids * 2} scheduling events/year identified. Dispatch automation reduces conflicts.`,
+    email: `${payload.roi.parsed.annualEmails} emails/year. Comms Agent drafts, triages, and summarizes automatically.`,
+    meetings: `${payload.roi.parsed.annualMeetings} meetings/year at ${payload.roi.parsed.meetings.lengthMin} min. Meeting Agent captures every action item.`,
+    invoicing: `${payload.roi.parsed.annualInvoices} invoices/year. Invoicing Agent generates from approved timecards.`,
+    collections: `Avg ${payload.roi.parsed.invoicing.daysToPaid} days to paid. Collections Agent automates follow-up.`,
+    marketing: (a.financial_dna_q1 || '').slice(0, 60) + ' — Marketing Agent nurtures leads and requests reviews.',
+    knowledge: (a.knowledge_dna_q2 || 'Tribal knowledge').slice(0, 60) + ' — Knowledge Agent centralizes it.',
+    visibility: (a.financial_dna_q7 || 'You want better reports').slice(0, 60) + ' — Executive Agent delivers daily briefings.'
+  };
+  return whys[agent.role] || agent.desc;
+}
+
+function renderAgentRecs(agents) {
+  const container = document.getElementById('agentRecs');
+  if (!agents || !agents.length) {
+    container.innerHTML = `<div class="summary-box"><p>No specific agent recommendations — your operation is already well-automated!</p></div>`;
+    return;
+  }
+  const totalMonthly = agents.reduce((s, a) => s + (a.price || 0), 0);
+  const totalAnnualSavings = agents.reduce((s, a) => s + (a.savings || 0), 0);
+  const roiMultiple = totalMonthly > 0 ? (totalAnnualSavings / (totalMonthly * 12)).toFixed(1) : '∞';
+  const paybackMonths = totalAnnualSavings > 0 ? Math.max(1, Math.round((totalMonthly * 12) / totalAnnualSavings * 12)) : 0;
+
+  container.innerHTML = agents.map((ag, i) => `
+    <div class="agent-card ${i === 0 ? 'recommended' : ''} fade-in" style="animation-delay:${i * 0.08}s">
+      <div class="agent-icon" style="background:var(--surface3)">${ag.emoji || '🤖'}</div>
+      <div class="agent-body">
+        <div class="agent-head">
+          <div class="agent-name">${escapeHtml(ag.name)}${i === 0 ? ' <span style="font-size:11px;color:var(--green);background:var(--green3);padding:2px 8px;border-radius:100px;font-weight:600">TOP PICK</span>' : ''}</div>
+          <div class="agent-price">$${ag.price || 0}/mo</div>
+        </div>
+        <div class="agent-why"><strong>WHY:</strong> ${escapeHtml(ag.why || ag.desc || '')}</div>
+        <div class="agent-savings">SAVINGS: $${(ag.savings || 0).toLocaleString()}/year</div>
+      </div>
+    </div>
+  `).join('') + `
+    <div class="totals-banner" style="margin-top:20px">
+      <div class="big-num" style="font-size:32px">$${totalMonthly.toLocaleString()}/mo</div>
+      <div class="big-label">Total Monthly Investment</div>
+      <div class="sub-row">
+        <div class="sub-item"><div class="sub-num">$${totalAnnualSavings.toLocaleString()}</div><div class="sub-label">Annual Savings</div></div>
+        <div class="sub-item"><div class="sub-num">${roiMultiple}x</div><div class="sub-label">ROI Multiple</div></div>
+        <div class="sub-item"><div class="sub-num">${paybackMonths} mo</div><div class="sub-label">Payback Period</div></div>
+      </div>
+    </div>`;
+}
+
+async function loadCostOfNothing() {
+  const container = document.getElementById('costNothing');
+  const r = state.results;
+  const payload = { company_data: state.answers, roi_data: r.roi };
+
+  try {
+    const resp = await fetch('/api/blueprint/cost-of-nothing', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+    if (resp.ok) {
+      const data = await resp.json();
+      renderCostNothing(data.sections || data);
+      return;
+    }
+    throw new Error('endpoint unavailable');
+  } catch (e) {
+    renderCostNothing(localCostOfNothing(payload));
+  }
+}
+
+function localCostOfNothing(payload) {
+  const r = payload.roi_data;
+  const a = payload.company_data;
+  const annual = r.total_savings;
+  return [
+    {
+      title: 'Financial', icon: '💸', color: 'red',
+      points: [
+        `$${annual.toLocaleString()}/year in unrecovered labor value continues to leak`,
+        `Invoices averaging ${r.parsed.invoicing.daysToPaid} days to paid — each week of delay costs ~$${Math.round(r.categories.find(c=>c.key==='collections').annual_savings / 52).toLocaleString()}`,
+        `Margin erosion from untracked change orders and miscommunication compounds quarterly`
+      ]
+    },
+    {
+      title: 'Operational', icon: '⚙️', color: 'amber',
+      points: [
+        `${r.total_before_hours.toLocaleString()} hours/year consumed by repeatable, automatable work`,
+        `Bottleneck identified: ${(a.comm_dna_q3 || 'approvals stall').slice(0, 80)}`,
+        `Crew idle time and scheduling conflicts continue unchecked`
+      ]
+    },
+    {
+      title: 'Competitive', icon: '🏁', color: 'blue',
+      points: [
+        `Competitors deploying AI will respond to bids ${Math.round(r.parsed.bids.hoursEach * 0.6)} hrs faster`,
+        `Clients increasingly expect real-time updates — your current comms lag behind`,
+        `Top talent leaves for tech-forward firms; recruiting gets harder`
+      ]
+    },
+    {
+      title: 'Human', icon: '👤', color: 'purple',
+      points: [
+        `Key employee risk: ${(a.human_dna_q3 || 'critical knowledge leaves when they do').slice(0, 80)}`,
+        `${r.parsed.emails.emails} emails/day + ${r.parsed.meetings.count} meetings/week burns out your best people`,
+        `Repetitive work identified: ${(a.human_dna_q2 || 'same tasks daily').slice(0, 80)}`
+      ]
+    },
+    {
+      title: 'Bottom Line', icon: '📊', color: 'red',
+      points: [
+        `12-month cost of inaction: $${annual.toLocaleString()}+ in lost productivity`,
+        `3-year compounded cost (10% annual efficiency drift): $${Math.round(annual * 3.3).toLocaleString()}`,
+        `Every quarter you wait, a competitor who deploys AI gains ${Math.round(annual / 4).toLocaleString()} in cost advantage`
+      ]
+    }
+  ];
+}
+
+function renderCostNothing(sections) {
+  const container = document.getElementById('costNothing');
+  if (Array.isArray(sections)) {
+    container.innerHTML = sections.map((s, i) => `
+      <div class="summary-box cost-section fade-in" style="animation-delay:${i * 0.1}s">
+        <div class="cost-section-head">
+          <div class="icon" style="background:var(--surface3)">${s.icon || '⚠️'}</div>
+          <h4>${escapeHtml(s.title || s.name || '')}</h4>
+        </div>
+        <ul>${(s.points || s.items || []).map(p => `<li>${escapeHtml(typeof p === 'string' ? p : (p.text || p.point || ''))}</li>`).join('')}</ul>
+      </div>
+    `).join('');
+  } else {
+    container.innerHTML = `<div class="summary-box"><p>${escapeHtml(JSON.stringify(sections))}</p></div>`;
+  }
+}
+
+async function loadExecSummary() {
+  const container = document.getElementById('execSummary');
+  const r = state.results;
+  const payload = { company_data: state.answers, roi_data: r.roi };
+
+  try {
+    const resp = await fetch('/api/blueprint/ai-summary', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+    if (resp.ok) {
+      const data = await resp.json();
+      renderExecSummary(data);
+      return;
+    }
+    throw new Error('endpoint unavailable');
+  } catch (e) {
+    renderExecSummary(localExecSummary(payload));
+  }
+}
+
+function localExecSummary(payload) {
+  const a = payload.company_data;
+  const r = payload.roi_data;
+  const company = a.profile_company_name || 'Your company';
+  const industry = a.profile_industry || 'construction';
+
+  const topOpps = r.categories
+    .slice()
+    .sort((x, y) => y.annual_savings - x.annual_savings)
+    .slice(0, 5)
+    .map(c => ({ opportunity: c.title, savings: Math.round(c.annual_savings), hours: Math.round(c.hours_saved) }));
+
+  return {
+    overview: `${company} is a ${industry} operation generating ${r.total_before_hours.toLocaleString()} hours/year of trackable work across proposals, scheduling, communications, meetings, invoicing, collections, and marketing. The Digital Twin Assessment reveals $${r.total_savings.toLocaleString()} in annually recoverable labor value. The overall Digital Twin Score of ${state.results.scores.overall}/100 indicates ${state.results.scores.overall > 60 ? 'a solid foundation ready for AI augmentation' : state.results.scores.overall > 40 ? 'moderate readiness with significant quick wins available' : 'a greenfield opportunity where every dollar invested in automation will return 5-10x'}.`,
+    top_opportunities: topOpps,
+    risks: [
+      `Key-person dependency: ${(a.knowledge_dna_q2 || 'critical knowledge is tribal').slice(0, 100)}`,
+      `Communication bottleneck: ${(a.comm_dna_q3 || 'approvals stall with no system').slice(0, 100)}`,
+      `Cash flow: invoices take ${r.parsed.invoicing.daysToPaid} days to paid with no automated follow-up`
+    ],
+    plan: [
+      { phase: 'Phase 1 · Week 1-2', title: 'Quick Wins', desc: `Deploy ${topOpps[0].opportunity} and ${topOpps[1].opportunity} agents. Immediate recovery of $${(topOpps[0].savings + topOpps[1].savings).toLocaleString()}/year.` },
+      { phase: 'Phase 2 · Month 1-3', title: 'Operational Backbone', desc: `Add Knowledge Agent and Communications Agent. Centralize tribal knowledge and automate status updates.` },
+      { phase: 'Phase 3 · Month 3-6', title: 'Full Workforce', desc: `Deploy remaining agents. Executive Agent delivers daily briefings. Target: $${r.total_savings.toLocaleString()}/year fully recovered.` }
+    ],
+    with_ai: `With ProBot: $${r.total_savings.toLocaleString()}/year recovered, ${r.total_hours_saved.toLocaleString()} hours returned to high-value work, ${state.results.scores.overall + 25 > 100 ? 100 : state.results.scores.overall + 25}/100 Digital Twin Score within 6 months.`,
+    without_ai: `Without ProBot: continuing $${r.total_savings.toLocaleString()}/year in hidden labor costs, growing key-person risk, and falling behind AI-equipped competitors at ~$${Math.round(r.total_savings / 4).toLocaleString()}/quarter disadvantage.`
+  };
+}
+
+function renderExecSummary(data) {
+  const container = document.getElementById('execSummary');
+  const opps = data.top_opportunities || [];
+  const risks = data.risks || [];
+  const plan = data.plan || [];
+
+  container.innerHTML = `
+    <div class="summary-box fade-in">
+      <h3>📋 Overview</h3>
+      <p>${escapeHtml(data.overview || '')}</p>
+    </div>
+
+    <div class="summary-box fade-in" style="animation-delay:0.1s">
+      <h3>🎯 Top 5 Opportunities</h3>
+      <ul>
+        ${opps.map((o, i) => `<li><strong>${i + 1}. ${escapeHtml(o.opportunity || o.name || '')}</strong> — $${(o.savings || 0).toLocaleString()}/year · ${(o.hours || 0).toLocaleString()} hrs recovered</li>`).join('')}
+      </ul>
+    </div>
+
+    <div class="summary-box fade-in" style="animation-delay:0.2s">
+      <h3>⚠️ Top 3 Risks</h3>
+      <ul>
+        ${risks.map((r, i) => `<li><strong>${i + 1}.</strong> ${escapeHtml(typeof r === 'string' ? r : (r.text || r.risk || JSON.stringify(r)))}</li>`).join('')}
+      </ul>
+    </div>
+
+    <div class="summary-box fade-in" style="animation-delay:0.3s">
+      <h3>🗺️ 3-Phase Implementation Plan</h3>
+      <div class="phase-plan">
+        ${plan.map((p, i) => `
+          <div class="phase-card">
+            <div class="phase-num">${escapeHtml(p.phase || p.name || ('Phase ' + (i + 1)))}</div>
+            <h5>${escapeHtml(p.title || '')}</h5>
+            <p>${escapeHtml(p.desc || p.description || '')}</p>
+          </div>
+        `).join('')}
+      </div>
+    </div>
+
+    <div class="summary-box fade-in" style="animation-delay:0.4s">
+      <h3>🚀 With AI vs Without AI</h3>
+      <p style="color:var(--green)"><strong>✓ With ProBot:</strong> ${escapeHtml(data.with_ai || '')}</p>
+      <p style="color:var(--red);margin-top:12px"><strong>✗ Without ProBot:</strong> ${escapeHtml(data.without_ai || '')}</p>
+    </div>
+  `;
+}
+
+// ====================================================================
+// SAVE / LOAD
+// ====================================================================
+
+async function saveBlueprint() {
+  const status = document.getElementById('saveStatus');
+  const shareLink = document.getElementById('shareLink');
+  status.className = 'save-status';
+  status.textContent = 'Saving...';
+
+  const payload = {
+    company_data: state.answers,
+    roi_data: state.results.roi,
+    scores: state.results.scores,
+    company_name: state.answers.profile_company_name || 'Unknown',
+    industry: state.answers.profile_industry || 'GC',
+    total_savings: state.results.roi.total_savings,
+    overall_score: state.results.scores.overall,
+    stage: 'completed'
+  };
+
+  try {
+    const resp = await fetch('/api/blueprint', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+    const data = await resp.json();
+    if (data.ok) {
+      state.savedId = data.id;
+      status.className = 'save-status ok';
+      status.textContent = '✓ Blueprint saved · ID: ' + data.id;
+      const url = window.location.origin + '/blueprint.html?id=' + data.id;
+      shareLink.textContent = 'Shareable link: ' + url;
+      shareLink.classList.add('show');
+      // Update URL without reload
+      const newUrl = window.location.pathname + '?id=' + data.id;
+      window.history.replaceState({}, '', newUrl);
+    } else {
+      throw new Error(data.error || 'Save failed');
+    }
+  } catch (e) {
+    status.className = 'save-status err';
+    status.textContent = '✗ Save failed: ' + e.message + ' (endpoint may be starting up)';
+  }
+}
+
+async function loadBlueprint(id) {
+  try {
+    const resp = await fetch('/api/blueprint?id=' + encodeURIComponent(id));
+    if (!resp.ok) {
+      document.getElementById('hero').innerHTML = `
+        <div class="container">
+          <div class="hero-badge">⚠️ Not Found</div>
+          <h1>Blueprint Not Found</h1>
+          <p>No saved assessment with ID "${escapeHtml(id)}". The link may have expired.</p>
+          <button class="hero-cta" onclick="startAssessment()">Start a New Blueprint →</button>
+        </div>`;
+      return;
+    }
+    const data = await resp.json();
+    if (!data.ok || !data.blueprint) {
+      throw new Error('Invalid response');
+    }
+    const bp = data.blueprint;
+    // Restore state
+    state.answers = bp.company_data || bp.answers || {};
+    if (bp.roi_data && bp.scores) {
+      state.results = { roi: bp.roi_data, scores: bp.scores, answers: state.answers };
+    } else {
+      // Recompute from answers
+      state.results = { roi: computeROI(), scores: computeScores(), answers: state.answers };
+    }
+    state.savedId = id;
+    // Show results directly
+    document.getElementById('hero').classList.add('hidden');
+    document.getElementById('wizard').classList.remove('active');
+    document.getElementById('results').classList.add('active');
+    renderResults();
+    setTimeout(animateScoreBars, 100);
+    setTimeout(animateRoiNumbers, 200);
+  } catch (e) {
+    document.getElementById('hero').innerHTML = `
+      <div class="container">
+        <div class="hero-badge">⚠️ Error</div>
+        <h1>Couldn't Load Blueprint</h1>
+        <p>${escapeHtml(e.message)}</p>
+        <button class="hero-cta" onclick="startAssessment()">Start a New Blueprint →</button>
+      </div>`;
+  }
+}
+
+// ====================================================================
+// INIT
+// ====================================================================
+
+(function init() {
+  const params = new URLSearchParams(window.location.search);
+  const id = params.get('id');
+  if (id) {
+    // Load saved blueprint directly
+    document.getElementById('hero').querySelector('.container').innerHTML = `
+      <div class="loading"><div class="spinner"></div><div class="loading-text">Loading saved blueprint...</div></div>`;
+    loadBlueprint(id);
+  }
+  // Otherwise, hero is shown by default
+})();
+</script>
+</body>
+</html>

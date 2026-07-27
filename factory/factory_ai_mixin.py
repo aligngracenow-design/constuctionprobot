@@ -427,6 +427,24 @@ class AIMixin:
 
             self.send_json(result)
 
+            # Emit canonical event for actionable voice commands
+            if result.get('action') in ('execute', 'navigate') and result.get('target'):
+                try:
+                    evt = json.dumps({
+                        'project': ctx.get('project', ctx.get('activeProject', 'Unknown')),
+                        'type': 'task',
+                        'source': 'voice',
+                        'priority': 'medium',
+                        'title': 'Voice: ' + result.get('spoken', text[:80]),
+                        'description': text,
+                        'metadata': {'target': result.get('target'), 'action': result.get('action')}
+                    }).encode()
+                    evt_req = urllib.request.Request('http://localhost:3100/api/events',
+                        data=evt, headers={'Content-Type': 'application/json'})
+                    urllib.request.urlopen(evt_req, timeout=3)
+                except Exception:
+                    pass  # non-critical — don't fail voice command if event bus is down
+
         except Exception as e:
             self.send_json({'error': str(e)}, 500)
 
@@ -737,3 +755,284 @@ class AIMixin:
 
     # ─── DASHBOARD ───
 
+    # ═══════════════════════════════════════════════════════════════
+    # BLUEPRINT AI ENDPOINTS — Digital Twin Assessment extensions
+    # ═══════════════════════════════════════════════════════════════
+
+    @staticmethod
+    def _extract_or_key():
+        """Extract OR_KEY from factory_server.py source (same pattern as handle_voice_command)."""
+        try:
+            import os as _os_bp
+            fs_path = _os_bp.path.join(
+                _os_bp.path.dirname(_os_bp.path.dirname(_os_bp.path.abspath(__file__))),
+                'factory_server.py'
+            )
+            code = open(fs_path).read()
+            m = re.search(r"OR_KEY = _p\('([^']+)', '([^']+)'\\)", code)
+            return (m.group(1) + m.group(2)) if m else ''
+        except Exception:
+            return ''
+
+    @staticmethod
+    def _parse_ai_json(raw_reply, fallback):
+        """Safely extract a JSON object from an AI response, with graceful fallback."""
+        try:
+            json_match = re.search(r'\{.*\}', raw_reply, re.DOTALL)
+            if json_match:
+                parsed = json.loads(json_match.group(0))
+                if isinstance(parsed, dict):
+                    return parsed
+        except (json.JSONDecodeError, AttributeError, TypeError):
+            pass
+        return fallback
+
+    def _call_openrouter(self, messages, max_tokens=500, temperature=0.3):
+        """Shared OpenRouter call helper for blueprint endpoints."""
+        or_key = self._extract_or_key()
+        payload = json.dumps({
+            'model': 'google/gemini-3.5-flash-lite',
+            'messages': messages,
+            'max_tokens': max_tokens,
+            'temperature': temperature,
+        }).encode()
+        req = urllib.request.Request(
+            'https://openrouter.ai/api/v1/chat/completions',
+            data=payload,
+            headers={
+                'Content-Type': 'application/json',
+                'Authorization': f'Bearer {or_key}',
+                'HTTP-Referer': 'https://probot.works',
+                'X-Title': 'ProBot Blueprint',
+            },
+        )
+        with urllib.request.urlopen(req, timeout=30) as r:
+            resp = json.loads(r.read())
+        return resp.get('choices', [{}])[0].get('message', {}).get('content', '')
+
+    def handle_blueprint_ai_summary(self):
+        """POST /api/blueprint/ai-summary
+        Body: {company_data, roi_data, scan_answers}
+        Calls OpenRouter for a structured JSON executive summary."""
+        try:
+            body = json.loads(self.rfile.read(int(self.headers.get('Content-Length', 0))))
+            company_data = body.get('company_data', {})
+            roi_data = body.get('roi_data', {})
+            scan_answers = body.get('scan_answers', {})
+
+            # Template-based fallback (must not be empty error)
+            fallback = {
+                'overview': 'Based on the Digital Twin Assessment, your business has clear opportunities for AI-driven automation. Key gaps exist in lead capture, operational efficiency, and customer follow-up.',
+                'opportunities': [
+                    {'title': 'Automated Lead Capture', 'value': '$45,000/yr'},
+                    {'title': 'Appointment Scheduling Automation', 'value': '$30,000/yr'},
+                    {'title': 'Invoice Collection Automation', 'value': '$25,000/yr'},
+                    {'title': 'CRM Data Entry Elimination', 'value': '$20,000/yr'},
+                    {'title': 'Review & Reputation Automation', 'value': '$15,000/yr'},
+                ],
+                'risks': [
+                    {'risk': 'Lead leakage from slow response', 'severity': 'high', 'mitigation': 'Deploy 24/7 AI receptionist'},
+                    {'risk': 'Manual scheduling errors', 'severity': 'medium', 'mitigation': 'Automate calendar sync'},
+                    {'risk': 'Reputation drift', 'severity': 'medium', 'mitigation': 'Automated review requests'},
+                ],
+                'implementation_plan': [
+                    {'phase': '30 days', 'focus': 'Deploy receptionist + lead capture'},
+                    {'phase': '60 days', 'focus': 'Add scheduling + CRM automation'},
+                    {'phase': '90 days', 'focus': 'Full stack: invoicing + reviews + support'},
+                ],
+                'without_ai': {'revenue': 'Flat growth', 'efficiency': '60% manual ops', 'cost': 'High overhead'},
+                'with_ai': {'revenue': '+25% growth', 'efficiency': '85% automated', 'cost': '-30% overhead'},
+                'efficiency_scores': {
+                    'lead_capture': 45, 'scheduling': 50, 'customer_support': 55,
+                    'follow_up': 40, 'invoicing': 50, 'crm_hygiene': 35, 'reputation': 45,
+                },
+            }
+
+            system_prompt = (
+                "You are a business operations analyst. Based on the Digital Twin Assessment data, "
+                "generate an executive summary. Return JSON with: "
+                "overview (2-3 sentences), opportunities (top 5 with dollar figures), "
+                "risks (top 3 with severity + mitigation), "
+                "implementation_plan (3 phases: 30/60/90 days), "
+                "without_ai (projection), with_ai (projection), "
+                "efficiency_scores (7 metrics 0-100)."
+            )
+            user_content = json.dumps({
+                'company_data': company_data,
+                'roi_data': roi_data,
+                'scan_answers': scan_answers,
+            })
+            messages = [
+                {'role': 'system', 'content': system_prompt},
+                {'role': 'user', 'content': user_content},
+            ]
+
+            try:
+                raw_reply = self._call_openrouter(messages, max_tokens=800, temperature=0.3)
+                result = self._parse_ai_json(raw_reply, fallback)
+            except Exception:
+                result = fallback
+
+            self.send_json(result)
+        except Exception as e:
+            self.send_json({'error': str(e)}, 500)
+
+    def handle_blueprint_cost_of_nothing(self):
+        """POST /api/blueprint/cost-of-nothing
+        Body: {company_data, roi_data, scan_answers}
+        Calls OpenRouter for a viscerally painful cost-of-doing-nothing analysis."""
+        try:
+            body = json.loads(self.rfile.read(int(self.headers.get('Content-Length', 0))))
+            company_data = body.get('company_data', {})
+            roi_data = body.get('roi_data', {})
+            scan_answers = body.get('scan_answers', {})
+
+            # Template-based fallback
+            fallback = {
+                'financial_cost': {
+                    'headline': 'You are bleeding $135,000/year in preventable costs',
+                    'analysis': 'Every month without AI automation costs you $11,250 in lost leads, missed follow-ups, and manual labor. Over 3 years that is $405,000 evaporated. This compounds — competitors who automate now will outprice you within 18 months.',
+                },
+                'operational_cost': {
+                    'headline': 'Your team spends 60% of their time on tasks an AI does in seconds',
+                    'analysis': 'Manual data entry, scheduling, and follow-ups consume 120+ hours/week across your staff. At $25/hr that is $156,000/year in labor spent on work that adds zero strategic value. Your best people are doing your worst tasks.',
+                },
+                'competitive_cost': {
+                    'headline': '3 competitors in your market have already deployed AI',
+                    'analysis': 'They respond to leads in under 60 seconds. You respond in 4 hours. They close 35% of inbound leads; you close 12%. Every day you delay, they capture market share that costs 5x more to win back later.',
+                },
+                'human_cost': {
+                    'headline': 'Your best employees will leave for competitors who automate the grunt work',
+                    'analysis': 'Top talent wants to do meaningful work, not copy-paste data into a CRM for 3 hours a day. Burnout from manual ops is already costing you turnover — $15,000 to replace each lost employee. AI frees your people to do what humans do best.',
+                },
+                'bottom_line': {
+                    'headline': 'Doing nothing is the most expensive decision you can make',
+                    'analysis': 'Total annual cost of inaction: $135,000 direct + $156,000 labor waste + $50,000 opportunity cost = $341,000/year. That is $934/day. Every day you wait, the number grows. The window to be a first-mover in your market is closing.',
+                },
+            }
+
+            system_prompt = (
+                "You are a business transformation consultant. Calculate the cost of doing nothing. "
+                "Return JSON with 5 sections: financial_cost, operational_cost, competitive_cost, "
+                "human_cost, bottom_line. Each section has a headline and a 2-3 sentence analysis "
+                "with specific dollar figures from the ROI data. Make it viscerally painful."
+            )
+            user_content = json.dumps({
+                'company_data': company_data,
+                'roi_data': roi_data,
+                'scan_answers': scan_answers,
+            })
+            messages = [
+                {'role': 'system', 'content': system_prompt},
+                {'role': 'user', 'content': user_content},
+            ]
+
+            try:
+                raw_reply = self._call_openrouter(messages, max_tokens=800, temperature=0.4)
+                result = self._parse_ai_json(raw_reply, fallback)
+            except Exception:
+                result = fallback
+
+            self.send_json(result)
+        except Exception as e:
+            self.send_json({'error': str(e)}, 500)
+
+    def handle_blueprint_recommend_agents(self):
+        """POST /api/blueprint/recommend-agents
+        Body: {industry, needs, roi_data}
+        Scores AGENT_TEMPLATES against industry + needs (same as handle_audit),
+        ALSO computes per-agent dollar savings from roi_data.
+        Returns top 6 agents with savings_amount + roi_category."""
+        from factory.factory_core import AGENT_TEMPLATES
+        try:
+            body = json.loads(self.rfile.read(int(self.headers.get('Content-Length', 0))))
+            industry = (body.get('industry') or '').lower().strip()
+            needs = body.get('needs', [])
+            roi_data = body.get('roi_data', {})
+            if isinstance(needs, str):
+                needs = [needs]
+
+            # ── Score each template (same pattern as handle_audit) ──
+            scored = []
+            for t in AGENT_TEMPLATES:
+                score = 0
+                # Industry match
+                if industry and industry in [i.lower() for i in t.get('industries', [])]:
+                    score += 3
+                # Need/category match
+                cat = t.get('category', '')
+                for n in needs:
+                    n = n.lower()
+                    if n in cat or n in (t.get('role', '').lower()) or n in ' '.join(t.get('actions', [])).lower():
+                        score += 2
+                # Base relevance
+                score += 1
+                if score > 0:
+                    scored.append((score, t))
+
+            scored.sort(key=lambda x: x[0], reverse=True)
+            matches = [t for _, t in scored[:6]]
+
+            # ── Compute per-agent dollar savings from roi_data ──
+            # roi_data may have categories like 'monthly_savings', 'annual_savings',
+            # or per-category breakdowns. We distribute a pool of savings across agents.
+            annual_pool = 0
+            if isinstance(roi_data, dict):
+                annual_pool = (
+                    roi_data.get('annual_savings')
+                    or roi_data.get('total_savings')
+                    or roi_data.get('projected_savings')
+                    or 0
+                )
+                if not annual_pool:
+                    # Try to sum nested category values
+                    for k, v in roi_data.items():
+                        if isinstance(v, (int, float)) and any(
+                            word in k.lower()
+                            for word in ('saving', 'cost', 'recover', 'avoid', 'gain', 'value')
+                        ):
+                            annual_pool += float(v)
+            if not annual_pool:
+                annual_pool = 100000  # sensible default if no ROI data provided
+
+            # Distribute savings across the top matches, weighted by score
+            total_score = sum(s for s, _ in scored[:6]) or 1
+            # Map agent category to an ROI category label
+            roi_category_map = {
+                'sales': 'Revenue Growth',
+                'ops': 'Operational Efficiency',
+                'content': 'Marketing Efficiency',
+            }
+
+            recommendations = []
+            for i, (sc, t) in enumerate(scored[:6]):
+                savings_amount = round(annual_pool * (sc / total_score))
+                cat = t.get('category', '')
+                roi_category = roi_category_map.get(cat, 'Operational Efficiency')
+                # Build evidence string from actions/role
+                actions = t.get('actions', [])
+                role = t.get('role', '')
+                evidence = f"{role}. " + (actions[0] if actions else '')
+                recommendations.append({
+                    'name': t['name'],
+                    'emoji': t['emoji'],
+                    'price': t['price'],
+                    'pitch': t.get('pitch', ''),
+                    'evidence': evidence,
+                    'savings_amount': savings_amount,
+                    'roi_category': roi_category,
+                })
+
+            total_price = sum(r['price'] for r in recommendations)
+            total_savings = sum(r['savings_amount'] for r in recommendations)
+            self.send_json({
+                'success': True,
+                'industry': industry or 'general',
+                'recommendations': recommendations,
+                'agent_count': len(recommendations),
+                'monthly_total': total_price,
+                'annual_savings': total_savings,
+                'roi_pool': annual_pool,
+            })
+        except Exception as e:
+            self.send_json({'error': str(e)}, 500)
