@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Exec Dashboard — Green Touch Builders</title>
+<meta http-equiv="refresh" content="60">
+<style>
+* { margin:0; padding:0; box-sizing:border-box; }
+body {
+    background: #0d1117;
+    color: #c9d1d9;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+    min-height: 100vh;
+    padding: 24px;
+}
+.container { max-width:1400px; margin:0 auto; }
+h1 {
+    font-size: 1.8rem;
+    font-weight: 700;
+    color: #f0f6fc;
+    margin-bottom: 4px;
+}
+.subtitle { color: #8b949e; font-size: 0.85rem; margin-bottom: 24px; }
+.summary {
+    display: flex;
+    gap: 24px;
+    margin-bottom: 32px;
+    flex-wrap: wrap;
+}
+.summary-card {
+    background: #161b22;
+    border: 1px solid #30363d;
+    border-radius: 12px;
+    padding: 20px 28px;
+    flex: 1;
+    min-width: 280px;
+}
+.summary-card .label { font-size: 0.8rem; text-transform: uppercase; color: #8b949e; letter-spacing: 0.05em; }
+.summary-card .value { font-size: 2rem; font-weight: 700; color: #f0f6fc; margin-top: 4px; }
+.summary-card .sub { font-size: 0.78rem; color: #2ecc71; margin-top: 2px; }
+.grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+    gap: 20px;
+}
+.card {
+    background: #161b22;
+    border: 1px solid #30363d;
+    border-radius: 12px;
+    padding: 20px;
+    transition: border-color 0.2s;
+}
+.card:hover { border-color: #58a6ff; }
+.card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+}
+.project-name {
+    font-weight: 600;
+    font-size: 1.05rem;
+    color: #f0f6fc;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.risk-label {
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    white-space: nowrap;
+    margin-left: 8px;
+}
+.risk-bar-bg {
+    height: 8px;
+    background: #21262d;
+    border-radius: 4px;
+    overflow: hidden;
+    margin-bottom: 6px;
+}
+.risk-bar-fill {
+    height: 100%;
+    border-radius: 4px;
+    transition: width 0.4s ease;
+}
+.risk-score {
+    font-size: 0.75rem;
+    color: #8b949e;
+    margin-bottom: 8px;
+}
+.money-at-risk {
+    font-size: 0.92rem;
+    color: #c9d1d9;
+    margin-bottom: 12px;
+}
+.money-at-risk strong { color: #f0f6fc; }
+.counts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 12px;
+    margin-bottom: 8px;
+}
+.count {
+    font-size: 0.78rem;
+    color: #8b949e;
+    cursor: help;
+}
+.co-sum {
+    font-size: 0.75rem;
+    color: #6e7681;
+    border-top: 1px solid #21262d;
+    padding-top: 8px;
+    margin-top: 4px;
+}
+.footer {
+    margin-top: 32px;
+    text-align: center;
+    color: #484f58;
+    font-size: 0.72rem;
+}
+.empty-state {
+    text-align: center;
+    padding: 60px 20px;
+    color: #8b949e;
+}
+.empty-state .icon { font-size: 3rem; margin-bottom: 12px; }
+</style>
+</head>
+<body>
+<div class="container">
+    <h1>🏗️ Executive Risk & Money Dashboard</h1>
+    <div class="subtitle">Auto-refreshes every 60s · Generated 2026-07-27 19:49:16</div>
+
+    <div class="summary">
+        <div class="summary-card">
+            <div class="label">Portfolio Risk Score</div>
+            <div class="value">0/100</div>
+            <div class="sub" style="color:#2ecc71">LOW</div>
+        </div>
+        <div class="summary-card">
+            <div class="label">Total Money at Risk</div>
+            <div class="value">$0</div>
+            <div class="sub">2 active projects</div>
+        </div>
+    </div>
+
+    
+
+    <div class="grid">
+        
+        <div class="card">
+            <div class="card-header">
+                <span class="project-name">Peterson</span>
+                <span class="risk-label" style="color:#2ecc71">LOW</span>
+            </div>
+            <div class="risk-bar-bg">
+                <div class="risk-bar-fill" style="width:0%;background:#2ecc71"></div>
+            </div>
+            <div class="risk-score">0/100</div>
+            <div class="money-at-risk">💰 Money at Risk: <strong>$0</strong></div>
+            <div class="counts">
+                <span class="count" title="Open Issues">🐛 0</span>
+                <span class="count" title="Active Incidents">🚨 0</span>
+                <span class="count" title="Overdue Items">⏰ 0</span>
+                <span class="count" title="Open Punch Items">📋 1</span>
+                <span class="count" title="Open RFIs">❓ 1</span>
+                <span class="count" title="Open Tasks">📝 0</span>
+                <span class="count" title="Blocked Items">🚧 0</span>
+                <span class="count" title="Open Risks">⚠️ 0</span>
+            </div>
+            <div class="co-sum">Pending COs: $0</div>
+        </div>
+        <div class="card">
+            <div class="card-header">
+                <span class="project-name">Peterson Restaurant</span>
+                <span class="risk-label" style="color:#2ecc71">LOW</span>
+            </div>
+            <div class="risk-bar-bg">
+                <div class="risk-bar-fill" style="width:0%;background:#2ecc71"></div>
+            </div>
+            <div class="risk-score">0/100</div>
+            <div class="money-at-risk">💰 Money at Risk: <strong>$0</strong></div>
+            <div class="counts">
+                <span class="count" title="Open Issues">🐛 0</span>
+                <span class="count" title="Active Incidents">🚨 0</span>
+                <span class="count" title="Overdue Items">⏰ 0</span>
+                <span class="count" title="Open Punch Items">📋 1</span>
+                <span class="count" title="Open RFIs">❓ 0</span>
+                <span class="count" title="Open Tasks">📝 0</span>
+                <span class="count" title="Blocked Items">🚧 0</span>
+                <span class="count" title="Open Risks">⚠️ 0</span>
+            </div>
+            <div class="co-sum">Pending COs: $0</div>
+        </div>
+    </div>
+
+    <div class="footer">
+        Green Touch Builders · Executive Dashboard · 2026-07-27 19:49:16
+    </div>
+</div>
+</body>
+</html>

@@ -11,6 +11,15 @@ The ultimate AI agent orchestration mission control.
 import os, json, secrets, time, sys, threading, subprocess, urllib.request, urllib.error, urllib.parse, re, hashlib, textwrap
 from socketserver import ThreadingMixIn
 import http.server
+
+# ── Domain mixins (auto-generated from factory split) ──
+from factory.factory_core import *
+from factory.factory_portal_mixin import PortalMixin
+from factory.factory_workspace_mixin import WorkspaceMixin
+from factory.factory_ai_mixin import AIMixin
+from factory.factory_ops_mixin import OpsMixin
+from factory.factory_upload_mixin import UploadMixin
+
 import queue
 import threading as _t
 from collections import defaultdict
@@ -1061,7 +1070,7 @@ START_TIME = time.time()
 class ThreadingHTTPServer(ThreadingMixIn, http.server.HTTPServer):
     daemon_threads = True
 
-class FactoryHandler(http.server.SimpleHTTPRequestHandler):
+class FactoryHandler(PortalMixin, WorkspaceMixin, AIMixin, OpsMixin, UploadMixin, http.server.SimpleHTTPRequestHandler):
     # Rate limiting: track requests per IP per minute
     _rate_limit_store = defaultdict(list)
     RATE_LIMIT_WINDOW = 60  # seconds
@@ -1252,6 +1261,8 @@ class FactoryHandler(http.server.SimpleHTTPRequestHandler):
             self.serve_upload_page()
         elif self.path == '/api/uploads':
             self.handle_uploads_list()
+        elif self.path == '/exec':
+            self.serve_exec_html()
         elif self.path.startswith('/uploads/'):
             self.serve_uploaded_file()
         else:
@@ -1269,6 +1280,20 @@ class FactoryHandler(http.server.SimpleHTTPRequestHandler):
             self.wfile.write(content)
         else:
             self.send_error(404, 'HTML file not found')
+
+    def serve_exec_html(self):
+        """Serve the Exec Dashboard HTML at GET /exec."""
+        exec_path = os.path.join(DIR, 'exec.html')
+        if os.path.exists(exec_path):
+            with open(exec_path, 'rb') as f:
+                content = f.read()
+            self.send_response(200)
+            self.send_header('Content-Type', 'text/html; charset=utf-8')
+            self.send_header('Content-Length', len(content))
+            self.end_headers()
+            self.wfile.write(content)
+        else:
+            self.send_error(404, 'Exec dashboard not found. Run: python3 exec_dashboard.py')
 
     def serve_upload_page(self):
         """Serve the image/file upload tab so the user can send files to the agent."""
