@@ -1445,7 +1445,17 @@ async def process_natural_language(update: Update, context: ContextTypes.DEFAULT
     # Messages
     if any(w in text_lower for w in ['messages', 'show messages', 'any messages', 'portal messages']):
         await cmd_messages(update, context); return
-    
+
+    # ── V1 Project Brain NLU routing ──
+    if any(w in text_lower for w in ['my items', 'my tasks', 'what am i assigned', 'my work', 'my assignments', 'myitems']):
+        context.args = text.split()[1:] if len(text.split()) > 1 else []
+        await bot_read_only.cmd_myitems(update, context); return
+    if any(w in text_lower for w in ['risks', 'risk dashboard', 'show risks', 'what risks', 'risk report', 'any risks']):
+        await bot_read_only.cmd_risks(update, context); return
+    if any(w in text_lower for w in ['find me a sub', 'search subs', 'sub directory', 'show subs', 'compare subs']):
+        context.args = text.split()[1:] if len(text.split()) > 1 else []
+        await bot_exec_owner.cmd_sub(update, context); return
+
     # Help
     if any(w in text_lower for w in ['help', 'commands', 'what can you do', 'how do i use']):
         await cmd_help(update, context); return
