@@ -1,0 +1,3 @@
+TOKEN="8939592822:AAG7cfIc97FUwWjYBm6U5bytnUVYQ6YNZ5g"
+BOT_USERNAME = "ConstructionProbot"
+FACTORY = "http://localhost:3100"
