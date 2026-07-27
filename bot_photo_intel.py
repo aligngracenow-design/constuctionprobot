@@ -72,11 +72,13 @@ def extract_location(description: str, caption: str = '') -> str:
     """Heuristic location extraction from the AI description + caption."""
     combined = description + ' ' + caption
     patterns = [
+        # Suite/unit/room/floor numbers — "in suite 200", "room 5", "floor 3"
+        r'(suite\s*\d+\s*[,\w]*)',
         # Concrete room / area references
         r'(?:at|in|near|by|on)\s+(?:the\s+)?'
         r'([\w\s-]+?(?:kitchen|bathroom|bedroom|living\s*room|hallway|'
         r'entrance|foyer|roof|basement|garage|attic|lobby|stairwell|'
-        r'elevator|floor\s*\d+|level\s*\d+|room\s*\d+|unit\s*\d+|'
+        r'elevator|floor\s*\d+|level\s*\d+|room\s*\d+|unit\s*\d+|suite\s*\w*\d*|'
         r'mechanical\s*room|electrical\s*room|crawl\s*space|penthouse))',
         # Explicit "Location: ..." prefix
         r'[Ll]ocation[:\s]+([\w\s,-]+?)(?:\.|$|\n)',
