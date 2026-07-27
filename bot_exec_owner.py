@@ -14,7 +14,7 @@ Designed to be imported by telegram_bot.py.  All command handlers are
 module-level async def cmd_xxx(update, context) functions.
 """
 
-import os, re
+import os, re, json
 
 from bot_helpers import FACTORY, log, today, now, md_escape, api_get, api_post, ops_get, ops_add, ops_update, ops_delete, ai_chat, ROLE_OWNER, ROLE_EXEC, ROLE_FOREMAN, ROLE_SUB, ROLE_NONE, ROLE_NAMES
 
@@ -130,21 +130,90 @@ async def cmd_huddle(update, context):
 
 
 async def cmd_endhuddle(update, context):
-    """/endhuddle — End active huddle."""
+    """/endhuddle — End active huddle with AI capture."""
     meetings = ops_get('meetings')
     active = [m for m in meetings if m.get('type') == 'huddle' and m.get('status') == 'active']
     if not active:
         await update.message.reply_text("No active huddle found.", parse_mode='Markdown')
         return
     m = active[-1]
-    ops_update('meetings', m.get('id', ''), {'end_time': now(), 'status': 'ended',
-                                               'note': 'AI task extraction coming soon'})
-    await update.message.reply_text(
-        f"✅ Huddle ended: {md_escape(m.get('topic', ''))}\n"
-        f"Duration: {md_escape(m.get('start_time', ''))} → {now()}\n"
-        f"_AI task extraction coming soon._",
-        parse_mode='Markdown'
+    meeting_id = m.get('id', '')
+    topic = m.get('topic', '')
+
+    # Mark meeting as ended
+    ops_update('meetings', meeting_id, {'end_time': now(), 'status': 'ended'})
+
+    # ── AI Meeting Capture ──
+    await update.message.reply_text("🧠 Analyzing huddle...", parse_mode='Markdown')
+
+    system_prompt = (
+        "You are a construction meeting analyst. Extract from the huddle notes:\n"
+        "DECISIONS: list each decision made\n"
+        "TASKS: for each task include who is responsible, what they need to do, and when\n"
+        "RISKS: any risks or blockers mentioned\n"
+        "DEADLINES: any dates or deadlines mentioned\n"
+        "Format as JSON with keys: decisions (list), tasks (list of {owner, task, due}), "
+        "risks (list), deadlines (list of {what, when})"
     )
+
+    ai_response = ai_chat(f"Huddle topic: {topic}", system_prompt)
+
+    # Parse AI response — extract JSON safely
+    decisions, tasks, risks, deadlines = [], [], [], []
+    if ai_response:
+        try:
+            json_match = re.search(r'\{[\s\S]*\}', ai_response)
+            if json_match:
+                data = json.loads(json_match.group(0))
+                decisions = data.get('decisions', [])
+                tasks = data.get('tasks', [])
+                risks = data.get('risks', [])
+                deadlines = data.get('deadlines', [])
+        except (json.JSONDecodeError, Exception) as e:
+            log.error(f"Failed to parse AI huddle response: {e}")
+
+    # Save extracted tasks
+    for task in tasks:
+        if isinstance(task, dict):
+            ops_add('tasks', {
+                'project': topic,
+                'description': task.get('task', task.get('description', str(task))),
+                'owner': task.get('owner', 'unassigned'),
+                'status': 'todo',
+                'due': task.get('due', ''),
+                'source': f'huddle:{meeting_id}',
+                'date': today()
+            })
+
+    # Save extracted risks
+    for risk in risks:
+        risk_desc = risk if isinstance(risk, str) else str(risk)
+        ops_add('risks', {
+            'project': topic,
+            'description': risk_desc,
+            'severity': 'medium',
+            'source': f'huddle:{meeting_id}',
+            'date': today()
+        })
+
+    # Save raw AI analysis as note on the meeting
+    if ai_response:
+        ops_update('meetings', meeting_id, {'note': ai_response})
+
+    # Build formatted summary
+    summary_parts = ["✅ Huddle captured:"]
+    if decisions:
+        summary_parts.append(f"📋 {len(decisions)} decision{'s' if len(decisions) != 1 else ''}")
+    if tasks:
+        summary_parts.append(f"✅ {len(tasks)} task{'s' if len(tasks) != 1 else ''} assigned")
+    if risks:
+        summary_parts.append(f"⚠️ {len(risks)} risk{'s' if len(risks) != 1 else ''}")
+    if deadlines:
+        summary_parts.append(f"📅 {len(deadlines)} deadline{'s' if len(deadlines) != 1 else ''}")
+    if not any([decisions, tasks, risks, deadlines]):
+        summary_parts.append("\n_(No structured items extracted — raw analysis saved as note)_")
+
+    await update.message.reply_text('\n'.join(summary_parts), parse_mode='Markdown')
 
 
 async def cmd_addcontact(update, context):
