@@ -365,6 +365,68 @@ class AIMixin:
             projects = ctx.get('projects', [])
             role = ctx.get('role', 'admin')
 
+            project_list = ', '.join(projects[:5]) if projects else 'None'
+            system_prompt = (
+                "You are a voice command parser for a construction project management system. "
+                "The user is on page '{page}', active tab '{tab}', with role '{role}'. "
+                "Available projects: [{projects}].\n\n"
+                "Parse the user's spoken command and return ONLY a single JSON object with:\n"
+                "- action: one of 'navigate', 'create', 'search', 'open', 'log', 'assign', 'none'\n"
+                "- spoken: a brief spoken confirmation of what you did (1 sentence)\n"
+                "- target: the target of the action (e.g. project name, page, tab)\n"
+                "- data: any extra data relevant to the action\n\n"
+                "Example: {{\"action\":\"navigate\",\"spoken\":\"Opening Alexandria Medical project\","
+                "\"target\":\"Alexandria Medical\",\"data\":{{}}}}\n"
+            ).format(page=page, tab=active_tab, role=role, projects=project_list)
+
+            # Extract OR_KEY from factory_server.py source
+            or_key = ''
+            try:
+                import os as _os_vc
+                fs_path = _os_vc.path.join(_os_vc.path.dirname(_os_vc.path.dirname(_os_vc.path.abspath(__file__))), 'factory_server.py')
+                code = open(fs_path).read()
+                m = re.search(r"OR_KEY = _p\('([^']+)', '([^']+)'\\)", code)
+                or_key = (m.group(1) + m.group(2)) if m else ''
+            except Exception:
+                or_key = ''
+
+            # Call OpenRouter AI
+            messages = [
+                {'role': 'system', 'content': system_prompt},
+                {'role': 'user', 'content': text}
+            ]
+            payload = json.dumps({
+                'model': 'google/gemini-3.5-flash-lite',
+                'messages': messages,
+                'max_tokens': 200,
+                'temperature': 0.3
+            }).encode()
+
+            req = urllib.request.Request('https://openrouter.ai/api/v1/chat/completions',
+                data=payload, headers={
+                    'Content-Type': 'application/json',
+                    'Authorization': f'Bearer {or_key}',
+                    'HTTP-Referer': 'https://agentforce.works',
+                    'X-Title': 'MURVIS Voice Command',
+                })
+            with urllib.request.urlopen(req, timeout=15) as r:
+                resp = json.loads(r.read())
+            raw_reply = resp.get('choices', [{}])[0].get('message', {}).get('content', '')
+
+            # Parse AI JSON response
+            result = {'action': 'none', 'spoken': "I didn't understand."}
+            try:
+                # Extract JSON from response (may be wrapped in markdown)
+                json_match = re.search(r'\{.*\}', raw_reply, re.DOTALL)
+                if json_match:
+                    parsed = json.loads(json_match.group(0))
+                    if isinstance(parsed, dict) and 'action' in parsed:
+                        result = parsed
+            except (json.JSONDecodeError, AttributeError):
+                pass
+
+            self.send_json(result)
+
         except Exception as e:
             self.send_json({'error': str(e)}, 500)
 

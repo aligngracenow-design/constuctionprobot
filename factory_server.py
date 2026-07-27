@@ -18,6 +18,7 @@ from factory.factory_portal_mixin import PortalMixin
 from factory.factory_workspace_mixin import WorkspaceMixin
 from factory.factory_ai_mixin import AIMixin
 from factory.factory_ops_mixin import OpsMixin
+from factory.factory_event_bus import EventBusMixin
 from factory.factory_upload_mixin import UploadMixin
 
 import queue
@@ -1070,7 +1071,7 @@ START_TIME = time.time()
 class ThreadingHTTPServer(ThreadingMixIn, http.server.HTTPServer):
     daemon_threads = True
 
-class FactoryHandler(PortalMixin, WorkspaceMixin, AIMixin, OpsMixin, UploadMixin, http.server.SimpleHTTPRequestHandler):
+class FactoryHandler(PortalMixin, WorkspaceMixin, AIMixin, OpsMixin, EventBusMixin, UploadMixin, http.server.SimpleHTTPRequestHandler):
     # Rate limiting: track requests per IP per minute
     _rate_limit_store = defaultdict(list)
     RATE_LIMIT_WINDOW = 60  # seconds
@@ -1197,6 +1198,8 @@ class FactoryHandler(PortalMixin, WorkspaceMixin, AIMixin, OpsMixin, UploadMixin
             })
         elif self.path == '/api/dashboard':
             self.handle_dashboard()
+        elif '/api/dashboard/live' in self.path or self.path.startswith('/api/dashboard?project='):
+            self.handle_dashboard_get()
         elif self.path == '/api/businesses':
             self.handle_businesses()
         elif self.path == '/api/missions':
@@ -1229,6 +1232,8 @@ class FactoryHandler(PortalMixin, WorkspaceMixin, AIMixin, OpsMixin, UploadMixin
             self.handle_subs_get()
         elif self.path.startswith('/api/ops'):
             self.handle_ops_get()
+        elif self.path.startswith('/api/events'):
+            self.handle_event_get()
         elif self.path == '/api/workspaces':
             self.handle_workspaces_list()
         elif self.path.startswith('/api/workspace/') and self.path.endswith('/invite-client'):
@@ -2690,6 +2695,8 @@ loadGallery();
             self.handle_subs_delete()
         elif self.path == '/api/ops':
             self.handle_ops_post()
+        elif self.path == '/api/events':
+            self.handle_event_post()
         elif self.path == '/api/voice/tts' or self.path == '/voice':
             self.handle_voice()
         elif self.path == '/api/voice/command':
@@ -3646,6 +3653,109 @@ Rules:
             'businesses': businesses, 'recent_activity': ACTIVITY_LOG[:20],
             'projects': RYANS_PROJECTS, 'missions': missions[:10]
         })
+
+    def handle_dashboard_get(self):
+        """GET /api/dashboard/live or /api/dashboard?project=X
+        Live construction dashboard: risk score, open items, money at risk, recent events."""
+        try:
+            from urllib.parse import urlparse, parse_qs
+            qs = parse_qs(urlparse(self.path).query)
+            project_filter = qs.get('project', [None])[0]
+
+            ops = self._ops_load()
+            # Collections needed: events, punch, rfis, cos, incidents, issues, blocks
+            colls = ['events', 'punch', 'rfis', 'cos', 'incidents', 'issues', 'blocks']
+            items = {}
+            for coll in colls:
+                all_items = ops.get(coll, [])
+                if project_filter:
+                    items[coll] = [i for i in all_items if i.get('project', '').lower() == project_filter.lower()]
+                else:
+                    items[coll] = all_items
+
+            open_statuses = {'open', 'active', 'pending', 'todo', 'in_progress', 'submitted', ''}
+
+            # Count open items
+            open_incidents = sum(1 for i in items['incidents']
+                if str(i.get('status', '')).lower() in open_statuses)
+            open_issues = sum(1 for i in items['issues']
+                if str(i.get('status', '')).lower() in open_statuses)
+            open_punch = sum(1 for i in items['punch']
+                if str(i.get('status', '')).lower() in open_statuses)
+            open_rfis = sum(1 for i in items['rfis']
+                if str(i.get('status', '')).lower() in open_statuses)
+            open_blocks = sum(1 for i in items['blocks']
+                if str(i.get('status', '')).lower() in open_statuses)
+            open_cos = sum(1 for i in items['cos']
+                if str(i.get('status', '')).lower() in open_statuses)
+            open_events = sum(1 for i in items['events']
+                if str(i.get('status', '')).lower() in open_statuses)
+
+            # Count overdue items (anything with a due_date in the past, still open)
+            today_str = time.strftime('%Y-%m-%d')
+            overdue = 0
+            for coll in ['punch', 'rfis', 'blocks']:
+                for i in items[coll]:
+                    if str(i.get('status', '')).lower() in open_statuses:
+                        due = str(i.get('due_date', i.get('due', '')))[:10]
+                        if due and due < today_str:
+                            overdue += 1
+
+            # Risk score
+            risk_score = open_incidents * 15 + open_issues * 8 + overdue * 5
+
+            # Money at risk: sum pending CO amounts
+            money_at_risk = 0.0
+            for co in items['cos']:
+                if str(co.get('status', '')).lower() in open_statuses:
+                    try:
+                        money_at_risk += float(co.get('amount', 0))
+                    except (ValueError, TypeError):
+                        pass
+
+            # Recent events: last 10 from the events collection (or across all collections)
+            all_events = list(items.get('events', []))
+            # Also pull recent items from other collections as pseudo-events
+            for coll, label in [('punch','punch'), ('rfis','rfi'), ('cos','co'),
+                                ('incidents','incident'), ('issues','issue'), ('blocks','block')]:
+                for item in ops.get(coll, []):
+                    if project_filter and item.get('project', '').lower() != project_filter.lower():
+                        continue
+                    if not any(e.get('_source_id') == item.get('id') for e in all_events):
+                        all_events.append({
+                            **item,
+                            '_source_collection': coll,
+                            '_source_id': item.get('id', '')
+                        })
+
+            # Sort by created_at / timestamp and take last 10
+            def _event_key(e):
+                ts = e.get('created_at') or e.get('timestamp') or ''
+                return str(ts)
+            try:
+                all_events.sort(key=_event_key, reverse=True)
+            except Exception:
+                pass
+            recent_events = all_events[:10]
+
+            self.send_json({
+                'risk_score': risk_score,
+                'open_items': {
+                    'incidents': open_incidents,
+                    'issues': open_issues,
+                    'punch': open_punch,
+                    'rfis': open_rfis,
+                    'blocks': open_blocks,
+                    'cos': open_cos,
+                    'events': open_events,
+                    'overdue': overdue,
+                },
+                'money_at_risk': round(money_at_risk, 2),
+                'recent_events': recent_events,
+                'project': project_filter or 'all',
+            })
+        except Exception as e:
+            self.send_json({'error': str(e)}, 500)
 
     def handle_businesses(self):
         data = load_agents()

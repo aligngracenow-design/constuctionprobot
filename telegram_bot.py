@@ -1114,6 +1114,54 @@ Respond in 3-4 sentences. Be specific about what you see."""
         elif any(w in caption.lower() for w in ['safety', 'hazard', 'unsafe']):
             photo_type = 'Safety'
         
+        # Wire photo intelligence: create structured issue from AI analysis
+        issue_info = ''
+        event_data = None
+        try:
+            import bot_photo_intel as bpi
+            bpi.USER_ROLES = USER_ROLES
+            issue_result = bpi.process_construction_photo(
+                photo_description=analysis,
+                caption_text=caption,
+                project='General',
+                photo_url=uploaded_url,
+                reported_by=user,
+            )
+            if issue_result.get('ok'):
+                issue_info = f"\n\n📋 {issue_result.get('reply_text', '')}"
+                # Build canonical event for the event bus
+                event_data = {
+                    'id': f"evt-{secrets.token_hex(4)}",
+                    'type': 'issue',
+                    'source': 'photo',
+                    'priority': 'medium',
+                    'title': f"Photo issue: {issue_result.get('type', 'site_photo')} at {issue_result.get('location', 'Site')}",
+                    'description': analysis[:500],
+                    'project': 'General',
+                    'created_at': time.strftime('%Y-%m-%dT%H:%M:%S'),
+                    'created_by': user,
+                    'location': issue_result.get('location', ''),
+                    'metadata': {
+                        'photo_url': uploaded_url,
+                        'issue_id': issue_result.get('id', ''),
+                        'issue_type': issue_result.get('type', ''),
+                    }
+                }
+                # Fire canonical event to event bus
+                try:
+                    ev_body = json.dumps(event_data).encode()
+                    ev_req = urllib.request.Request(
+                        f'{FACTORY}/api/events',
+                        data=ev_body,
+                        headers={'Content-Type': 'application/json'}
+                    )
+                    urllib.request.urlopen(ev_req, timeout=5)
+                    log.info(f"Event fired: {event_data['id']} for issue {issue_result.get('id')}")
+                except Exception as ev_err:
+                    log.error(f"Event bus POST failed: {ev_err}")
+        except Exception as ie:
+            log.error(f"Photo intel processing error: {ie}")
+        
         # Build response
         response = f"📸 *Photo Analyzed*\n\n"
         response += f"*Type:* {photo_type}\n"
@@ -1124,6 +1172,8 @@ Respond in 3-4 sentences. Be specific about what you see."""
             response += f"*Uploaded:* ✅ Saved to server\n"
         if analysis:
             response += f"\n🤖 *AI Analysis:*\n{esc(analysis[:500])}\n"
+        if issue_info:
+            response += issue_info
         response += f"\n_Photo logged to project timeline._"
         
         keyboard = []
