@@ -11,6 +11,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import bot_field_ops
 import bot_read_only
 import bot_exec_owner
+import bot_photo_intel
 
 logging.basicConfig(level=logging.INFO, format='%(asctime)s [%(levelname)s] %(message)s')
 log = logging.getLogger(__name__)
@@ -499,123 +500,106 @@ def require_role(min_level):
     return decorator
 
 # ── /help ──
+def _cmd_help_line(handler, cmd_name, desc=None):
+    """Extract one-line description from explicit desc, handler __doc__, or fallback."""
+    if desc:
+        return f"/{cmd_name} — {desc}"
+    doc = (handler.__doc__ or '').strip()
+    if not doc:
+        return f"/{cmd_name}"
+    for line in doc.split('\n'):
+        line = line.strip()
+        if line.startswith(f'/{cmd_name}'):
+            rest = line[len(f'/{cmd_name}'):].strip()
+            if rest.startswith('—') or rest.startswith('-'):
+                return f"/{cmd_name} {rest}"
+            if rest:
+                return f"/{cmd_name} — {rest}"
+            continue
+        if line and not line.startswith('/') and not line.startswith('"""'):
+            return f"/{cmd_name} — {line}"
+    return f"/{cmd_name}"
+
+
+def build_help_text():
+    """Auto-generate help from module command registries + handler docstrings."""
+    from bot_helpers import ROLE_OWNER, ROLE_EXEC, ROLE_FOREMAN, ROLE_SUB, ROLE_NAMES
+    
+    sections = [
+        (ROLE_OWNER,   "👑 OWNER"),
+        (ROLE_EXEC,    "⭐ EXEC"),
+        (ROLE_FOREMAN, "🔧 FOREMAN"),
+        (ROLE_SUB,     "👷 EVERYONE"),
+    ]
+    core_handlers = {
+        'start': (cmd_start, ROLE_SUB, 'Register with the bot'),
+        'help': (cmd_help, ROLE_SUB, 'Show this command list'),
+        'setrole': (cmd_setrole, ROLE_OWNER, 'Assign role to user'),
+        'myrole': (cmd_myrole, ROLE_SUB, 'Check your role & permissions'),
+        'projects': (cmd_projects, ROLE_SUB, 'List all projects'),
+        'project': (cmd_project, ROLE_SUB, 'Project details'),
+        'addclient': (cmd_addclient, ROLE_EXEC, 'Add new client/project'),
+        'pipeline': (cmd_pipeline, ROLE_SUB, 'Sales pipeline summary'),
+        'proposals': (cmd_proposals, ROLE_SUB, 'List all proposals'),
+        'proposal': (cmd_proposal, ROLE_SUB, 'Proposal info'),
+        'workspaces': (cmd_workspaces, ROLE_SUB, 'List workspaces'),
+        'workspace': (cmd_workspace, ROLE_SUB, 'Workspace details'),
+        'portal': (cmd_portal, ROLE_EXEC, 'Generate client portal'),
+        'staff': (cmd_staff, ROLE_EXEC, 'Generate staff portal'),
+        'portals': (cmd_portals, ROLE_SUB, 'List active portals'),
+        'status': (cmd_status, ROLE_SUB, 'Platform health check'),
+        'team': (cmd_team, ROLE_SUB, 'Team directory'),
+        'budget': (cmd_budget, ROLE_SUB, 'Budget breakdown'),
+        'experience': (cmd_experience, ROLE_SUB, 'Completed projects list'),
+        'ask': (cmd_ask, ROLE_SUB, 'Ask AI anything'),
+        'voice': (cmd_voice_help, ROLE_SUB, 'Voice command help'),
+        'today': (cmd_today, ROLE_SUB, 'Daily brief & agenda'),
+        'messages': (cmd_messages, ROLE_SUB, 'Portal messages'),
+        'resolve': (cmd_resolve, ROLE_FOREMAN, 'Resolve portal message'),
+        'findsub': (cmd_findsub, ROLE_FOREMAN, 'Web search for subcontractors'),
+        'vetsub': (cmd_vetsub, ROLE_OWNER, 'Full BBB vetting of sub'),
+        'addsub': (cmd_addsub_manual, ROLE_OWNER, 'Add sub to directory'),
+        'subs': (cmd_subs, ROLE_FOREMAN, 'List subcontractor directory'),
+        'whodoes': (cmd_whodoes, ROLE_FOREMAN, 'Find subs by trade'),
+    }
+    all_cmds = {}
+    for cmd_name, (handler, level, desc) in core_handlers.items():
+        all_cmds[cmd_name] = (handler, level, desc)
+    # Module commands use handler docstrings
+    for cmd_name, (handler, level) in bot_field_ops.COMMANDS.items():
+        all_cmds[cmd_name] = (handler, level, None)
+    for cmd_name, handler in bot_read_only.READ_ONLY_COMMANDS.items():
+        all_cmds[cmd_name] = (handler, ROLE_SUB, None)
+    for cmd_name, (handler, level) in bot_exec_owner.COMMANDS.items():
+        all_cmds[cmd_name] = (handler, level, None)
+    
+    total = len(all_cmds)
+    lines = [f"🏗️ *ConstructionProBot — {total} Commands*\n_Green Touch Builders · We Build Different_\n"]
+    
+    for level, label in sections:
+        cmds = sorted((n, h, d) for n, (h, l, d) in all_cmds.items() if l == level)
+        if not cmds:
+            continue
+        lines.append(f"━━━ {label} ━━━")
+        for cmd_name, handler, desc in cmds:
+            lines.append(_cmd_help_line(handler, cmd_name, desc))
+        lines.append("")
+    
+    lines.append("━━━ 🤖 AI & VOICE ━━━")
+    lines.append("Send a voice note → Whisper transcribes → AI processes")
+    lines.append("Send a photo → AI analyzes (CO, RFI, defect, safety)")
+    lines.append("Type plain English → AI routes to the right command\n")
+    lines.append("💬 _Just talk naturally:_")
+    lines.append("'What's happening today?'")
+    lines.append("'Find me a plumber in Manassas'")
+    lines.append("'Show me active change orders'")
+    lines.append("'Who's on site right now?'")
+    
+    return '\n'.join(lines)
+
+
 async def cmd_help(update: Update, context: ContextTypes.DEFAULT_TYPE):
-    text = update.message.text if update.message else ''
-    help_text = (
-        "🏗️ *ConstructionProBot — 75+ Commands*\n"
-        "_Green Touch Builders · We Build Different_\n\n"
-        "━━━ 📋 PROJECTS & PIPELINE ━━━\n"
-        "/projects — List all projects\n"
-        "/pipeline — Pipeline summary\n"
-        "/project <name> — Project details\n"
-        "/addclient <name> <type> <$M> <sqft> — Add client\n"
-        "/opportunity <desc> — Log new lead\n"
-        "/qualify <name> — AI score lead (6 factors)\n\n"
-        "━━━ 📄 PROPOSALS ━━━\n"
-        "/proposal <name> — Proposal info\n"
-        "/proposals — List all proposals\n\n"
-        "━━━ 🏗️ WORKSPACES & PORTALS ━━━\n"
-        "/workspaces — List workspaces\n"
-        "/workspace <name> — Workspace details\n"
-        "/portal <project> — Generate client portal\n"
-        "/staff <project> <role> — Generate staff portal\n"
-        "/portals — List active portals\n"
-        "/dash — Web dashboard link\n\n"
-        "━━━ ✅ FIELD OPS (Foreman+) ━━━\n"
-        "/a <person> <task> by <date> — Assign task\n"
-        "/done <task-id> — Mark task complete\n"
-        "/punch <project> <item> — Log punch item\n"
-        "/punchdone <id> — Close punch item\n"
-        "/rfi <project> <title> — Create RFI\n"
-        "/rfi_done <id> — Close RFI\n"
-        "/delivery <proj> <mat> from <supplier> — Log delivery\n"
-        "/deliveries — Delivery log\n"
-        "/clockin <name> <trade> <project> — Clock in crew\n"
-        "/clockout <name> — Clock out crew\n"
-        "/incident <proj> <desc> [severity] — Report incident\n"
-        "/toolbox <project> <topic> — Log toolbox talk\n"
-        "/dailyreport <project> <notes> — Daily report\n"
-        "/block <project> <desc> — Flag a blocker\n"
-        "/escalate <msg> — Escalate to leadership\n"
-        "/remind <proj> <msg> at <time> — Set reminder\n"
-        "/clear — Reset conversation\n\n"
-        "━━━ 📋 READ-ONLY LISTS (Everyone) ━━━\n"
-        "/punchlist [project] — Punch items\n"
-        "/rfis [project] — RFI log\n"
-        "/cos [project] — Change orders\n"
-        "/reports [project] — Daily reports\n"
-        "/photos [project] — Photo timeline\n"
-        "/inspections [project] — Inspection schedule\n"
-        "/onsite — Who's clocked in now\n"
-        "/crew [project] — Today's crew report\n"
-        "/incidents [project] — Incident log\n"
-        "/toolboxtalks [project] — Toolbox history\n"
-        "/contacts — Contact directory\n"
-        "/permits [project] — Permit tracker\n"
-        "/submittals [project] — Submittal log\n"
-        "/blocks [project] — Blocker log\n"
-        "/liens [project] — Lien releases\n"
-        "/planrevs [project] — Plan revisions\n"
-        "/meetings [project] — Meeting minutes\n\n"
-        "━━━ ⭐ EXEC COMMANDS (Exec+) ━━━\n"
-        "/addco <proj> <desc> <$amt> <who> — Create change order\n"
-        "/co <id> approve|reject — Decide on CO\n"
-        "/huddle <topic> [minutes] — Start voice huddle\n"
-        "/endhuddle — End huddle\n"
-        "/meeting <project> <topic> — Start meeting\n"
-        "/endmeeting — End meeting\n"
-        "/addcontact <name> <email> <role> — Add contact\n"
-        "/removecontact <name> — Remove contact\n"
-        "/email <name> <subject> -- <body> — Queue email\n"
-        "/permit <proj> <type> <juris> <date> <fee> — Log permit\n"
-        "/inspect <proj> <type> <date> <inspector> — Schedule\n"
-        "/inspect <id> pass|fail [notes] — Record result\n"
-        "/submittal <proj> <desc> <date> — File submittal\n"
-        "/submittal <id> approved|reject — Review\n"
-        "/lien <proj> <sub> <amt> <draw> — Log lien\n"
-        "/lien <id> signed — Mark signed\n"
-        "/planrev <proj> <desc> <rev#> — Log revision\n\n"
-        "━━━ 👑 OWNER COMMANDS ━━━\n"
-        "/setrole <user> <role> — Assign role\n"
-        "/addsub <name> <co> <trade> [phone] [city] — Add sub\n"
-        "/removesub <company> — Remove sub\n"
-        "/vetsub <company> <trade> <city> <state> — Full vetting\n"
-        "/findsub <trade> near <city> — Web search + auto-vet\n\n"
-        "━━━ 🔍 SUBCONTRACTOR FINDER ━━━\n"
-        "/subs — Sub directory\n"
-        "/whodoes <trade> — Find by trade\n"
-        "/sub [search] — Search/compare subs\n\n"
-        "━━━ 📊 STATUS & INFO ━━━\n"
-        "/today [project] — Daily brief\n"
-        "/morning — AM briefing\n"
-        "/eod [notes] — End of day\n"
-        "/flow — 10-step morning checklist\n"
-        "/status — Platform health\n"
-        "/team — Team directory\n"
-        "/budget <project> — Budget breakdown\n"
-        "/experience — Completed projects\n"
-        "/roles — Role permissions\n"
-        "/messages — Portal messages\n"
-        "/resolve <id> — Resolve message\n\n"
-        "━━━ 📖 HELP & ONBOARDING ━━━\n"
-        "/guide — Full user manual\n"
-        "/tutorial — 3-min onboarding\n"
-        "/cheatsheet — Quick reference\n"
-        "/workflow [type] — Operational recipes\n"
-        "/relationships — Client network map\n"
-        "/os — GreenTouch OS menu\n"
-        "/myrole — Your role & permissions\n"
-        "/ask <question> — AI-powered query\n\n"
-        "━━━ 🤖 AI & VOICE ━━━\n"
-        "Send a voice note → Whisper transcribes → AI processes\n"
-        "Send a photo → AI analyzes (CO, RFI, defect, safety)\n"
-        "Type plain English → AI routes to the right command\n\n"
-        "💬 _Just talk naturally:_\n"
-        "'What's happening today?'\n"
-        "'Find me a plumber in Manassas'\n"
-        "'Show me active change orders'\n"
-        "'Who's on site right now?'\n"
-    )
+    help_text = build_help_text()
     if update.message:
         await update.message.reply_text(help_text, parse_mode='Markdown')
     elif update.callback_query:
@@ -2236,59 +2220,174 @@ async def cmd_whodoes(update: Update, context: ContextTypes.DEFAULT_TYPE):
         # Fall through to Google search
         await cmd_findsub(update, context)
 
-# ── /today — daily brief from workspace timeline or estimate ──
+# ── /today — daily brief aggregating ALL ops data across projects ──
 async def cmd_today(update: Update, context: ContextTypes.DEFAULT_TYPE):
-    """Daily brief: pull the timeline (preferred) or estimate for a workspace.
-    Usage: /today [workspace name]
-    If no name given, uses the first workspace found."""
-    # Resolve a workspace id from the optional name arg
-    ws_list = api_get('/api/workspaces').get('workspaces', [])
-    if not ws_list:
-        await update.message.reply_text("❌ No workspaces found.")
-        return
-    wid = None
-    proj_name = ''
-    if context.args:
-        search = ' '.join(context.args).lower()
-        match = next((w for w in ws_list if search in w.get('name', '').lower() or search in w.get('client', '').lower()), None)
-        if not match:
-            await update.message.reply_text(f"❌ No workspace matches '{search}'. Try /workspaces to list them.")
-            return
-        wid = match['id']
-        proj_name = match.get('name', '')
-    else:
-        wid = ws_list[0]['id']
-        proj_name = ws_list[0].get('name', '')
+    """Daily brief: aggregate punch, RFIs, COs, blocks, inspections across all projects.
+    Auto-generates priorities from nearest deadlines / highest severity.
+    Foreman+ see detailed view; Sub gets summary."""
+    from bot_helpers import ops_get
+    level = get_user_level(update.effective_user.id)
+    is_detailed = level >= ROLE_FOREMAN
 
-    # Prefer the timeline endpoint; fall back to estimate
-    tl = api_get(f'/api/workspace/{wid}/timeline')
-    events = tl.get('timeline', []) if isinstance(tl, dict) else []
-    if not events:
-        # Fall back to estimate summary
-        est = api_get(f'/api/workspace/{wid}/estimate')
-        sections = est.get('estimate', {}) if isinstance(est, dict) else {}
-        lines = [f"📅 *Daily Brief — {proj_name}*\n", "_(no timeline events; estimate sections)_\n"]
-        for sec, data in list(sections.items())[:8]:
-            lines.append(f"• {sec}")
-        await update.message.reply_text('\n'.join(lines), parse_mode='Markdown')
+    # Query all ops collections
+    punch_items = ops_get('punch')
+    rfi_items = ops_get('rfis')
+    co_items = ops_get('cos')
+    block_items = ops_get('blocks')
+    inspection_items = ops_get('inspections')
+    incident_items = ops_get('incidents')
+
+    if not (punch_items or rfi_items or co_items or block_items or inspection_items or incident_items):
+        await update.message.reply_text(
+            '📅 *Daily Brief*\n\n_No ops data found. Start logging with /punch, /rfi, /block, etc._',
+            parse_mode='Markdown')
         return
 
-    # Tally by type
-    from collections import Counter
-    by_type = Counter(e.get('type', 'other') for e in events)
-    open_msgs = len([e for e in events if e.get('type') == 'message' and 'resolved' not in e.get('detail', '')])
-    today_str = time.strftime('%Y-%m-%d')
+    open_statuses = {'open', 'active', 'pending', 'todo', 'in_progress', ''}
 
-    lines = [f"📅 *Daily Brief — {proj_name}*\n"]
-    lines.append(f"Total events: *{len(events)}*")
-    type_summary = ', '.join(f"{t}:{c}" for t, c in by_type.most_common())
-    lines.append(f"Breakdown: {type_summary}")
-    lines.append(f"Open messages: *{open_msgs}*\n")
-    lines.append("*Recent activity (top 10):*")
-    for e in events[:10]:
-        ts = e.get('timestamp', '')[:16]
-        lines.append(f"• [{ts}] {e.get('type','?')}: {e.get('title','')}")
-    await update.message.reply_text('\n'.join(lines), parse_mode='Markdown')
+    # Aggregate by project
+    projects = {}
+    def _add(proj, cat, it):
+        pname = str(it.get('project', 'Unassigned'))
+        if pname not in projects:
+            projects[pname] = {'punch': [], 'rfis': [], 'cos': [], 'blocks': [], 'inspections': [], 'incidents': []}
+        projects[pname][cat].append(it)
+
+    for it in punch_items:
+        if str(it.get('status', '')).lower() in open_statuses:
+            _add(it.get('project'), 'punch', it)
+    for it in rfi_items:
+        if str(it.get('status', '')).lower() in open_statuses:
+            _add(it.get('project'), 'rfis', it)
+    for it in co_items:
+        if str(it.get('status', '')).lower() in open_statuses:
+            _add(it.get('project'), 'cos', it)
+    for it in block_items:
+        if str(it.get('status', '')).lower() in open_statuses:
+            _add(it.get('project'), 'blocks', it)
+    for it in inspection_items:
+        if str(it.get('status', '')).lower() in open_statuses:
+            _add(it.get('project'), 'inspections', it)
+    for it in incident_items:
+        if str(it.get('status', '')).lower() in open_statuses:
+            _add(it.get('project'), 'incidents', it)
+
+    sorted_projects = sorted(projects.items(), key=lambda kv: (
+        len(kv[1]['blocks']) + len(kv[1]['incidents']),
+        len(kv[1]['punch']) + len(kv[1]['rfis']) + len(kv[1]['cos']),
+    ), reverse=True)
+
+    lines = ['📅 *Today\'s Brief — All Projects*\n']
+
+    # ── Risk summary banner ──
+    total_blocks = sum(len(v['blocks']) for _, v in sorted_projects)
+    total_incidents = sum(len(v['incidents']) for _, v in sorted_projects)
+    if total_blocks > 0 or total_incidents > 0:
+        risk_parts = []
+        if total_blocks > 0:
+            risk_parts.append(f'{total_blocks} active blocker{"s" if total_blocks != 1 else ""}')
+        if total_incidents > 0:
+            risk_parts.append(f'{total_incidents} open incident{"s" if total_incidents != 1 else ""}')
+        lines.append(f'⚠️ *Risk Alert:* {", ".join(risk_parts)}\n')
+
+    total_shown = 0
+    for pname, cats in sorted_projects:
+        if total_shown >= 8:
+            break
+        total_shown += 1
+        pname_safe = md_escape(pname)
+        punch_c = len(cats['punch'])
+        rfi_c = len(cats['rfis'])
+        co_c = len(cats['cos'])
+        block_c = len(cats['blocks'])
+        insp_c = len(cats['inspections'])
+        inc_c = len(cats['incidents'])
+
+        # Warn if project has blockers or incidents
+        warn = ''
+        if block_c > 0:
+            warn += f' 🚧{block_c}'
+        if inc_c > 0:
+            warn += f' ⚠️{inc_c}'
+        if punch_c > 5:
+            warn += f' 📋{punch_c}'
+
+        lines.append(f'\n*{pname_safe}*{warn}')
+        lines.append(f'  Punch: {punch_c} | RFIs: {rfi_c} | COs: {co_c} | Blocks: {block_c} | Inspections: {insp_c}')
+
+        # Detailed: show individual items for Foreman+
+        if is_detailed:
+            def _show_items(label, items, max_n=3):
+                r = []
+                for it in items[:max_n]:
+                    iid = md_escape(str(it.get('id', '?'))[:12])
+                    raw = it.get('item') or it.get('description') or it.get('title') or it.get('desc') or ''
+                    desc = md_escape(str(raw)[:60])
+                    sev = str(it.get('severity', it.get('priority', '')))
+                    sev_str = f' _{sev}_' if sev else ''
+                    r.append(f'    • `{iid}` {desc}{sev_str}')
+                if len(items) > max_n:
+                    r.append(f'    _... +{len(items) - max_n} more_')
+                return r
+
+            if cats['blocks']:
+                lines.append(f'  🚧 *Blocks ({block_c}):*')
+                lines.extend(_show_items('block', cats['blocks']))
+            if cats['incidents']:
+                lines.append(f'  ⚠️ *Incidents ({inc_c}):*')
+                lines.extend(_show_items('incident', cats['incidents']))
+            if cats['punch']:
+                lines.append(f'  📋 *Punch ({punch_c}):*')
+                lines.extend(_show_items('punch', cats['punch']))
+            if cats['rfis']:
+                lines.append(f'  ❓ *RFIs ({rfi_c}):*')
+                lines.extend(_show_items('rfi', cats['rfis']))
+            if cats['cos']:
+                lines.append(f'  📝 *COs ({co_c}):*')
+                lines.extend(_show_items('co', cats['cos']))
+
+    # ── Today's Priorities ──
+    lines.append('\n---\n🎯 *Today\'s Priorities*')
+
+    priorities = []
+    for pname, cats in sorted_projects:
+        # Highest severity blocks first
+        for b in cats['blocks']:
+            sev = str(b.get('severity', b.get('priority', ''))).lower()
+            priority = 0 if sev in ('critical', 'high', 'urgent') else 5
+            desc = str(b.get('description', b.get('desc', '')))[:80]
+            priorities.append((priority, pname, f'🚧 {desc}'))
+        for i in cats['incidents']:
+            sev = str(i.get('severity', '')).lower()
+            priority = 0 if sev in ('critical', 'high', 'major') else 5
+            desc = str(i.get('description', i.get('desc', '')))[:80]
+            priorities.append((priority, pname, f'⚠️ {desc}'))
+        # Overdue punch items
+        for p in cats['punch']:
+            due = str(p.get('due_date', p.get('due', '')))
+            desc = str(p.get('item', p.get('description', '')))[:80]
+            priorities.append((3, pname, f'📋 {due}: {desc}'))
+
+    priorities.sort(key=lambda x: x[0])
+    shown_pri = 0
+    for _, pname, desc in priorities[:5]:
+        shown_pri += 1
+        lines.append(f'  • *{md_escape(pname)}*: {md_escape(desc)}')
+    if len(priorities) > 5:
+        lines.append(f'  _... +{len(priorities) - 5} more_')
+    if not priorities:
+        lines.append('  _No active priorities — all clear._')
+
+    # Summary for Sub role
+    if not is_detailed:
+        lines.append('\n\n_🔒 Sub view — ask a Foreman for detailed items._')
+
+    # Truncate if needed
+    result = '\n'.join(lines)
+    if len(result) > 4000:
+        result = result[:3960] + '\n\n_…truncated_'
+
+    await update.message.reply_text(result, parse_mode='Markdown')
 
 # ── /messages — recent portal messages for first staff token ──
 async def cmd_messages(update: Update, context: ContextTypes.DEFAULT_TYPE):
@@ -2392,11 +2491,13 @@ def main():
     # Share USER_ROLES with sub-modules for RBAC checks
     bot_field_ops.USER_ROLES = USER_ROLES
     bot_exec_owner.USER_ROLES = USER_ROLES
+    bot_photo_intel.USER_ROLES = USER_ROLES
     
     # Auto-populate CMD_PERMISSIONS from sub-modules
     CMD_PERMISSIONS.update({k: v[1] for k, v in bot_field_ops.COMMANDS.items()})
     CMD_PERMISSIONS.update({k: ROLE_SUB for k in bot_read_only.READ_ONLY_COMMANDS})
     CMD_PERMISSIONS.update({k: v[1] for k, v in bot_exec_owner.COMMANDS.items()})
+    CMD_PERMISSIONS.update({k: v[1] for k, v in bot_photo_intel.COMMANDS.items()})
     
     app = Application.builder().token(TOKEN).build()
     
@@ -2445,6 +2546,10 @@ def main():
     
     # ── Exec/Owner + Info/Help commands ──
     for cmd_name, (handler, min_role) in bot_exec_owner.COMMANDS.items():
+        app.add_handler(CommandHandler(cmd_name, handler))
+    
+    # ── Photo Intelligence commands ──
+    for cmd_name, (handler, min_role) in bot_photo_intel.COMMANDS.items():
         app.add_handler(CommandHandler(cmd_name, handler))
     
     # Voice notes

@@ -586,6 +586,179 @@ async def cmd_roles(update: Update, context: ContextTypes.DEFAULT_TYPE):
     await _reply(update, '\n'.join(lines))
 
 
+# ── 22. /myitems [name] ──
+async def cmd_myitems(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    """Show items assigned to a person across all projects. Accountability engine.
+    Usage: /myitems [name] — if no name, uses your Telegram display name."""
+    owner = _arg_raw(update)
+    if not owner:
+        eu = update.effective_user
+        owner = eu.full_name if eu else 'unknown'
+
+    all_tasks = ops_get('tasks')
+    all_punch = ops_get('punch')
+    all_rfis = ops_get('rfis')
+    all_reminders = ops_get('reminders')
+
+    def _matches_owner(it):
+        ol = owner.lower()
+        for field in ('owner', 'who', 'assigned_to', 'assignee', 'assigned'):
+            val = str(it.get(field, '')).lower()
+            if val and ol in val:
+                return True
+        return False
+
+    results = []
+    for t in all_tasks:
+        if _matches_owner(t):
+            results.append(('Task', t))
+    for p in all_punch:
+        if _matches_owner(p):
+            results.append(('Punch', p))
+    for r in all_rfis:
+        if _matches_owner(r):
+            results.append(('RFI', r))
+    for r in all_reminders:
+        if _matches_owner(r):
+            results.append(('Reminder', r))
+
+    if not results:
+        await update.message.reply_text(
+            f'_No items found for {md_escape(owner)}. Assign tasks with /a or /assign._',
+            parse_mode='Markdown')
+        return
+
+    groups = {}
+    for label, it in results:
+        proj = it.get('project', 'Unassigned')
+        groups.setdefault(proj, []).append((label, it))
+
+    owner_safe = md_escape(owner)
+    total = len(results)
+    lines = [f'*Items for {owner_safe}* ({total} total)\n']
+
+    shown = 0
+    for proj, items in groups.items():
+        if shown >= MAX_SHOW:
+            break
+        lines.append(f'\n*{md_escape(proj)}*')
+        for label, it in items:
+            if shown >= MAX_SHOW:
+                break
+            st = md_escape(it.get('status', '?'))
+            due = it.get('due_date', it.get('due', ''))
+            due_str = f' -- due {md_escape(due)}' if due else ''
+            raw = it.get('item') or it.get('title') or it.get('description') or it.get('desc') or ''
+            desc_str = md_escape(str(raw)[:50])
+            iid = md_escape(it.get('id', '?'))
+            lines.append(f'  * {label} `{iid}` {desc_str} _{st}_{due_str}')
+            shown += 1
+    more = len(results) - shown
+    if more > 0:
+        lines.append(f'\n_... and {more} more_')
+
+    await _reply(update, '\n'.join(lines))
+
+
+# ── 23. /risks ──
+async def cmd_risks(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    """Risk dashboard — active blocks, open incidents, overdue items.
+    Shows where money and risk are from Telegram."""
+    blocks = ops_get('blocks')
+    incidents = ops_get('incidents')
+    punch = ops_get('punch')
+    rfis = ops_get('rfis')
+    today_str = today()
+
+    active_blocks = [b for b in blocks
+                     if str(b.get('status', '')).lower() in ('open', 'active', 'pending', '')]
+    active_incidents = [i for i in incidents
+                        if str(i.get('status', '')).lower() in ('open', 'active', 'pending', '')]
+    overdue_punch = []
+    for p in punch:
+        st = str(p.get('status', '')).lower()
+        due = str(p.get('due_date', p.get('due', '')))
+        if st in ('open', 'active', 'pending', 'todo', 'in_progress', '') and due and due < today_str:
+            overdue_punch.append(p)
+    overdue_rfis = []
+    for r in rfis:
+        st = str(r.get('status', '')).lower()
+        due = str(r.get('due_date', r.get('due', '')))
+        if st in ('open', 'active', 'pending', '') and due and due < today_str:
+            overdue_rfis.append(r)
+
+    risks = []
+    for b in active_blocks:
+        sev = str(b.get('severity', b.get('priority', ''))).lower()
+        emoji = '!!' if sev in ('critical', 'high', 'urgent') else '!'
+        desc = str(b.get('description', b.get('desc', '')))[:80]
+        proj = b.get('project', 'Unassigned')
+        st = b.get('status', 'open')
+        risks.append((emoji, proj, desc, st))
+
+    for i in active_incidents:
+        sev = str(i.get('severity', '')).lower()
+        if sev in ('critical', 'high', 'major'):
+            emoji = '!!'
+        elif sev in ('medium', 'moderate'):
+            emoji = '!'
+        else:
+            emoji = 'o'
+        desc = str(i.get('description', i.get('desc', '')))[:80]
+        proj = i.get('project', 'Unassigned')
+        st = i.get('status', 'open')
+        risks.append((emoji, proj, desc, st))
+
+    for p in overdue_punch:
+        due = str(p.get('due_date', p.get('due', '')))
+        desc = str(p.get('item', p.get('description', '')))[:70]
+        proj = p.get('project', 'Unassigned')
+        risks.append(('!', proj, f'Overdue {due}: {desc}', p.get('status', 'open')))
+
+    for r in overdue_rfis:
+        due = str(r.get('due_date', r.get('due', '')))
+        raw = r.get('title') or r.get('subject') or r.get('description') or ''
+        desc = str(raw)[:70]
+        proj = r.get('project', 'Unassigned')
+        risks.append(('!', proj, f'Overdue {due}: {desc}', r.get('status', 'open')))
+
+    risks.sort(key=lambda x: (0 if x[0] == '!!' else 1, x[1]))
+
+    if not risks:
+        await update.message.reply_text(
+            f'_No active risks found. All projects clear._',
+            parse_mode='Markdown')
+        return
+
+    groups = {}
+    for emoji, proj, desc, st in risks:
+        groups.setdefault(proj, []).append((emoji, desc, st))
+
+    high_count = sum(1 for r in risks if r[0] == '!!')
+    s1 = '' if high_count == 1 else 's'
+    lines = [f'*Risk Dashboard -- {today_str}*\n']
+    if high_count:
+        lines.append(f'*{high_count} critical risk{s1}*\n')
+    else:
+        lines.append(f'*{len(risks)} risks identified*\n')
+
+    shown = 0
+    for proj, items in groups.items():
+        if shown >= MAX_SHOW:
+            break
+        lines.append(f'\n*{md_escape(proj)}*')
+        for emoji, desc, st in items:
+            if shown >= MAX_SHOW:
+                break
+            lines.append(f'  {emoji} {md_escape(desc[:80])} -- _{md_escape(st)}_')
+            shown += 1
+    more = sum(len(v) for v in groups.values()) - shown
+    if more > 0:
+        lines.append(f'\n_... and {more} more_')
+
+    await _reply(update, '\n'.join(lines))
+
+
 # ═══════════════════════════════════════════════════════════════
 # Command registry — handy for importing into the main bot
 # ═══════════════════════════════════════════════════════════════
@@ -611,6 +784,8 @@ READ_ONLY_COMMANDS = {
     'eod': cmd_eod,
     'flow': cmd_flow,
     'roles': cmd_roles,
+    'myitems': cmd_myitems,
+    'risks': cmd_risks,
 }
 
 
