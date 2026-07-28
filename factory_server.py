@@ -72,6 +72,8 @@ MAX_UPLOAD_BYTES = int(os.environ.get('MURVIS_MAX_UPLOAD', 15 * 1024 * 1024))
 ALLOWED_UPLOAD_EXT = {'.png','.jpg','.jpeg','.gif','.webp','.svg','.pdf','.txt','.csv','.json','.doc','.docx','.xlsx','.zip'}
 
 HTML_FILE = os.path.join(DIR, 'murvis-command.html')
+# React SPA (ProBot frontend) — built via `cd frontend && npx vite build`
+APP_DIR = os.path.join(DIR, 'frontend', 'dist')
 # Brain vault: persistent data dir, but fall back to the live box's existing
 # brain/tenants if present (never overwrite or move them).
 _BRAIN_LEGACY = os.path.join(DIR, '..', 'murvis-brain')
@@ -1266,6 +1268,12 @@ class FactoryHandler(PortalMixin, WorkspaceMixin, AIMixin, OpsMixin, EventBusMix
             self.handle_portal_notifications_get(self.path.split('/')[3])
         elif self.path == '/api/conversation':
             self.handle_conversation_get()
+        elif self.path == '/blueprint':
+            self.serve_blueprint_html()
+        elif self.path == '/app' or self.path == '/app/':
+            self.serve_react_app()
+        elif self.path.startswith('/app/') or (self.path.startswith('/assets/') and os.path.exists(os.path.join(APP_DIR, self.path.lstrip('/')))):
+            self.serve_react_static()
         elif self.path == '/upload':
             self.serve_upload_page()
         elif self.path == '/api/uploads':
@@ -1303,6 +1311,66 @@ class FactoryHandler(PortalMixin, WorkspaceMixin, AIMixin, OpsMixin, EventBusMix
             self.wfile.write(content)
         else:
             self.send_error(404, 'Exec dashboard not found. Run: python3 exec_dashboard.py')
+
+    def serve_blueprint_html(self):
+        """Serve the Blueprint HTML SPA at GET /blueprint."""
+        bp_path = os.path.join(DIR, 'blueprint.html')
+        if os.path.exists(bp_path):
+            with open(bp_path, 'rb') as f:
+                content = f.read()
+            self.send_response(200)
+            self.send_header('Content-Type', 'text/html; charset=utf-8')
+            self.send_header('Content-Length', len(content))
+            self.end_headers()
+            self.wfile.write(content)
+        else:
+            self.send_error(404, 'Blueprint not found')
+
+    def serve_react_app(self):
+        """Serve the ProBot React SPA at GET /app."""
+        idx = os.path.join(APP_DIR, 'index.html')
+        if os.path.exists(idx):
+            with open(idx, 'rb') as f:
+                content = f.read()
+            self.send_response(200)
+            self.send_header('Content-Type', 'text/html; charset=utf-8')
+            self.send_header('Content-Length', len(content))
+            self.end_headers()
+            self.wfile.write(content)
+        else:
+            self.send_error(404, 'Frontend not built. Run: cd frontend && npm run build')
+
+    def serve_react_static(self):
+        """Serve React static assets (JS, CSS, SVG) from frontend/dist/."""
+        # Strip leading /app/ prefix if present
+        rel = self.path
+        if rel.startswith('/app/'):
+            rel = rel[4:]  # → /assets/foo.js
+        filepath = os.path.join(APP_DIR, rel.lstrip('/'))
+        if not os.path.exists(filepath):
+            # Fallback: serve index.html for SPA client-side routing
+            filepath = os.path.join(APP_DIR, 'index.html')
+        if not os.path.exists(filepath):
+            self.send_error(404, 'Not found')
+            return
+        # Determine content type
+        if filepath.endswith('.js'):
+            ct = 'application/javascript; charset=utf-8'
+        elif filepath.endswith('.css'):
+            ct = 'text/css; charset=utf-8'
+        elif filepath.endswith('.svg'):
+            ct = 'image/svg+xml'
+        elif filepath.endswith('.html'):
+            ct = 'text/html; charset=utf-8'
+        else:
+            ct = 'application/octet-stream'
+        with open(filepath, 'rb') as f:
+            content = f.read()
+        self.send_response(200)
+        self.send_header('Content-Type', ct)
+        self.send_header('Content-Length', len(content))
+        self.end_headers()
+        self.wfile.write(content)
 
     def serve_upload_page(self):
         """Serve the image/file upload tab so the user can send files to the agent."""
@@ -2792,6 +2860,160 @@ loadGallery();
             self.handle_blueprint_recommend_agents()
         else:
             self.send_json({'error': 'not found'}, 404)
+
+    # ─── BLUEPRINT AI ENDPOINTS ───
+
+    def _blueprint_ai_call(self, system_prompt, user_prompt, max_tokens=1500):
+        """Shared helper: call OpenRouter for Blueprint AI analysis."""
+        try:
+            data = json.dumps({
+                'model': 'google/gemini-2.5-flash-lite',
+                'messages': [
+                    {'role': 'system', 'content': system_prompt},
+                    {'role': 'user', 'content': user_prompt[:8000]}
+                ],
+                'max_tokens': max_tokens,
+                'temperature': 0.3,
+            }).encode()
+            req = urllib.request.Request('https://openrouter.ai/api/v1/chat/completions',
+                data=data, headers={
+                    'Content-Type': 'application/json',
+                    'Authorization': f'Bearer {OR_KEY}',
+                    'HTTP-Referer': 'https://agentforce.works',
+                    'X-Title': 'ProBot Blueprint',
+                })
+            with urllib.request.urlopen(req, timeout=30) as r:
+                result = json.loads(r.read())
+                return result['choices'][0]['message']['content']
+        except Exception as e:
+            print(f'[Blueprint AI] {e}')
+            return None
+
+    def handle_blueprint_recommend_agents(self):
+        """POST /api/blueprint/recommend-agents — AI-powered agent matching."""
+        try:
+            body = json.loads(self.rfile.read(int(self.headers.get('Content-Length', 0))))
+            industry = body.get('industry', 'GC')
+            needs = body.get('needs', [])
+            roi = body.get('roi', {})
+
+            cats_text = ''
+            for c in roi.get('categories', [])[:7]:
+                cats_text += f"- {c.get('title','')}: ${c.get('annual_savings',0):,.0f}/yr saved ({c.get('hours_saved',0):,.0f} hrs)\n"
+
+            prompt = f"""A {industry} company completed a Digital Twin Assessment. Their top recovery areas:
+
+{cats_text}
+Needs detected: {', '.join(needs) if needs else 'general operations'}
+
+Return this EXACT JSON structure with 5 agents. Use ONLY these field names — no other keys allowed:
+{{"agents": [{{"name": "...", "emoji": "...", "price": N, "savings": N, "why": "...", "desc": "..."}}]}}
+
+CATALOG (use these exact names and prices):
+- "Estimator Agent" $450/mo (📐), "Scheduling Agent" $350/mo (📅), "Communications Agent" $300/mo (💬), "Meeting Agent" $250/mo (🎙️), "Invoicing Agent" $400/mo (🧾), "Collections Agent" $300/mo (💰), "Marketing Agent" $350/mo (📢), "Knowledge Agent" $400/mo (🧠), "Executive Agent" $500/mo (👔)
+
+"why" must reference THEIR specific numbers from the ROI above. "desc" is one sentence. "savings" must match actual dollar amounts from their categories. Sort by savings descending."""
+
+            raw = self._blueprint_ai_call(
+                'You are a construction AI workforce analyst. Return ONLY valid JSON, no markdown.',
+                prompt, 1200)
+            if raw:
+                # Strip possible markdown wrappers
+                raw = raw.strip()
+                if raw.startswith('```'): raw = raw.split('\n', 1)[-1].rsplit('```', 1)[0]
+                result = json.loads(raw)
+                self.send_json(result)
+            else:
+                self.send_json({'error': 'AI analysis unavailable'}, 503)
+        except Exception as e:
+            self.send_json({'error': str(e)}, 500)
+
+    def handle_blueprint_cost_of_nothing(self):
+        """POST /api/blueprint/cost-of-nothing — AI-generated risk projection."""
+        try:
+            body = json.loads(self.rfile.read(int(self.headers.get('Content-Length', 0))))
+            company_data = body.get('company_data', {})
+            roi = body.get('roi_data', {})
+
+            company = company_data.get('profile_company_name', 'This company')
+            industry = company_data.get('profile_industry', 'construction')
+            total_savings = roi.get('total_savings', 0)
+            total_hours = roi.get('total_hours_saved', 0)
+            invoicing = roi.get('parsed', {}).get('invoicing', {})
+            annual_invoices = invoicing.get('count', 30) * 12
+            days_to_paid = invoicing.get('daysToPaid', 45)
+
+            prompt = f"""A {industry} company "{company}" has ${total_savings:,}/year in recoverable labor value ({total_hours:,} hours). Their invoices average {days_to_paid} days to paid.
+
+Generate a "Cost of Doing Nothing" analysis. Return this EXACT JSON — only these keys:
+{{"sections": [{{"title": "Category Name", "icon": "💸", "points": ["point", "point", "point"]}}]}}
+
+Sections MUST be exactly 5, with these exact titles and icons:
+1. {{"title": "Financial", "icon": "💸", "points": [...]}}
+2. {{"title": "Operational", "icon": "⚙️", "points": [...]}}
+3. {{"title": "Competitive", "icon": "🏁", "points": [...]}}
+4. {{"title": "Human", "icon": "👤", "points": [...]}}
+5. {{"title": "Bottom Line", "icon": "📊", "points": [...]}}
+
+Each section needs 3 bullet points. Include their actual $ numbers. Financial MUST mention 12-month cost ${total_savings:,} and 3-year compound ~${total_savings*3.3:,.0f}. Make points urgent and specific."""
+
+            raw = self._blueprint_ai_call(
+                'You are a construction business analyst. Return ONLY valid JSON, no markdown.',
+                prompt, 1000)
+            if raw:
+                raw = raw.strip()
+                if raw.startswith('```'): raw = raw.split('\n', 1)[-1].rsplit('```', 1)[0]
+                result = json.loads(raw)
+                self.send_json(result)
+            else:
+                self.send_json({'error': 'AI analysis unavailable'}, 503)
+        except Exception as e:
+            self.send_json({'error': str(e)}, 500)
+
+    def handle_blueprint_ai_summary(self):
+        """POST /api/blueprint/ai-summary — AI-generated executive brief."""
+        try:
+            body = json.loads(self.rfile.read(int(self.headers.get('Content-Length', 0))))
+            company_data = body.get('company_data', {})
+            roi = body.get('roi_data', {})
+
+            company = company_data.get('profile_company_name', 'This company')
+            industry = company_data.get('profile_industry', 'construction')
+            total_savings = roi.get('total_savings', 0)
+            total_hours = roi.get('total_hours_saved', 0)
+
+            cats_summary = ''
+            for c in roi.get('categories', [])[:5]:
+                cats_summary += f"- {c.get('title','')}: ${c.get('annual_savings',0):,.0f}/yr\n"
+
+            prompt = f"""A {industry} company "{company}" completed a Digital Twin Assessment.
+
+ROI Results: ${total_savings:,}/year recoverable ({total_hours:,} hours). Top categories:
+{cats_summary}
+Return this EXACT JSON structure — use ONLY these field names:
+{{"overview": "...", "top_opportunities": [{{"opportunity": "...", "savings": N, "hours": N}}], "risks": ["...", "..."], "plan": [{{"phase": "...", "title": "...", "desc": "..."}}], "with_ai": "...", "without_ai": "..."}}
+
+REQUIREMENTS:
+- "overview": 2 sentences on what the assessment found for "{company}"
+- "top_opportunities": exactly 5 items
+- "risks": exactly 3 strings about THEIR specific situation  
+- "plan": exactly 3 phases with titles "Quick Wins", "Operational Backbone", "Full Workforce"
+- "with_ai": one sentence about deploying ProBot
+- "without_ai": one sentence about continuing without ProBot
+Use their actual $ numbers throughout."""
+
+            raw = self._blueprint_ai_call(
+                'You are an executive consultant for construction technology. Return ONLY valid JSON, no markdown.',
+                prompt, 1800)
+            if raw:
+                raw = raw.strip()
+                if raw.startswith('```'): raw = raw.split('\n', 1)[-1].rsplit('```', 1)[0]
+                result = json.loads(raw)
+                self.send_json(result)
+            else:
+                self.send_json({'error': 'AI analysis unavailable'}, 503)
+        except Exception as e:
+            self.send_json({'error': str(e)}, 500)
 
     # ─── LOGIN ───
     def handle_login(self):

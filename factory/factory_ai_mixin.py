@@ -385,7 +385,7 @@ class AIMixin:
                 import os as _os_vc
                 fs_path = _os_vc.path.join(_os_vc.path.dirname(_os_vc.path.dirname(_os_vc.path.abspath(__file__))), 'factory_server.py')
                 code = open(fs_path).read()
-                m = re.search(r"OR_KEY = _p\('([^']+)', '([^']+)'\\)", code)
+                m = re.search(r"OR_KEY = _p\('([^']+)', '([^']+)'\)", code)
                 or_key = (m.group(1) + m.group(2)) if m else ''
             except Exception:
                 or_key = ''
@@ -769,7 +769,7 @@ class AIMixin:
                 'factory_server.py'
             )
             code = open(fs_path).read()
-            m = re.search(r"OR_KEY = _p\('([^']+)', '([^']+)'\\)", code)
+            m = re.search(r"OR_KEY = _p\('([^']+)', '([^']+)'\)", code)
             return (m.group(1) + m.group(2)) if m else ''
         except Exception:
             return ''

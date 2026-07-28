@@ -30,3 +30,5 @@ mission-control/
 cloudflared
 *.log
 __pycache__/
+# Added by code-review-graph
+.code-review-graph/
