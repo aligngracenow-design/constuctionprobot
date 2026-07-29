@@ -4162,7 +4162,7 @@ Use their actual $ numbers throughout."""
             {'name': 'GitHub', 'icon': '🐙', 'status': 'disconnected', 'detail': 'Not configured',
              'last_sync': None},
             {'name': 'Telegram Bot', 'icon': '🤖', 'status': 'connected' if _BOT_TOKEN else 'disconnected',
-             'detail': '@GreenTouchMVPbot' if _BOT_TOKEN else 'Not configured',
+             'detail': '@ConstructionProbot' if _BOT_TOKEN else 'Not configured',
              'last_sync': time.time() - 15 if _BOT_TOKEN else None},
         ]
 

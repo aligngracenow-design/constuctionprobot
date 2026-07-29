@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 Green Touch Platform Bot — MAXED OUT
-@GreenTouchMVPbot — 30+ commands, AI NLU, voice notes, inline keyboards
+ConstructionProBot — 30+ commands, AI NLU, voice notes, inline keyboards
 Connects proposal engine, portals, workspaces, and AI workforce.
 """
 import os, sys, json, logging, urllib.request, time, re, secrets
