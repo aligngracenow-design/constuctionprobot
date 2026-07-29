@@ -295,6 +295,29 @@ function HeroPage({ onStart, onDashboard, onProposals, onIntelligence, onSetting
           ))}
         </div>
 
+        {/* ── Telegram bots ── */}
+        <div className="mt-12 text-center">
+          <p className="text-sm text-muted-foreground mb-4">🤖 Chat with us on Telegram</p>
+          <div className="flex flex-wrap items-center justify-center gap-3">
+            <a
+              href="https://t.me/ProbotAiBot"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-blue-500/10 border border-blue-500/30 text-blue-400 hover:bg-blue-500/20 hover:border-blue-500/50 transition-colors text-sm font-mono"
+            >
+              🤖 @ProbotAiBot
+            </a>
+            <a
+              href="https://t.me/WorkerProbot"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-blue-500/10 border border-blue-500/30 text-blue-400 hover:bg-blue-500/20 hover:border-blue-500/50 transition-colors text-sm font-mono"
+            >
+              📱 @WorkerProbot
+            </a>
+          </div>
+        </div>
+
         <p className="text-xs text-muted-foreground mt-16">
           ProBot · Digital Twin Blueprint · We Build Different
         </p>

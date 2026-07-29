@@ -263,7 +263,15 @@ export default function ProBotFlow({
                       @ProbotAiBot
                     </CardTitle>
                     <CardDescription className="text-xs">Office</CardDescription>
-                  </div>
+                     <a
+                       href="https://t.me/ProbotAiBot"
+                       target="_blank"
+                       rel="noopener noreferrer"
+                       className="inline-flex items-center gap-1 mt-1 text-xs text-blue-400 hover:text-blue-300 transition-colors"
+                     >
+                       🤖 Open @ProbotAiBot →
+                     </a>
+                    </div>
                 </div>
               </CardHeader>
               <CardContent className="space-y-2">
@@ -295,6 +303,14 @@ export default function ProBotFlow({
                       @WorkerProbot
                     </CardTitle>
                     <CardDescription className="text-xs">Field</CardDescription>
+                    <a
+                      href="https://t.me/WorkerProbot"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1 mt-1 text-xs text-blue-400 hover:text-blue-300 transition-colors"
+                    >
+                      📱 Open @WorkerProbot →
+                    </a>
                   </div>
                 </div>
               </CardHeader>

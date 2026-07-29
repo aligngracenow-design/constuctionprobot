@@ -185,16 +185,16 @@ export function buildProposalHTML(params: {
       // ── Page 2: Our Team ──
       case 2:
         return `<section class="pd-page"><h2 class="pd-h">Our Team</h2>
-<p style="font-size:13px;color:#555;margin-bottom:16px">At Green Touch Builders, our people are our most valuable asset. Every team member brings deep construction expertise, hands-on field experience, and a commitment to delivering projects that exceed expectations. From pre-construction through closeout, our team works as a single, integrated unit — with ownership personally involved at every stage.</p>
-<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:14px">${tm.map((m) => `<div style="text-align:center"><div style="width:80px;height:80px;border-radius:50%;background:#0a5c30;color:#fff;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:800;margin:0 auto 6px">${initials(m.name)}</div><div style="font-weight:700;font-size:12px">${m.name}</div><div style="font-size:10px;color:#666">${m.role}</div><div style="font-size:10px;color:#0a5c30;margin-top:2px">${m.yrs || ""} yrs</div></div>`).join("")}</div>
-<p style="font-size:11px;color:#888;margin-top:14px;font-style:italic">Average team tenure: 15+ years in commercial construction. Class A licensed in VA, DC, and MD. OSHA 30-Hour certified across the organization.</p></section>`;
+<p style="font-size:13px;color:#333;margin-bottom:16px">At Green Touch Builders, our people are our most valuable asset. Every team member brings deep construction expertise, hands-on field experience, and a commitment to delivering projects that exceed expectations. From pre-construction through closeout, our team works as a single, integrated unit — with ownership personally involved at every stage.</p>
+<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:14px">${tm.map((m) => `<div style="text-align:center"><div style="width:80px;height:80px;border-radius:50%;background:#0a5c30;color:#fff;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:800;margin:0 auto 6px">${initials(m.name)}</div><div style="font-weight:700;font-size:12px">${m.name}</div><div style="font-size:10px;color:#444">${m.role}</div><div style="font-size:10px;color:#0a5c30;margin-top:2px">${m.yrs || ""} yrs</div></div>`).join("")}</div>
+<p style="font-size:11px;color:#555;margin-top:14px;font-style:italic">Average team tenure: 15+ years in commercial construction. Class A licensed in VA, DC, and MD. OSHA 30-Hour certified across the organization.</p></section>`;
 
       // ── Page 3: Table of Contents ──
       case 3:
         return `<section class="pd-page"><h2 class="pd-h">Table of Contents</h2>
-<p style="font-size:12px;color:#666;margin-bottom:12px">This proposal is organized into ${pages.length} sections covering every aspect of project delivery — from team qualifications and project understanding to budget, schedule, and legal terms.</p>
+<p style="font-size:12px;color:#444;margin-bottom:12px">This proposal is organized into ${pages.length} sections covering every aspect of project delivery — from team qualifications and project understanding to budget, schedule, and legal terms.</p>
 <ol style="margin:4px 0 4px 20px;font-size:13px;column-count:2;column-gap:40px">${pages.map((x, i) => `<li style="margin:6px 0;padding-right:8px"><span style="color:#0a5c30;font-weight:700">${i + 1}.</span> ${x.page}</li>`).join("")}</ol>
-<p style="font-size:11px;color:#888;margin-top:18px;font-style:italic">All sections marked <span style="color:#0a5c30;font-weight:600">required</span> are included in both Full Proposal and Quick Bid formats.</p></section>`;
+<p style="font-size:11px;color:#555;margin-top:18px;font-style:italic">All sections marked <span style="color:#0a5c30;font-weight:600">required</span> are included in both Full Proposal and Quick Bid formats.</p></section>`;
 
       // ── Page 4: Cover Letter ──
       case 4:
@@ -222,12 +222,12 @@ export function buildProposalHTML(params: {
 </ul>
 <p style="font-size:14px;font-weight:700;color:#0a5c30;margin-top:16px;margin-bottom:8px">Approved Vendor Status</p>
 <p style="line-height:1.8">Green Touch Builders is an approved vendor for CBRE and Peterson Companies, reflecting our standing as a trusted partner in the institutional commercial real estate market.</p>
-<p style="font-size:11px;color:#888;margin-top:12px;font-style:italic">Founded: 2011 · Projects Completed: 1,000+ · Repeat Client Rate: > 80% · EMR: < 0.85</p></section>`;
+<p style="font-size:11px;color:#555;margin-top:12px;font-style:italic">Founded: 2011 · Projects Completed: 1,000+ · Repeat Client Rate: > 80% · EMR: < 0.85</p></section>`;
 
       // ── Page 6: Organizational Chart ──
       case 6:
         return `<section class="pd-page"><h2 class="pd-h">Organizational Chart</h2>
-<p style="font-size:12px;color:#555;margin-bottom:16px">Green Touch Builders' flat organizational structure puts ownership and senior leadership directly in the project workflow. There are no layers between the decision-makers and the project team — every team member has direct access to the President and can escalate issues instantly.</p>
+<p style="font-size:12px;color:#333;margin-bottom:16px">Green Touch Builders' flat organizational structure puts ownership and senior leadership directly in the project workflow. There are no layers between the decision-makers and the project team — every team member has direct access to the President and can escalate issues instantly.</p>
 <div style="display:flex;flex-direction:column;gap:10px;align-items:center">
   <div style="background:#0a5c30;color:#fff;padding:10px 18px;border-radius:8px;font-weight:600;font-size:14px;text-align:center">${pocName}<br><span style="font-size:11px;opacity:0.85">${pocMember?.role || "President / Owner"}</span></div>
   <div style="width:2px;height:16px;background:#0a5c30;opacity:0.3"></div>
@@ -239,7 +239,7 @@ export function buildProposalHTML(params: {
     ${tm.filter((m) => !["Chief Estimator", "Director of Pre-Construction", "General Superintendent", "President / Owner"].includes(m.role)).map((m) => `<div style="background:#eafaf0;border:1px solid #bfe9cf;color:#0a5c30;padding:8px 14px;border-radius:8px;font-weight:600;font-size:12px;text-align:center">${m.name}<br><span style="font-size:10px;opacity:0.75">${m.role}</span></div>`).join("") || '<div style="background:#eafaf0;border:1px solid #bfe9cf;color:#0a5c30;padding:8px 14px;border-radius:8px;font-weight:600;font-size:12px">Project Team</div>'}
   </div>
 </div>
-<p style="font-size:11px;color:#888;margin-top:18px;font-style:italic">For this project, ${pocName} serves as Executive Sponsor with full authority. Daily operations are led by the Project Manager with direct reporting to ownership. All subcontractor and field coordination flows through the Superintendent.</p></section>`;
+<p style="font-size:11px;color:#555;margin-top:18px;font-style:italic">For this project, ${pocName} serves as Executive Sponsor with full authority. Daily operations are led by the Project Manager with direct reporting to ownership. All subcontractor and field coordination flows through the Superintendent.</p></section>`;
 
       // ── Page 7: Low-Risk Delivery Approach ──
       case 7:
@@ -264,7 +264,7 @@ export function buildProposalHTML(params: {
   </div>
 </div>
 <p style="line-height:1.8">During delivery, daily field reporting and a real-time owner dashboard mean issues surface in hours, not at month-end. Our safety program, led by a Master Electrician General Superintendent with OSHA 500 Trainer certification, targets zero recordables on every project.</p>
-<p style="font-size:11px;color:#888;margin-top:12px;font-style:italic">Average EMR: below 0.85 · Zero lost-time incidents on repeat client projects since 2019 · 100% subcontractor pre-qualification rate</p></section>`;
+<p style="font-size:11px;color:#555;margin-top:12px;font-style:italic">Average EMR: below 0.85 · Zero lost-time incidents on repeat client projects since 2019 · 100% subcontractor pre-qualification rate</p></section>`;
 
       // ── Page 8: Technical Competence ──
       case 8:
@@ -278,7 +278,7 @@ export function buildProposalHTML(params: {
   <li>MS Project / Primavera P6 for CPM scheduling with resource-leveled critical path analysis.</li>
   <li>Custom owner dashboard with daily photo logs, budget burn-down charts, and milestone tracking.</li>
 </ul>
-<p style="font-size:11px;color:#888;margin-top:12px;font-style:italic">Self-performed trades: Carpentry, Demolition, Doors & Hardware, General Conditions, Site Protection, Final Cleaning</p></section>`;
+<p style="font-size:11px;color:#555;margin-top:12px;font-style:italic">Self-performed trades: Carpentry, Demolition, Doors & Hardware, General Conditions, Site Protection, Final Cleaning</p></section>`;
 
       // ── Page 9: Pre-Construction Approach ──
       case 9:
@@ -297,16 +297,16 @@ export function buildProposalHTML(params: {
       // ── Page 10: Team Bios ──
       case 10:
         return `<section class="pd-page"><h2 class="pd-h">Team Bios</h2>
-<p style="font-size:12px;color:#555;margin-bottom:14px">The Green Touch Builders team brings an average of 15+ years of commercial construction experience across office, retail, hospitality, fitness, and cultural projects. Every member is Class A licensed and OSHA 30-Hour certified. Detailed biographies follow below.</p>
+<p style="font-size:12px;color:#333;margin-bottom:14px">The Green Touch Builders team brings an average of 15+ years of commercial construction experience across office, retail, hospitality, fitness, and cultural projects. Every member is Class A licensed and OSHA 30-Hour certified. Detailed biographies follow below.</p>
 ${tm.map((m) => `<div style="border-top:1px solid #e0e0e0;padding:16px 0;page-break-inside:avoid">
   <div style="font-size:15px;font-weight:700;margin-bottom:2px">${m.name} <span style="font-size:12px;color:#0a5c30;font-weight:600">— ${m.role}</span> <span style="color:#0a5c30;font-size:11px;background:#eafaf0;padding:2px 7px;border-radius:8px;margin-left:4px">${m.yrs || ""} yrs</span></div>
-  ${m.edu ? `<div style="font-size:11px;color:#666;margin-bottom:4px">🎓 ${m.edu}</div>` : ""}
+  ${m.edu ? `<div style="font-size:11px;color:#444;margin-bottom:4px">🎓 ${m.edu}</div>` : ""}
   <p style="margin:8px 0;line-height:1.7;font-size:12px">${m.bio || "Seasoned construction professional with deep experience delivering complex commercial projects across the DMV. Known for clear communication, proactive problem-solving, and uncompromising commitment to quality and schedule."}</p>
   <div style="display:flex;flex-wrap:wrap;gap:5px;margin:8px 0">${(m.certs || []).concat(m.spec || []).map((c: string) => `<span style="font-size:10px;background:#eafaf0;color:#0a5c30;border:1px solid #bfe9cf;padding:2px 8px;border-radius:10px">${c}</span>`).join("")}</div>
   ${m.cap ? `<p style="font-style:italic;color:#444;margin-top:6px;font-size:12px;border-left:3px solid #0a5c30;padding-left:10px">"${m.cap}"</p>` : ""}
-  ${m.projects ? `<div style="margin-top:6px;font-size:11px;color:#555"><b>Key Projects:</b> ${(Array.isArray(m.projects) ? m.projects.join(" · ") : m.projects)}</div>` : ""}
+  ${m.projects ? `<div style="margin-top:6px;font-size:11px;color:#333"><b>Key Projects:</b> ${(Array.isArray(m.projects) ? m.projects.join(" · ") : m.projects)}</div>` : ""}
 </div>`).join("")}
-<p style="font-size:11px;color:#888;margin-top:12px;font-style:italic">Resumes and additional references available upon request. All team members undergo annual OSHA refresher training and carry current First Aid/CPR certification.</p></section>`;
+<p style="font-size:11px;color:#555;margin-top:12px;font-style:italic">Resumes and additional references available upon request. All team members undergo annual OSHA refresher training and carry current First Aid/CPR certification.</p></section>`;
 
       // ── Page 11: Client List ──
       case 11:
@@ -317,7 +317,7 @@ ${tm.map((m) => `<div style="border-top:1px solid #e0e0e0;padding:16px 0;page-br
 <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;font-size:12px">
   ${COMPANY.sectors.map((s) => `<div style="background:#f8faf8;border:1px solid #e8efe8;border-radius:6px;padding:8px 12px">🏢 ${s}</div>`).join("")}
 </div>
-<p style="font-size:11px;color:#888;margin-top:14px;font-style:italic">Green Touch is an approved vendor for CBRE and Peterson Companies. Client contact information and specific project references provided upon request for short-listed proposers.</p></section>`;
+<p style="font-size:11px;color:#555;margin-top:14px;font-style:italic">Green Touch is an approved vendor for CBRE and Peterson Companies. Client contact information and specific project references provided upon request for short-listed proposers.</p></section>`;
 
       // ── Page 12: Project Experience Portfolio ──
       case 12:
@@ -326,7 +326,7 @@ ${tm.map((m) => `<div style="border-top:1px solid #e0e0e0;padding:16px 0;page-br
 <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">${EXP.map((e) => `<div style="border:1px solid #ddd;border-radius:8px;padding:12px;background:#fff">
   <div style="font-weight:700;font-size:13px">${e.name}</div>
   <div style="color:#0a5c30;font-size:12px;font-weight:600">${e.client}</div>
-  <div style="display:flex;justify-content:space-between;font-size:11px;color:#555;margin-top:8px">
+  <div style="display:flex;justify-content:space-between;font-size:11px;color:#333;margin-top:8px">
     <span style="background:#eafaf0;color:#0a5c30;padding:1px 7px;border-radius:8px">${e.type}</span>
     <span>${e.year}</span>
     <span style="font-weight:700;color:#0a5c30">${e.value}</span>
@@ -334,7 +334,7 @@ ${tm.map((m) => `<div style="border-top:1px solid #e0e0e0;padding:16px 0;page-br
 </div>`).join("")}</div>
 <div style="margin-top:18px;padding:12px;background:#fefce8;border:1px solid #fde68a;border-radius:8px">
   <p style="font-size:13px;font-weight:700;color:#92400e;margin-bottom:4px">Additional Project Types Completed</p>
-  <p style="font-size:11px;color:#555;line-height:1.7">Restaurant / Brewery Build-Outs · Design-Build Spa & Wellness Centers · Multi-Site Retail Rollouts · Ground-Up Fitness Facilities · Historic Theatre Renovation · Mixed-Use Tenant Improvements · Corporate Office Fit-Outs · Industrial Flex Space · Medical Office Interiors</p>
+  <p style="font-size:11px;color:#333;line-height:1.7">Restaurant / Brewery Build-Outs · Design-Build Spa & Wellness Centers · Multi-Site Retail Rollouts · Ground-Up Fitness Facilities · Historic Theatre Renovation · Mixed-Use Tenant Improvements · Corporate Office Fit-Outs · Industrial Flex Space · Medical Office Interiors</p>
 </div></section>`;
 
       // ── Page 13: References ──
@@ -359,7 +359,7 @@ ${tm.map((m) => `<div style="border-top:1px solid #e0e0e0;padding:16px 0;page-br
     <div style="font-size:12px;color:#333;line-height:1.6;margin-top:4px">Waldorf School Alexandria<br>Higher Ground Education<br>Sonic Drive-In (Ground-Up)</div>
   </div>
 </div>
-<p style="font-size:11px;color:#888;margin-top:12px;font-style:italic">Contact names, phone numbers, and email addresses for each reference available through your Green Touch pre-construction lead upon request.</p></section>`;
+<p style="font-size:11px;color:#555;margin-top:12px;font-style:italic">Contact names, phone numbers, and email addresses for each reference available through your Green Touch pre-construction lead upon request.</p></section>`;
 
       // ── Page 14: Proposal Letter ──
       case 14:
@@ -386,9 +386,9 @@ ${tm.map((m) => `<div style="border-top:1px solid #e0e0e0;padding:16px 0;page-br
             `<tr><td style="padding:6px 10px;border-bottom:1px solid #eee">${d.code}</td><td style="padding:6px 10px;border-bottom:1px solid #eee">${d.name}</td><td style="text-align:right;padding:6px 10px;border-bottom:1px solid #eee">$${(proj.budget * d.pct).toFixed(1)}M</td><td style="text-align:right;padding:6px 10px;border-bottom:1px solid #eee">${Math.round(d.pct * 100)}%</td></tr>`,
         ).join("");
         return `<section class="pd-page"><h2 class="pd-h">Budget / Estimate (CSI MasterFormat)</h2>
-<p style="font-size:12px;color:#555;margin-bottom:12px">The following budget is organized by CSI MasterFormat division and reflects current market pricing from Green Touch's DMV cost database, validated against active subcontractor quotes. All figures are in millions of dollars and represent direct construction costs. General Conditions are shown as a separate line item.</p>
+<p style="font-size:12px;color:#333;margin-bottom:12px">The following budget is organized by CSI MasterFormat division and reflects current market pricing from Green Touch's DMV cost database, validated against active subcontractor quotes. All figures are in millions of dollars and represent direct construction costs. General Conditions are shown as a separate line item.</p>
 <table style="width:100%;border-collapse:collapse;margin:10px 0;font-size:12px"><thead><tr style="background:#0a5c30;color:#fff"><th style="text-align:left;padding:8px 10px;font-size:11px">Div</th><th style="text-align:left;padding:8px 10px;font-size:11px">Description</th><th style="text-align:right;padding:8px 10px;font-size:11px">Amount</th><th style="text-align:right;padding:8px 10px;font-size:11px">%</th></tr></thead><tbody>${rows}<tr style="font-weight:700;background:#f3faf5"><td style="padding:6px 10px"></td><td style="padding:6px 10px">Construction Subtotal</td><td style="text-align:right;padding:6px 10px">${money(proj.budget)}</td><td style="text-align:right;padding:6px 10px">100%</td></tr><tr><td style="padding:6px 10px;border-bottom:1px solid #eee">01</td><td style="padding:6px 10px;border-bottom:1px solid #eee">General Conditions (9%) — Supervision, Site Logistics, Temporary Facilities, Cleanup, Project Management, Safety</td><td style="text-align:right;padding:6px 10px;border-bottom:1px solid #eee">${money(gc)}</td><td style="text-align:right;padding:6px 10px;border-bottom:1px solid #eee">9%</td></tr><tr style="font-weight:800;background:#eafaf0"><td style="padding:8px 10px"></td><td style="padding:8px 10px"><b>Proposal Total</b></td><td style="text-align:right;padding:8px 10px"><b>${money(total)}</b></td><td style="padding:8px 10px"></td></tr></tbody></table>
-<p style="font-size:10px;color:#888;margin-top:8px;font-style:italic">Estimate prepared using Green Touch Builders' proprietary cost database with current DMV market rates. Per-square-foot cost: approximately $${Math.round((total * 1000000) / (proj.sqft || 1000)).toLocaleString()}/SF. Final pricing confirmed at subcontractor buy-out. Price escalation clause applies beyond 90 days from proposal date. Owner contingency and FF&E are excluded unless specifically noted.</p></section>`;
+<p style="font-size:10px;color:#555;margin-top:8px;font-style:italic">Estimate prepared using Green Touch Builders' proprietary cost database with current DMV market rates. Per-square-foot cost: approximately $${Math.round((total * 1000000) / (proj.sqft || 1000)).toLocaleString()}/SF. Final pricing confirmed at subcontractor buy-out. Price escalation clause applies beyond 90 days from proposal date. Owner contingency and FF&E are excluded unless specifically noted.</p></section>`;
       }
 
       // ── Page 16: Project Schedule ──
@@ -400,9 +400,9 @@ ${tm.map((m) => `<div style="border-top:1px solid #e0e0e0;padding:16px 0;page-br
           return `<tr><td style="padding:6px 10px;border-bottom:1px solid #eee">${ph.name}</td><td style="text-align:right;padding:6px 10px;border-bottom:1px solid #eee">Wk ${s}–${wk}</td><td style="text-align:right;padding:6px 10px;border-bottom:1px solid #eee">${ph.wks} wks</td></tr>`;
         }).join("");
         return `<section class="pd-page"><h2 class="pd-h">Project Schedule</h2>
-<p style="font-size:12px;color:#555;margin-bottom:12px">The following is a summary-level CPM schedule showing major project phases, durations, and sequencing. The total estimated duration is <b>${totalWeeks} weeks</b> from Notice to Proceed. A detailed, resource-loaded schedule with milestone dates and critical path identification will be developed during pre-construction and updated weekly during construction.</p>
+<p style="font-size:12px;color:#333;margin-bottom:12px">The following is a summary-level CPM schedule showing major project phases, durations, and sequencing. The total estimated duration is <b>${totalWeeks} weeks</b> from Notice to Proceed. A detailed, resource-loaded schedule with milestone dates and critical path identification will be developed during pre-construction and updated weekly during construction.</p>
 <table style="width:100%;border-collapse:collapse;margin:10px 0;font-size:12px"><thead><tr style="background:#0a5c30;color:#fff"><th style="text-align:left;padding:8px 10px;font-size:11px">Phase</th><th style="text-align:right;padding:8px 10px;font-size:11px">Window</th><th style="text-align:right;padding:8px 10px;font-size:11px">Duration</th></tr></thead><tbody>${srows}<tr style="font-weight:800;background:#eafaf0"><td style="padding:8px 10px"><b>Total Duration</b></td><td style="padding:8px 10px"></td><td style="text-align:right;padding:8px 10px"><b>${totalWeeks} weeks</b></td></tr></tbody></table>
-<p style="font-size:10px;color:#888;margin-top:8px;font-style:italic">Schedule assumes standard business hours (M-F, 7am–5pm), normal weather conditions, and timely owner decisions. Weather days and owner-caused delays extend completion accordingly. Weekend and overtime work available at premium rates for schedule acceleration. Long-lead procurement items are ordered during Pre-Construction to protect the critical path.</p></section>`;
+<p style="font-size:10px;color:#555;margin-top:8px;font-style:italic">Schedule assumes standard business hours (M-F, 7am–5pm), normal weather conditions, and timely owner decisions. Weather days and owner-caused delays extend completion accordingly. Weekend and overtime work available at premium rates for schedule acceleration. Long-lead procurement items are ordered during Pre-Construction to protect the critical path.</p></section>`;
       }
 
       // ── Page 17: General Conditions ──
@@ -417,7 +417,7 @@ ${tm.map((m) => `<div style="border-top:1px solid #e0e0e0;padding:16px 0;page-br
   <div style="background:#f8faf8;border:1px solid #e8efe8;border-radius:6px;padding:12px"><div style="font-weight:700;color:#0a5c30;font-size:12px;margin-bottom:4px">🔍 Quality Control</div><p style="font-size:11px;color:#333;line-height:1.6">Inspections at each milestone: foundation, rough-in (MEP), drywall close-up, finishes, and final punch list. Testing and commissioning coordinated with third-party agencies.</p></div>
   <div style="background:#f8faf8;border:1px solid #e8efe8;border-radius:6px;padding:12px"><div style="font-weight:700;color:#0a5c30;font-size:12px;margin-bottom:4px">🔄 Change Management</div><p style="font-size:11px;color:#333;line-height:1.6">Change orders documented, priced, and approved in writing before execution. 5-business-day turnaround on change order proposals. Emergency changes: verbal approval with written confirmation within 48 hours.</p></div>
 </div>
-<p style="font-size:11px;color:#888;margin-top:12px;font-style:italic">Full General Conditions specification available in the contract documents. These standards are non-negotiable and apply to every Green Touch Builders project regardless of size or type.</p></section>`;
+<p style="font-size:11px;color:#555;margin-top:12px;font-style:italic">Full General Conditions specification available in the contract documents. These standards are non-negotiable and apply to every Green Touch Builders project regardless of size or type.</p></section>`;
 
       // ── Page 18: Contract Summary ──
       case 18: {
@@ -436,7 +436,7 @@ ${tm.map((m) => `<div style="border-top:1px solid #e0e0e0;padding:16px 0;page-br
           ["Valid Until", new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" })],
         ];
         return `<section class="pd-page"><h2 class="pd-h">Contract Summary</h2>
-<p style="font-size:12px;color:#555;margin-bottom:12px">The following summarizes the key contract terms for ${proj.name}. This summary is for reference only; the binding agreement is the final construction contract executed between ${proj.client} and ${COMPANY.name}.</p>
+<p style="font-size:12px;color:#333;margin-bottom:12px">The following summarizes the key contract terms for ${proj.name}. This summary is for reference only; the binding agreement is the final construction contract executed between ${proj.client} and ${COMPANY.name}.</p>
 <table style="width:100%;border-collapse:collapse;font-size:12px;margin-bottom:20px"><tbody>${contractRows
           .map(
             ([label, val]) =>
@@ -486,7 +486,7 @@ ${tm.map((m) => `<div style="border-top:1px solid #e0e0e0;padding:16px 0;page-br
     <tr><td style="padding:6px 10px;">Electronic Safety & Security</td><td style="padding:6px 10px;">28</td><td style="text-align:center;padding:6px 10px;color:#0a5c30;font-weight:600">3+</td><td style="padding:6px 10px;font-size:11px">NICET Fire Alarm, UL Listed</td></tr>
   </tbody>
 </table>
-<p style="font-size:10px;color:#888;margin-top:8px;font-style:italic">Subcontractors listed are pre-qualified partners available for competitive bid. Final subcontractor selection is confirmed at buy-out with owner review. All trade partners carry insurance limits equal to or exceeding Green Touch Builders' requirements. Subcontractor pre-qualification packets available for owner review upon request.</p></section>`;
+<p style="font-size:10px;color:#555;margin-top:8px;font-style:italic">Subcontractors listed are pre-qualified partners available for competitive bid. Final subcontractor selection is confirmed at buy-out with owner review. All trade partners carry insurance limits equal to or exceeding Green Touch Builders' requirements. Subcontractor pre-qualification packets available for owner review upon request.</p></section>`;
 
       // ── Page 20: Certificate of Insurance ──
       case 20:
@@ -512,7 +512,7 @@ ${tm.map((m) => `<div style="border-top:1px solid #e0e0e0;padding:16px 0;page-br
   <p style="font-size:13px;font-weight:700;margin-bottom:6px;color:#0a5c30">Additional Insured & Waiver of Subrogation</p>
   <p style="font-size:12px;color:#333;line-height:1.7">${proj.client}, its officers, directors, employees, and agents will be named as <b>Additional Insureds</b> on the Commercial General Liability and Umbrella/Excess policies using ISO CG 20 10 (ongoing operations) and CG 20 37 (completed operations) endorsement forms. Waiver of Subrogation applies to Workers Compensation and General Liability policies where permitted. Certificates will be issued within 10 business days of contract execution.</p>
 </div>
-<p style="font-size:10px;color:#888;margin-top:8px;font-style:italic">All policies are placed with A.M. Best A-rated (or better) carriers. Insurance requirements for subcontractors mirror or exceed Green Touch's coverage minimums. Certificates of Insurance from all trade partners are collected and verified prior to mobilization.</p></section>`;
+<p style="font-size:10px;color:#555;margin-top:8px;font-style:italic">All policies are placed with A.M. Best A-rated (or better) carriers. Insurance requirements for subcontractors mirror or exceed Green Touch's coverage minimums. Certificates of Insurance from all trade partners are collected and verified prior to mobilization.</p></section>`;
 
       // ── Page 21: Acceptance & Signature ──
       case 21:
@@ -523,39 +523,39 @@ ${tm.map((m) => `<div style="border-top:1px solid #e0e0e0;padding:16px 0;page-br
   <div style="flex:1;min-width:200px">
     <div style="border-bottom:2px solid #333;height:40px;margin-bottom:6px"></div>
     <div style="font-size:12px;font-weight:600">${proj.client} — Authorized Signature</div>
-    <div style="font-size:10px;color:#888;margin-top:2px">Printed Name &amp; Title</div>
+    <div style="font-size:10px;color:#555;margin-top:2px">Printed Name &amp; Title</div>
   </div>
   <div style="flex:1;min-width:200px">
     <div style="border-bottom:2px solid #333;height:40px;margin-bottom:6px"></div>
     <div style="font-size:12px;font-weight:600">Date</div>
-    <div style="font-size:10px;color:#888;margin-top:2px">MM / DD / YYYY</div>
+    <div style="font-size:10px;color:#555;margin-top:2px">MM / DD / YYYY</div>
   </div>
 </div>
 <div style="display:flex;gap:30px;margin-top:30px;flex-wrap:wrap">
   <div style="flex:1;min-width:200px">
     <div style="border-bottom:2px solid #333;height:40px;margin-bottom:6px"></div>
     <div style="font-size:12px;font-weight:600">${COMPANY.name} — ${pocName}</div>
-    <div style="font-size:10px;color:#888;margin-top:2px">${pocMember?.role || "President & Owner"}</div>
+    <div style="font-size:10px;color:#555;margin-top:2px">${pocMember?.role || "President & Owner"}</div>
   </div>
   <div style="flex:1;min-width:200px">
     <div style="border-bottom:2px solid #333;height:40px;margin-bottom:6px"></div>
     <div style="font-size:12px;font-weight:600">Date</div>
-    <div style="font-size:10px;color:#888;margin-top:2px">MM / DD / YYYY</div>
+    <div style="font-size:10px;color:#555;margin-top:2px">MM / DD / YYYY</div>
   </div>
 </div>
 <div style="margin-top:40px;padding:14px;background:#fefce8;border:1px solid #fde68a;border-radius:8px">
   <p style="font-size:12px;color:#92400e;font-weight:600;margin-bottom:4px">Important Notice</p>
-  <p style="font-size:11px;color:#555;line-height:1.7">This proposal shall become a binding contract upon execution by both parties. The Contractor is not authorized to commence Work until a fully executed copy of this proposal and any required notices to proceed have been received. Insurance certificates and performance/payment bonds (if required) shall be furnished within 10 business days of contract execution.</p>
+  <p style="font-size:11px;color:#333;line-height:1.7">This proposal shall become a binding contract upon execution by both parties. The Contractor is not authorized to commence Work until a fully executed copy of this proposal and any required notices to proceed have been received. Insurance certificates and performance/payment bonds (if required) shall be furnished within 10 business days of contract execution.</p>
 </div></section>`;
 
       // ── Page 22: Your GreenTouch Team ──
       case 22:
         return `<section class="pd-page"><h2 class="pd-h">Your GreenTouch Team</h2>
-<p style="font-size:12px;color:#555;margin-bottom:16px;line-height:1.7">The following individuals are assigned to ${proj.name} and will serve as your dedicated project team. Each team member has been selected based on their specific expertise with ${(proj.type || "commercial construction").toLowerCase()} projects. Your primary point of contact is <b>${pocName}</b>${assign?.pocId ? ` (marked with <span style="color:#f59e0b">★</span>)` : ""}.</p>
+<p style="font-size:12px;color:#333;margin-bottom:16px;line-height:1.7">The following individuals are assigned to ${proj.name} and will serve as your dedicated project team. Each team member has been selected based on their specific expertise with ${(proj.type || "commercial construction").toLowerCase()} projects. Your primary point of contact is <b>${pocName}</b>${assign?.pocId ? ` (marked with <span style="color:#f59e0b">★</span>)` : ""}.</p>
 <div style="display:flex;flex-wrap:wrap;gap:16px;justify-content:center">${tm
           .map(
             (m) =>
-              `<div style="text-align:center;width:130px;page-break-inside:avoid"><div style="width:80px;height:80px;border-radius:50%;background:#0a5c30;color:#fff;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:800;margin:0 auto 8px">${initials(m.name)}</div><div style="font-weight:700;font-size:12px">${m.name}</div><div style="font-size:10px;color:#666;line-height:1.3">${m.role}</div><div style="font-size:10px;color:#0a5c30;margin-top:2px">${m.yrs || ""} yrs exp.</div>${assign?.pocId === m.name ? `<div style="margin-top:4px;color:#f59e0b;font-size:10px;font-weight:700">★ Primary Contact</div>` : ""}</div>`,
+              `<div style="text-align:center;width:130px;page-break-inside:avoid"><div style="width:80px;height:80px;border-radius:50%;background:#0a5c30;color:#fff;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:800;margin:0 auto 8px">${initials(m.name)}</div><div style="font-weight:700;font-size:12px">${m.name}</div><div style="font-size:10px;color:#444;line-height:1.3">${m.role}</div><div style="font-size:10px;color:#0a5c30;margin-top:2px">${m.yrs || ""} yrs exp.</div>${assign?.pocId === m.name ? `<div style="margin-top:4px;color:#f59e0b;font-size:10px;font-weight:700">★ Primary Contact</div>` : ""}</div>`,
           )
           .join("")}</div>
 <div style="margin-top:24px;padding:16px;background:#eafaf0;border:1px solid #bfe9cf;border-radius:8px">
@@ -588,12 +588,12 @@ ${tm.map((m) => `<div style="border-top:1px solid #e0e0e0;padding:16px 0;page-br
   <div style="background:#eafaf0;border:1px solid #bfe9cf;border-radius:8px;padding:14px">
     <div style="font-size:11px;color:#0a5c30;font-weight:600;text-transform:uppercase">Project Size</div>
     <div style="font-size:22px;font-weight:800;color:#0a5c30">${(proj.sqft || 0).toLocaleString()} SF</div>
-    <div style="font-size:11px;color:#555">~$${Math.round((total * 1000000) / (proj.sqft || 1000)).toLocaleString()}/SF</div>
+    <div style="font-size:11px;color:#333">~$${Math.round((total * 1000000) / (proj.sqft || 1000)).toLocaleString()}/SF</div>
   </div>
   <div style="background:#eafaf0;border:1px solid #bfe9cf;border-radius:8px;padding:14px">
     <div style="font-size:11px;color:#0a5c30;font-weight:600;text-transform:uppercase">Delivery Method</div>
     <div style="font-size:22px;font-weight:800;color:#0a5c30">${proj.type}</div>
-    <div style="font-size:11px;color:#555">${COMPANY.license}</div>
+    <div style="font-size:11px;color:#333">${COMPANY.license}</div>
   </div>
 </div>
 <p style="font-size:14px;font-weight:700;color:#0a5c30;margin-top:16px;margin-bottom:8px">Why Green Touch Builders?</p>
@@ -607,7 +607,7 @@ ${tm.map((m) => `<div style="border-top:1px solid #e0e0e0;padding:16px 0;page-br
   <div style="font-size:11px;line-height:1.6"><b style="color:#0a5c30">✓</b> Occupied renovation specialists</div>
   <div style="font-size:11px;line-height:1.6"><b style="color:#0a5c30">✓</b> Approved vendor: CBRE, Peterson Companies</div>
 </div>
-<p style="font-size:11px;color:#888;margin-top:14px;font-style:italic">This executive summary provides a high-level overview. Detailed information for every category is found in the corresponding sections of this proposal.</p></section>`;
+<p style="font-size:11px;color:#555;margin-top:14px;font-style:italic">This executive summary provides a high-level overview. Detailed information for every category is found in the corresponding sections of this proposal.</p></section>`;
 
       // ── Page 24: Project Understanding ──
       case 24:
@@ -634,12 +634,12 @@ ${tm.map((m) => `<div style="border-top:1px solid #e0e0e0;padding:16px 0;page-br
   <li>Specialty finishes and custom millwork (6–10 weeks)</li>
   <li>Elevators/escalators, if applicable (14–20 weeks)</li>
 </ul>
-<p style="font-size:11px;color:#888;margin-top:12px;font-style:italic">Our pre-construction team will develop a detailed procurement log with target order dates for all long-lead items during the first two weeks of the pre-construction phase. Letters of Intent will be issued to secure manufacturing slots as soon as the budget is approved.</p></section>`;
+<p style="font-size:11px;color:#555;margin-top:12px;font-style:italic">Our pre-construction team will develop a detailed procurement log with target order dates for all long-lead items during the first two weeks of the pre-construction phase. Letters of Intent will be issued to secure manufacturing slots as soon as the budget is approved.</p></section>`;
 
       // ── Page 25: Scope Matrix ──
       case 25:
         return `<section class="pd-page"><h2 class="pd-h">Scope Matrix</h2>
-<p style="font-size:12px;color:#555;margin-bottom:12px">The following matrix identifies the scope inclusion status for each CSI MasterFormat division on ${proj.name}. "Included" indicates the work is carried in Green Touch Builders' proposal. "By Subcontractor" indicates the work is included and will be executed by a qualified trade partner. Items marked "Owner Budget" are not included in our proposal and should be carried in the Owner's budget separately.</p>
+<p style="font-size:12px;color:#333;margin-bottom:12px">The following matrix identifies the scope inclusion status for each CSI MasterFormat division on ${proj.name}. "Included" indicates the work is carried in Green Touch Builders' proposal. "By Subcontractor" indicates the work is included and will be executed by a qualified trade partner. Items marked "Owner Budget" are not included in our proposal and should be carried in the Owner's budget separately.</p>
 <table style="width:100%;border-collapse:collapse;margin:10px 0;font-size:12px">
   <thead><tr style="background:#0a5c30;color:#fff">
     <th style="text-align:left;padding:7px 10px;font-size:11px">Div</th>
@@ -658,7 +658,7 @@ ${tm.map((m) => `<div style="border-top:1px solid #e0e0e0;padding:16px 0;page-br
 </table>
 <div style="margin-top:14px;padding:12px;background:#fefce8;border:1px solid #fde68a;border-radius:8px">
   <p style="font-size:12px;font-weight:700;color:#92400e;margin-bottom:4px">Scope Notes</p>
-  <p style="font-size:11px;color:#555;line-height:1.7">All divisions marked "Included" are carried in the Green Touch Builders proposal total of <b>${money(total)}</b>. Divisions 01 (General Requirements) and 06 (Wood, Plastics & Composites including rough and finish carpentry) are self-performed by Green Touch Builders' in-house crews. All other divisions are competitively bid to our pre-qualified subcontractor network. Detailed scope narratives for each division are available in the full contract documents. See Section 26 (Exclusions) for items specifically excluded from scope.</p>
+  <p style="font-size:11px;color:#333;line-height:1.7">All divisions marked "Included" are carried in the Green Touch Builders proposal total of <b>${money(total)}</b>. Divisions 01 (General Requirements) and 06 (Wood, Plastics & Composites including rough and finish carpentry) are self-performed by Green Touch Builders' in-house crews. All other divisions are competitively bid to our pre-qualified subcontractor network. Detailed scope narratives for each division are available in the full contract documents. See Section 26 (Exclusions) for items specifically excluded from scope.</p>
 </div></section>`;
 
       // ── Page 26: Exclusions ──
@@ -680,7 +680,7 @@ ${tm.map((m) => `<div style="border-top:1px solid #e0e0e0;padding:16px 0;page-br
     <tr><td style="padding:6px 10px;">10</td><td style="padding:6px 10px;font-weight:600">Overtime / Premium Time</td><td style="padding:6px 10px;font-size:11px">Pricing assumes standard business hours; overtime/premium labor for schedule acceleration is excluded</td></tr>
   </tbody>
 </table>
-<p style="font-size:10px;color:#888;margin-top:8px;font-style:italic">This exclusion list is not exhaustive and should be read in conjunction with the full contract documents and scope narrative. Any item not specifically listed as included in Green Touch Builders' proposal shall be considered excluded unless otherwise agreed in writing. The Owner is encouraged to review this list carefully and discuss any items that may need to be added to scope.</p></section>`;
+<p style="font-size:10px;color:#555;margin-top:8px;font-style:italic">This exclusion list is not exhaustive and should be read in conjunction with the full contract documents and scope narrative. Any item not specifically listed as included in Green Touch Builders' proposal shall be considered excluded unless otherwise agreed in writing. The Owner is encouraged to review this list carefully and discuss any items that may need to be added to scope.</p></section>`;
 
       // ── Page 27: Assumptions ──
       case 27:
@@ -701,7 +701,7 @@ ${tm.map((m) => `<div style="border-top:1px solid #e0e0e0;padding:16px 0;page-br
     <tr><td style="padding:6px 10px;">10</td><td style="padding:6px 10px;font-weight:600">Subsurface Conditions</td><td style="padding:6px 10px;">Soil bearing capacity and subsurface conditions are suitable for the design foundation system as indicated in the geotechnical report. Differing site conditions are addressed via change order.</td></tr>
   </tbody>
 </table>
-<p style="font-size:10px;color:#888;margin-top:8px;font-style:italic">These assumptions are material to the pricing and schedule presented in this proposal. Deviations may result in cost or schedule adjustments. Green Touch Builders is committed to transparency — any assumption that proves inconsistent with actual conditions will be documented and discussed with the Owner promptly.</p></section>`;
+<p style="font-size:10px;color:#555;margin-top:8px;font-style:italic">These assumptions are material to the pricing and schedule presented in this proposal. Deviations may result in cost or schedule adjustments. Green Touch Builders is committed to transparency — any assumption that proves inconsistent with actual conditions will be documented and discussed with the Owner promptly.</p></section>`;
 
       // ── Page 28: Safety Program ──
       case 28:
@@ -757,7 +757,7 @@ ${tm.map((m) => `<div style="border-top:1px solid #e0e0e0;padding:16px 0;page-br
     <tr><td style="padding:6px 10px;">Subcontractor Pre-Qualification Rate</td><td style="text-align:center;padding:6px 10px;color:#0a5c30;font-weight:700">100%</td><td style="text-align:center;padding:6px 10px;">Varies</td></tr>
   </tbody>
 </table>
-<p style="font-size:11px;color:#888;margin-top:12px;font-style:italic">Safety data based on trailing 3-year average. Industry comparison data from BLS (Bureau of Labor Statistics) for NAICS 236220 — Commercial Building Construction. Our EMR below 1.0 qualifies Green Touch Builders for preferred insurance rates and demonstrates our commitment to workplace safety.</p></section>`;
+<p style="font-size:11px;color:#555;margin-top:12px;font-style:italic">Safety data based on trailing 3-year average. Industry comparison data from BLS (Bureau of Labor Statistics) for NAICS 236220 — Commercial Building Construction. Our EMR below 1.0 qualifies Green Touch Builders for preferred insurance rates and demonstrates our commitment to workplace safety.</p></section>`;
 
       // ── Page 29: Quality Control Plan ──
       case 29:
@@ -797,7 +797,7 @@ ${tm.map((m) => `<div style="border-top:1px solid #e0e0e0;padding:16px 0;page-br
     </tbody>
   </table>
 </div>
-<p style="font-size:11px;color:#888;margin-top:12px;font-style:italic">Green Touch Builders' commitment to quality extends beyond project completion. Our 11-month warranty inspection proactively identifies and resolves issues before the warranty expires — a practice that has earned us an 80%+ repeat client rate.</p></section>`;
+<p style="font-size:11px;color:#555;margin-top:12px;font-style:italic">Green Touch Builders' commitment to quality extends beyond project completion. Our 11-month warranty inspection proactively identifies and resolves issues before the warranty expires — a practice that has earned us an 80%+ repeat client rate.</p></section>`;
 
       // ── Page 30: Communication Plan ──
       case 30:
@@ -825,7 +825,7 @@ ${tm.map((m) => `<div style="border-top:1px solid #e0e0e0;padding:16px 0;page-br
 <div style="margin-top:16px;padding:14px;background:#eafaf0;border:1px solid #bfe9cf;border-radius:8px">
   <p style="font-size:13px;font-weight:700;color:#0a5c30;margin-bottom:6px">Escalation Protocol</p>
   <p style="font-size:12px;color:#333;line-height:1.7">Issues are escalated through a defined hierarchy to ensure timely resolution:</p>
-  <p style="font-size:11px;color:#555;line-height:1.8;margin-top:4px"><b>Level 1:</b> Superintendent / Project Manager — day-to-day field issues, trade coordination, schedule adjustments<br><b>Level 2:</b> Director of Pre-Construction / General Superintendent — budget impacts, schedule critical path, subcontractor performance<br><b>Level 3:</b> ${pocName}, ${pocMember?.role || "President / Owner"} — contract-level decisions, major scope changes, dispute resolution</p>
+  <p style="font-size:11px;color:#333;line-height:1.8;margin-top:4px"><b>Level 1:</b> Superintendent / Project Manager — day-to-day field issues, trade coordination, schedule adjustments<br><b>Level 2:</b> Director of Pre-Construction / General Superintendent — budget impacts, schedule critical path, subcontractor performance<br><b>Level 3:</b> ${pocName}, ${pocMember?.role || "President / Owner"} — contract-level decisions, major scope changes, dispute resolution</p>
 </div></section>`;
 
       // ── Page 31: Change Order Process ──
@@ -835,28 +835,28 @@ ${tm.map((m) => `<div style="border-top:1px solid #e0e0e0;padding:16px 0;page-br
 <ol style="margin:6px 0 6px 20px;line-height:2.2;font-size:12px">
   <li>
     <div style="font-weight:700;color:#0a5c30;font-size:13px;margin-bottom:2px">Step 1: Identification & Documentation</div>
-    <p style="font-size:11px;color:#555;margin:0;line-height:1.6">A potential change is identified — by the Owner, design team, subcontractor, or Green Touch field supervision. The scope is documented with a written description, reference to affected drawings/specifications, and photos where applicable. A Preliminary Change Notice (PCN) is issued to all parties within 24 hours of identification.</p>
+    <p style="font-size:11px;color:#333;margin:0;line-height:1.6">A potential change is identified — by the Owner, design team, subcontractor, or Green Touch field supervision. The scope is documented with a written description, reference to affected drawings/specifications, and photos where applicable. A Preliminary Change Notice (PCN) is issued to all parties within 24 hours of identification.</p>
   </li>
   <li>
     <div style="font-weight:700;color:#0a5c30;font-size:13px;margin-bottom:2px">Step 2: Pricing & Schedule Analysis</div>
-    <p style="font-size:11px;color:#555;margin:0;line-height:1.6">Green Touch prepares a detailed Change Order Proposal (COP) within <b>5 business days</b>. The proposal includes: itemized cost breakdown (labor, materials, equipment, subcontractor, overhead & profit), schedule impact analysis (critical path affected? how many days?), and technical justification. Pricing is validated against Green Touch's cost database and active subcontractor quotes.</p>
+    <p style="font-size:11px;color:#333;margin:0;line-height:1.6">Green Touch prepares a detailed Change Order Proposal (COP) within <b>5 business days</b>. The proposal includes: itemized cost breakdown (labor, materials, equipment, subcontractor, overhead & profit), schedule impact analysis (critical path affected? how many days?), and technical justification. Pricing is validated against Green Touch's cost database and active subcontractor quotes.</p>
   </li>
   <li>
     <div style="font-weight:700;color:#0a5c30;font-size:13px;margin-bottom:2px">Step 3: Owner Review</div>
-    <p style="font-size:11px;color:#555;margin:0;line-height:1.6">Owner reviews the COP with support from Green Touch's PM. We encourage a <b>3-business-day evaluation period</b>. During this time, Green Touch is available to walk through every line item, answer questions, and explore value engineering alternatives that might reduce cost or schedule impact.</p>
+    <p style="font-size:11px;color:#333;margin:0;line-height:1.6">Owner reviews the COP with support from Green Touch's PM. We encourage a <b>3-business-day evaluation period</b>. During this time, Green Touch is available to walk through every line item, answer questions, and explore value engineering alternatives that might reduce cost or schedule impact.</p>
   </li>
   <li>
     <div style="font-weight:700;color:#0a5c30;font-size:13px;margin-bottom:2px">Step 4: Written Approval</div>
-    <p style="font-size:11px;color:#555;margin:0;line-height:1.6">Owner provides <b>written authorization</b> (signed Change Order form, email confirmation from authorized representative, or DocuSign). The Change Order is assigned a sequential number and logged in the project's Change Order Log. Budget and schedule baselines are updated to reflect the approved change.</p>
+    <p style="font-size:11px;color:#333;margin:0;line-height:1.6">Owner provides <b>written authorization</b> (signed Change Order form, email confirmation from authorized representative, or DocuSign). The Change Order is assigned a sequential number and logged in the project's Change Order Log. Budget and schedule baselines are updated to reflect the approved change.</p>
   </li>
   <li>
     <div style="font-weight:700;color:#0a5c30;font-size:13px;margin-bottom:2px">Step 5: Execution & Closeout</div>
-    <p style="font-size:11px;color:#555;margin:0;line-height:1.6">The change is incorporated into the work. All affected subcontractors receive written direction. The change is tracked through completion with QC inspection and closeout documentation. Final costs are reconciled against the approved COP, and any under-run is credited back to the Owner.</p>
+    <p style="font-size:11px;color:#333;margin:0;line-height:1.6">The change is incorporated into the work. All affected subcontractors receive written direction. The change is tracked through completion with QC inspection and closeout documentation. Final costs are reconciled against the approved COP, and any under-run is credited back to the Owner.</p>
   </li>
 </ol>
 <div style="margin-top:16px;padding:14px;background:#fefce8;border:1px solid #fde68a;border-radius:8px">
   <p style="font-size:12px;font-weight:700;color:#92400e;margin-bottom:4px">Change Order Principles</p>
-  <ul style="font-size:11px;color:#555;line-height:1.8;padding-left:18px">
+  <ul style="font-size:11px;color:#333;line-height:1.8;padding-left:18px">
     <li>Transparent, line-item pricing — no lump-sum "allowances" that hide costs</li>
     <li>Overhead and profit clearly identified as separate line items</li>
     <li>Schedule impact explicitly stated — days added or logic changes to the critical path</li>
@@ -865,7 +865,7 @@ ${tm.map((m) => `<div style="border-top:1px solid #e0e0e0;padding:16px 0;page-br
     <li>Contingency drawdown tracked against approved contingency line item</li>
   </ul>
 </div>
-<p style="font-size:10px;color:#888;margin-top:8px;font-style:italic">Green Touch Builders' average change order rate is less than 3% of original contract value — well below the industry average of 5-8%, reflecting the thoroughness of our pre-construction process and accuracy of our initial pricing.</p></section>`;
+<p style="font-size:10px;color:#555;margin-top:8px;font-style:italic">Green Touch Builders' average change order rate is less than 3% of original contract value — well below the industry average of 5-8%, reflecting the thoroughness of our pre-construction process and accuracy of our initial pricing.</p></section>`;
 
       // ── Page 32: Warranty & Terms ──
       case 32:
@@ -904,24 +904,31 @@ ${tm.map((m) => `<div style="border-top:1px solid #e0e0e0;padding:16px 0;page-br
   const sections = orderedPages.map((t) => pageHTML(t)).join("\n");
   return `<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><title>GTB Proposal ${no}</title>
 <style>
+@page{margin:0.75in;size:letter}
 *{margin:0;padding:0;box-sizing:border-box}
-body{font-family:'Inter',Arial,sans-serif;color:#111;background:#fff;line-height:1.55;font-size:13px}
-.pd-page,.pd-cover{padding:48px 56px;border-bottom:1px solid #e5e7eb;page-break-after:always;min-height:100vh}
-.pd-cover{display:flex;flex-direction:column;justify-content:center;background:linear-gradient(135deg,#063b1f,#0a5c30);color:#fff}
-.pd-cover img{max-height:60px;width:auto;display:block;margin-bottom:20px}
-.pd-cover-kicker{letter-spacing:.3em;font-size:11px;opacity:.8}
-.pd-cover-title{font-size:42px;font-weight:800;margin:10px 0}
-.pd-cover-sub{font-size:16px;opacity:.92}
-.pd-cover-meta{display:flex;gap:40px;margin-top:32px;flex-wrap:wrap}
+body{font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif;color:#222;background:#fff;line-height:1.6;font-size:12pt;max-width:7in;margin:auto}
+.pd-page{padding:20px 0;page-break-after:always;min-height:100vh}
+.pd-cover{text-align:center;padding:80px 40px;background:linear-gradient(135deg,#084e26,#0a5c30);color:#fff;min-height:100vh;display:flex;flex-direction:column;justify-content:center;page-break-after:always}
+.pd-cover img{max-height:60px;width:auto;display:block;margin:0 auto 20px}
+.pd-cover-kicker{letter-spacing:6px;font-size:14pt;text-transform:uppercase;color:#66cc91;margin-bottom:30px}
+.pd-cover-title{font-size:36pt;font-weight:900;margin-bottom:12px;color:#fff}
+.pd-cover-sub{font-size:14pt;color:#ccf0da;margin-bottom:40px}
+.pd-cover-meta{display:grid;grid-template-columns:1fr 1fr;gap:16px;max-width:400px;margin:0 auto 40px;font-size:11pt}
 .pd-cover-meta div{display:flex;flex-direction:column}
-.pd-cover-meta span{font-size:10px;text-transform:uppercase;letter-spacing:.08em;opacity:.7}
-.pd-cover-meta b{font-size:18px}
-.pd-cover-foot{margin-top:auto;font-size:10px;opacity:.7}
-.pd-h{font-size:20px;font-weight:800;color:#0a5c30;margin-bottom:14px;border-bottom:2px solid #0a5c30;padding-bottom:6px}
+.pd-cover-meta span{font-size:10pt;text-transform:uppercase;letter-spacing:.08em;color:#66cc91}
+.pd-cover-meta b{font-size:18pt;color:#fff}
+.pd-cover-foot{font-size:10pt;color:#66cc91;margin-top:60px}
+.pd-h{font-size:18pt;font-weight:800;color:#0a5c30;margin-bottom:16px;border-bottom:2px solid #0a5c30;padding-bottom:8px;page-break-before:always}
 .pd-page ul,.pd-page ol{margin:8px 0 8px 20px}
 .pd-page li{margin:4px 0}
-.pd-end{text-align:center;color:#aaa;font-size:11px;padding:30px}
-@media print{.pd-page,.pd-cover{page-break-after:always}}
+.pd-end{text-align:center;color:#555;font-size:11px;padding:30px}
+table{width:100%;border-collapse:collapse}
+thead th{background:#0a5c30;color:#fff;padding:8px}
+td,th{padding:8px;border-bottom:1px solid #ddd}
+@media print{
+  .pd-page,.pd-cover{page-break-after:always}
+  body{max-width:none;margin:0}
+}
 </style></head><body>
 <div class="pd-cover">
   ${coverLogoHtml}
