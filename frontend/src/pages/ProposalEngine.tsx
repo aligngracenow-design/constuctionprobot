@@ -377,7 +377,7 @@ export default function ProposalEngine({ onBack, onBidCompare }: { onBack: () =>
   return (
     <div className="max-w-5xl mx-auto px-4 py-8">
       {/* ── Header with back button ── */}
-      <div className="flex items-center gap-3 mb-6">
+      <div className="flex items-center gap-3 mb-6 flex-wrap">
         <Button variant="ghost" size="icon" onClick={onBack} className="text-muted-foreground hover:text-white shrink-0">
           <ArrowLeft className="w-5 h-5" />
         </Button>
@@ -411,7 +411,7 @@ export default function ProposalEngine({ onBack, onBidCompare }: { onBack: () =>
                 <Input value={editing.name || ""} onChange={e => setEditing({...editing, name: e.target.value})}
                   placeholder="Project name" className="bg-zinc-800 border-zinc-700" />
               </div>
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label className="text-xs text-zinc-400 mb-1 block">Client</label>
                   <Input value={editing.client || ""} onChange={e => setEditing({...editing, client: e.target.value})}
@@ -425,7 +425,7 @@ export default function ProposalEngine({ onBack, onBidCompare }: { onBack: () =>
                   </select>
                 </div>
               </div>
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label className="text-xs text-zinc-400 mb-1 block">Budget ($M)</label>
                   <Input type="number" step="0.1" value={editing.budget || 0}
@@ -439,7 +439,7 @@ export default function ProposalEngine({ onBack, onBidCompare }: { onBack: () =>
                     className="bg-zinc-800 border-zinc-700" />
                 </div>
               </div>
-              <div className="grid grid-cols-3 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
                 <div>
                   <label className="text-xs text-zinc-400 mb-1 block">Status</label>
                   <select value={editing.status || "Qualifying"} onChange={e => setEditing({...editing, status: e.target.value})}

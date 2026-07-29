@@ -736,27 +736,29 @@ export default function BidComparison({ onBack }: { onBack: () => void }) {
         <Card className="mb-6 border-zinc-800">
           <CardHeader><CardTitle className="text-sm flex items-center gap-2"><Clock className="w-4 h-4" />Bid Request Tracking</CardTitle></CardHeader>
           <CardContent>
-            <table className="w-full text-xs">
-              <thead><tr className="border-b border-zinc-800">
-                <th className="text-left p-2">Sub</th><th className="text-left p-2">Trade</th>
-                <th className="text-left p-2">Status</th><th className="text-left p-2">Sent</th><th className="text-left p-2">Responded</th>
-              </tr></thead>
-              <tbody>
-                {bidRequests.map((req, i) => (
-                  <tr key={i} className="border-b border-zinc-800/50">
-                    <td className="p-2">{req.sub_name || "Unknown"}</td>
-                    <td className="p-2 text-muted-foreground">{req.trade}</td>
-                    <td className="p-2">
-                      <Badge className={req.status === "responded" ? "bg-emerald-500/20 text-emerald-400" : req.status === "sent" ? "bg-blue-500/20 text-blue-400" : req.status === "declined" ? "bg-red-500/20 text-red-400" : "bg-amber-500/20 text-amber-400"}>
-                        {req.status || "pending"}
-                      </Badge>
-                    </td>
-                    <td className="p-2 text-muted-foreground">{req.sent_at?.slice(0, 10) || "—"}</td>
-                    <td className="p-2 text-muted-foreground">{req.responded_at?.slice(0, 10) || "—"}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+            <div className="overflow-x-auto">
+              <table className="w-full text-xs">
+                <thead><tr className="border-b border-zinc-800">
+                  <th className="text-left p-2">Sub</th><th className="text-left p-2">Trade</th>
+                  <th className="text-left p-2">Status</th><th className="text-left p-2">Sent</th><th className="text-left p-2">Responded</th>
+                </tr></thead>
+                <tbody>
+                  {bidRequests.map((req, i) => (
+                    <tr key={i} className="border-b border-zinc-800/50">
+                      <td className="p-2">{req.sub_name || "Unknown"}</td>
+                      <td className="p-2 text-muted-foreground">{req.trade}</td>
+                      <td className="p-2">
+                        <Badge className={req.status === "responded" ? "bg-emerald-500/20 text-emerald-400" : req.status === "sent" ? "bg-blue-500/20 text-blue-400" : req.status === "declined" ? "bg-red-500/20 text-red-400" : "bg-amber-500/20 text-amber-400"}>
+                          {req.status || "pending"}
+                        </Badge>
+                      </td>
+                      <td className="p-2 text-muted-foreground">{req.sent_at?.slice(0, 10) || "—"}</td>
+                      <td className="p-2 text-muted-foreground">{req.responded_at?.slice(0, 10) || "—"}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           </CardContent>
         </Card>
       )}
@@ -773,7 +775,7 @@ export default function BidComparison({ onBack }: { onBack: () => void }) {
               {/* Contract Header */}
               <div className="border-b border-emerald-500/20 pb-3">
                 <h3 className="text-lg font-bold text-emerald-400 mb-2">📋 Contract Preview</h3>
-                <div className="grid grid-cols-2 gap-2 text-sm">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-sm">
                   <div><span className="text-muted-foreground">Project:</span> <span className="font-semibold">{selectedProject}</span></div>
                   <div><span className="text-muted-foreground">Contractor:</span> <span className="font-semibold">{contractData.recommended_award || "N/A"}</span></div>
                   <div><span className="text-muted-foreground">Trade:</span> <span className="font-semibold">{selectedTrade}</span></div>
@@ -899,7 +901,7 @@ export default function BidComparison({ onBack }: { onBack: () => void }) {
                 <p className="text-muted-foreground mt-1">{proposalContract.summary || JSON.stringify(proposalContract).slice(0, 200)}</p>
               </div>
               {proposalContract.contractor_name && (
-                <div className="grid grid-cols-2 gap-2">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                   <div><span className="text-muted-foreground">Contractor:</span> <span className="font-semibold">{proposalContract.contractor_name}</span></div>
                   <div><span className="text-muted-foreground">Trade:</span> <span className="font-semibold">{proposalContract.trade || selectedTrade}</span></div>
                   <div><span className="text-muted-foreground">Base Price:</span> <span className="font-semibold">{fmtMoney(proposalContract.base_price || 0)}</span></div>

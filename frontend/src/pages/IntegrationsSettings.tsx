@@ -275,7 +275,7 @@ export default function IntegrationsSettings({ onBack }: { onBack: () => void })
                       />
                     </div>
                   ))}
-                  <div className="flex gap-2 pt-2">
+                  <div className="flex gap-2 pt-2 flex-wrap">
                     <Button
                       size="sm"
                       onClick={() => handleSave(platform.name)}

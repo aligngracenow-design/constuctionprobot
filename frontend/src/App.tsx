@@ -264,7 +264,7 @@ function HeroPage({ onStart, onDashboard, onProposals, onIntelligence, onSetting
           </Button>
         </div>
 
-        <div className="grid grid-cols-3 gap-8 max-w-md mx-auto">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8 max-w-md mx-auto">
           {[
             { num: "7", label: "Stages" },
             { num: "34", label: "Questions" },
@@ -542,7 +542,7 @@ function BlueprintResults({ answers, savedId, setSavedId, onRestart }: {
       {/* Totals */}
       <Card className="glass glow-emerald mb-12">
         <CardContent className="p-6 text-center">
-          <div className="grid grid-cols-3 gap-8">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
             <div>
               <div className="text-3xl font-bold font-mono text-emerald-400">${roi.total_savings.toLocaleString()}</div>
               <div className="text-xs text-muted-foreground mt-1">Annual Savings</div>
@@ -610,7 +610,7 @@ function BlueprintResults({ answers, savedId, setSavedId, onRestart }: {
         {agents.length > 0 && (
           <Card className="glass border-emerald-500/20 bg-emerald-500/5">
             <CardContent className="p-4">
-              <div className="grid grid-cols-3 gap-4 text-center">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 text-center">
                 <div><div className="font-mono font-bold text-lg">${totalMonthly}/mo</div><div className="text-[10px] text-muted-foreground">Monthly</div></div>
                 <div><div className="font-mono font-bold text-lg text-emerald-400">${totalAnnual.toLocaleString()}</div><div className="text-[10px] text-muted-foreground">Annual Savings</div></div>
                 <div><div className="font-mono font-bold text-lg text-indigo-400">{roiX}x</div><div className="text-[10px] text-muted-foreground">ROI</div></div>

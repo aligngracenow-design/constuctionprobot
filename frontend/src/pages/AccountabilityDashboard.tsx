@@ -784,7 +784,7 @@ export default function AccountabilityDashboard({ onBack }: { onBack: () => void
                   className="bg-zinc-900 border-zinc-700 focus:border-emerald-500/50"
                 />
               </div>
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label className="text-xs text-zinc-400 mb-1.5 block">Assignee</label>
                   <select
@@ -807,7 +807,7 @@ export default function AccountabilityDashboard({ onBack }: { onBack: () => void
                   />
                 </div>
               </div>
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label className="text-xs text-zinc-400 mb-1.5 block">Priority</label>
                   <select

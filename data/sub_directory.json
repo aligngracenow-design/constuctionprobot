@@ -1189,6 +1189,23 @@
       "on_time_pct": 100,
       "budget_accuracy_pct": 100,
       "avg_cost": 0.0
+    },
+    {
+      "id": "sub-071",
+      "name": "TestFinal",
+      "trade": "Div 16 - Fire",
+      "city": "DC",
+      "state": "DC",
+      "zip": "20001",
+      "phone": "202-555-9999",
+      "email": "t@t.com",
+      "rating": 5.0,
+      "notes": "test",
+      "availability": "available",
+      "jobs_completed": 0,
+      "on_time_pct": 100,
+      "budget_accuracy_pct": 100,
+      "avg_cost": 0.0
     }
   ]
 }
