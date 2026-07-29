@@ -878,6 +878,30 @@
       "anomaly_reasons": [],
       "uploaded_at": "2026-07-29T05:01:08Z",
       "parsed_by": "seed-data"
+    },
+    {
+      "id": "BID-20260729-32874",
+      "project": "Peterson Restaurant",
+      "trade": "Div 04 - Masonry",
+      "contractor": "",
+      "contractor_location": "",
+      "base_price": 0.0,
+      "line_items": [],
+      "inclusions": [],
+      "exclusions": [],
+      "allowances": [],
+      "timeline_weeks": 0,
+      "warranty_years": 0,
+      "notes": "must complete",
+      "transport_cost": 0.0,
+      "tax_rate": 0.06,
+      "true_cost": 0.0,
+      "captive_warnings": [],
+      "anomaly_score": 0.0,
+      "anomaly_reasons": [],
+      "uploaded_at": "2026-07-29T13:47:54.256753",
+      "parsed_by": "regex",
+      "created_at": "2026-07-29 13:47"
     }
   ],
   "bid_requests": []

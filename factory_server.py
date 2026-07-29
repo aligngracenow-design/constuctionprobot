@@ -375,6 +375,102 @@ def get_brain_context_for_query(query):
     context += "\n=== END BRAIN MEMORY ===\n"
     return context
 
+def get_data_context(query):
+    """Get relevant live data context for a query by checking data files."""
+    if not query:
+        return ""
+    query_lower = query.lower()
+    keywords = ['proposal','project','bid','contract','pipeline','sub','subcontractor',
+                'trade','vendor','team','employee','staff','pricing','budget']
+    if not any(kw in query_lower for kw in keywords):
+        return ""
+    
+    DATA_DIR = '/opt/data/agentforce/data'
+    context_parts = []
+    
+    # ── Proposals / Projects / Contracts / Team ──
+    if any(kw in query_lower for kw in ['proposal','project','pipeline','contract',
+                                          'vendor','team','employee','staff','budget','pricing']):
+        try:
+            with open(f'{DATA_DIR}/proposal-data.json') as f:
+                pd = json.load(f)
+            parts = []
+            # Company summary
+            co = pd.get('company', {})
+            parts.append(f"Company: {co.get('name','')} | License: {co.get('license','')}")
+            # Projects
+            projs = pd.get('projects', [])
+            parts.append(f"Active Projects ({len(projs)}):")
+            for p in sorted(projs, key=lambda x: x.get('budget',0), reverse=True):
+                parts.append(f"  - {p['name']} | Client: {p.get('client','')} | Budget: ${p.get('budget',0)}M | Status: {p.get('status','')} | Score: {p.get('score','')}")
+            # Proposals
+            props = pd.get('proposals', [])
+            parts.append(f"Proposals ({len(props)}):")
+            for p in props:
+                parts.append(f"  - {p.get('project','')} (#{p.get('no','')}) | ${p.get('amount',0)}M | {p.get('status','')}")
+            # Team
+            team = pd.get('team', [])
+            parts.append(f"Team ({len(team)}):")
+            for t in team:
+                parts.append(f"  - {t.get('name','')} — {t.get('role','')} ({t.get('yrs','')} yrs)")
+            # Contracts (awarded subs)
+            contracts = pd.get('contracts', [])
+            if contracts:
+                parts.append(f"Awarded Contracts ({len(contracts)}):")
+                for c in contracts[:8]:
+                    parts.append(f"  - {c.get('project_id','')} | {c.get('trade','')} | {c.get('contractor','')} | ${c.get('base_price',0):,}")
+            context_parts.append("\n".join(parts))
+        except Exception:
+            pass
+
+    # ── Subcontractors ──
+    if any(kw in query_lower for kw in ['sub','subcontractor','trade','vendor']):
+        try:
+            with open(f'{DATA_DIR}/sub_directory.json') as f:
+                sd = json.load(f)
+            subs = sd.get('subs', [])
+            parts = [f"Subcontractors ({len(subs)} total):"]
+            for s in sorted(subs, key=lambda x: x.get('rating',0), reverse=True)[:12]:
+                parts.append(
+                    f"  - {s.get('name','')} | Trade: {s.get('trade','')} | "
+                    f"Rating: {s.get('rating','')}/5 | Jobs: {s.get('jobs_completed',0)} | "
+                    f"On-Time: {s.get('on_time_pct','')}% | Budget-Acc: {s.get('budget_accuracy_pct','')}%"
+                )
+            context_parts.append("\n".join(parts))
+        except Exception:
+            pass
+
+    # ── Bids ──
+    if any(kw in query_lower for kw in ['bid','pricing','trade','pipeline','budget']):
+        try:
+            with open(f'{DATA_DIR}/bids.json') as f:
+                bd = json.load(f)
+            bids = bd.get('bids', [])
+            # Count by trade
+            trade_counts = {}
+            for b in bids:
+                trade = b.get('trade','Unknown')
+                trade_counts[trade] = trade_counts.get(trade, 0) + 1
+            parts = [f"Live Bids ({len(bids)} total):"]
+            for trade, cnt in sorted(trade_counts.items()):
+                total_val = sum(b.get('base_price',0) for b in bids if b.get('trade','')==trade)
+                parts.append(f"  - {trade}: {cnt} bid(s) | Total value: ${total_val:,.0f}")
+            # Top bids by value
+            top_bids = sorted(bids, key=lambda x: x.get('base_price',0), reverse=True)[:8]
+            parts.append("Top Bids:")
+            for b in top_bids:
+                parts.append(
+                    f"  - {b.get('project','')} | {b.get('trade','')} | "
+                    f"{b.get('contractor','')} | ${b.get('base_price',0):,.0f}"
+                )
+            context_parts.append("\n".join(parts))
+        except Exception:
+            pass
+
+    if not context_parts:
+        return ""
+    return "\n\n=== LIVE DATA ===\n" + "\n\n".join(context_parts)
+
 # ═══════════════════════════════════════════════════════════════
 # MODEL ROUTER — 8 free OpenRouter models, auto-routed by task
 # ═══════════════════════════════════════════════════════════════
@@ -3793,6 +3889,7 @@ Use their actual $ numbers throughout."""
             brain_context = ''
             if user_message:
                 brain_context = get_brain_context_for_query(user_message)
+                brain_context += get_data_context(user_message)
                 # Also search Graphify if it's a code/technical question
                 graphify_results = search_graphify(user_message, limit=5)
                 if graphify_results:
