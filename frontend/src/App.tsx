@@ -214,8 +214,8 @@ function HeroPage({ onStart, onDashboard, onProposals, onIntelligence, onSetting
     <div className="relative min-h-screen flex flex-col items-center justify-center px-4">
       {/* Background glow — responsive sizing so mobile doesn't overflow */}
       <div className="absolute inset-0 overflow-hidden pointer-events-none">
-        <div className="absolute -top-40 left-1/2 -translate-x-1/2 w-[400px] h-[300px] sm:w-[800px] sm:h-[600px] bg-emerald-500/10 rounded-full blur-[120px]" />
-        <div className="absolute top-20 right-1/4 w-[200px] h-[200px] sm:w-[400px] sm:h-[400px] bg-indigo-500/10 rounded-full blur-[100px] hidden sm:block" />
+        <div className="absolute -top-20 sm:-top-40 left-1/2 -translate-x-1/2 w-[350px] h-[250px] sm:w-[600px] sm:h-[450px] bg-emerald-500/10 rounded-full blur-[80px] sm:blur-[120px]" />
+        <div className="absolute top-40 right-1/4 w-[150px] h-[150px] sm:w-[300px] sm:h-[300px] bg-indigo-500/10 rounded-full blur-[60px] sm:blur-[100px] hidden sm:block" />
       </div>
 
       <div className="relative z-10 text-center max-w-2xl">
