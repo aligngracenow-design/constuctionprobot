@@ -914,7 +914,7 @@ export default function ProposalEngine({ onBack, onBidCompare }: { onBack: () =>
                     )}
                   </div>
                   <div className="text-sm space-y-1 text-muted-foreground">
-                    <p><span className="font-medium text-foreground">Project:</span> {generated.project}</p>
+                    <p><span className="font-medium text-foreground">Project:</span> {generated.project_name || generated.project?.name || ''}</p>
                     <p><span className="font-medium text-foreground">Templates:</span> {generated.templates_used} pages</p>
                     <div className="flex flex-wrap gap-1 mt-2">
                       {(generated.template_names || generated.preset === "quick" ? ["Cover", "Budget", "Signature"] : generated.template_names)?.map((n: string) => (
@@ -948,11 +948,29 @@ export default function ProposalEngine({ onBack, onBidCompare }: { onBack: () =>
                       </Button>
                     </div>
                   </div>
+                  {/* Mobile: simplified preview summary instead of full HTML */}
+                  <div className="block md:hidden border border-zinc-800 rounded-lg p-4 space-y-2">
+                    <p className="text-sm font-semibold text-emerald-400">📱 Proposal Summary</p>
+                    <p className="text-xs text-muted-foreground">Full editable preview available on desktop.</p>
+                    <div className="text-xs space-y-1 text-zinc-300">
+                      <p>Project: {generated?.project_name || generated?.project?.name || selectedProject}</p>
+                      <p>Templates: {generated?.templates_used || generated?.sections_count || 0} pages</p>
+                      <p>ID: {generated?.id || ''}</p>
+                    </div>
+                    <div className="flex gap-2 mt-3">
+                      <Button size="sm" variant="outline" onClick={handleDownloadHTML} className="text-xs border-emerald-500/30">
+                        <Download className="w-3 h-3 mr-1" /> Download HTML
+                      </Button>
+                      <Button size="sm" variant="outline" onClick={handlePrintPDF} className="text-xs border-blue-500/30">
+                        <FileText className="w-3 h-3 mr-1" /> Download PDF
+                      </Button>
+                    </div>
+                  </div>
                   <div
                     ref={setPreviewRef}
                     contentEditable
                     suppressContentEditableWarning
-                    className="bg-white rounded-lg shadow-2xl overflow-y-auto max-h-[70vh] border border-zinc-300 p-4 focus:outline-none focus:ring-2 focus:ring-emerald-500/50 prose prose-sm max-w-none"
+                    className="hidden md:block bg-white rounded-lg shadow-2xl overflow-y-auto max-h-[70vh] border border-zinc-300 p-4 focus:outline-none focus:ring-2 focus:ring-emerald-500/50 prose prose-sm max-w-none"
                     dangerouslySetInnerHTML={{ __html: editedHTML || proposalHTML }}
                     onInput={(e) => setEditedHTML((e.target as HTMLDivElement).innerHTML)}
                   />

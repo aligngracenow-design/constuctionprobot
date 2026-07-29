@@ -13,42 +13,42 @@ import { ArrowLeft, Zap, Loader2, Sparkles } from "lucide-react";
 const FEATURES = [
   {
     id: "estimating",
-    name: "Estimating",
+    name: "Estimating Tools",
     description: "AI-powered cost estimation and quantity takeoffs from plans. Reduces estimating time by up to 60%.",
   },
   {
     id: "bidding",
-    name: "Bidding",
+    name: "Bidding Tools",
     description: "Automated bid generation, subcontractor solicitation, and bid leveling across projects.",
   },
   {
     id: "project_mgmt",
-    name: "Project Management",
+    name: "Project Management Tools",
     description: "Smart scheduling, RFI tracking, submittal management, and daily field report automation.",
   },
   {
     id: "field_ops",
-    name: "Field Operations",
+    name: "Field Operations Tools",
     description: "Crew dispatch, time tracking, daily logs, and field-to-office communication automation.",
   },
   {
     id: "accounting",
-    name: "Accounting",
+    name: "Accounting Tools",
     description: "Automated invoice processing, lien waiver tracking, job cost allocation, and AP/AR workflows.",
   },
   {
     id: "client_comms",
-    name: "Client Communications",
+    name: "Client Communications Tools",
     description: "Automated status updates, meeting summaries, follow-ups, and client portal integration.",
   },
   {
     id: "marketing",
-    name: "Marketing",
+    name: "Marketing Tools",
     description: "Lead nurturing, review management, social media automation, and content generation.",
   },
   {
     id: "compliance",
-    name: "Compliance & Safety",
+    name: "Compliance Tools",
     description: "Safety documentation, compliance reporting, COI tracking, and regulatory filing automation.",
   },
 ];
@@ -128,9 +128,9 @@ export default function AgentAutomation({ onBack }: { onBack: () => void }) {
           <div>
             <h1 className="text-xl font-bold flex items-center gap-2">
               <Zap className="w-5 h-5 text-emerald-400" />
-              <span className="gradient-text">Agent Automation</span>
+              <span className="gradient-text">Feature Activation</span>
             </h1>
-            <p className="text-xs text-muted-foreground">Activate AI agents across your workflow</p>
+            <p className="text-xs text-muted-foreground">Activate AI features across your workflow</p>
           </div>
         </div>
       </header>
@@ -259,6 +259,7 @@ export default function AgentAutomation({ onBack }: { onBack: () => void }) {
 
           {/* ═══ FEATURE CATALOG TAB ═══ */}
           <TabsContent value="catalog">
+            <p className="text-sm text-muted-foreground mb-6">Enable ProBot features to match your needs</p>
             <div className="grid sm:grid-cols-2 gap-4">
               {FEATURES.map((feature) => (
                 <Card
@@ -320,7 +321,7 @@ export default function AgentAutomation({ onBack }: { onBack: () => void }) {
                     </div>
                     <h3 className="text-lg font-semibold">No features activated</h3>
                     <p className="text-sm text-muted-foreground max-w-md">
-                      Browse the Feature Catalog and enable the AI agents you want to deploy.
+                      Browse the Feature Catalog and enable the AI features you want to activate.
                     </p>
                   </div>
                 </CardContent>

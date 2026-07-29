@@ -390,92 +390,61 @@ def get_data_context(query):
                 'trade','vendor','team','employee','staff','pricing','budget']
     if not any(kw in query_lower for kw in keywords):
         return ""
-    
+
     DATA_DIR = '/opt/data/agentforce/data'
     context_parts = []
-    
-    # ── Proposals / Projects / Contracts / Team ──
+
+    # ── Projects / Proposals ──
     if any(kw in query_lower for kw in ['proposal','project','pipeline','contract',
                                           'vendor','team','employee','staff','budget','pricing']):
         try:
             with open(f'{DATA_DIR}/proposal-data.json') as f:
                 pd = json.load(f)
             parts = []
-            # Company summary
-            co = pd.get('company', {})
-            parts.append(f"Company: {co.get('name','')} | License: {co.get('license','')}")
-            # Projects
             projs = pd.get('projects', [])
-            parts.append(f"Active Projects ({len(projs)}):")
+            parts.append(f"Projects ({len(projs)}):")
             for p in sorted(projs, key=lambda x: x.get('budget',0), reverse=True):
-                parts.append(f"  - {p['name']} | Client: {p.get('client','')} | Budget: ${p.get('budget',0)}M | Status: {p.get('status','')} | Score: {p.get('score','')}")
-            # Proposals
-            props = pd.get('proposals', [])
-            parts.append(f"Proposals ({len(props)}):")
-            for p in props:
-                parts.append(f"  - {p.get('project','')} (#{p.get('no','')}) | ${p.get('amount',0)}M | {p.get('status','')}")
-            # Team
-            team = pd.get('team', [])
-            parts.append(f"Team ({len(team)}):")
-            for t in team:
-                parts.append(f"  - {t.get('name','')} — {t.get('role','')} ({t.get('yrs','')} yrs)")
-            # Contracts (awarded subs)
-            contracts = pd.get('contracts', [])
-            if contracts:
-                parts.append(f"Awarded Contracts ({len(contracts)}):")
-                for c in contracts[:8]:
-                    parts.append(f"  - {c.get('project_id','')} | {c.get('trade','')} | {c.get('contractor','')} | ${c.get('base_price',0):,}")
+                parts.append(f"  - {p['name']} | Status: {p.get('status','')} | Client: {p.get('client','')} | Budget: ${p.get('budget',0)}M")
             context_parts.append("\n".join(parts))
         except Exception:
             pass
 
-    # ── Subcontractors ──
+    # ── Subcontractors (top 5) ──
     if any(kw in query_lower for kw in ['sub','subcontractor','trade','vendor']):
         try:
             with open(f'{DATA_DIR}/sub_directory.json') as f:
                 sd = json.load(f)
             subs = sd.get('subs', [])
-            parts = [f"Subcontractors ({len(subs)} total):"]
-            for s in sorted(subs, key=lambda x: x.get('rating',0), reverse=True)[:12]:
-                parts.append(
-                    f"  - {s.get('name','')} | Trade: {s.get('trade','')} | "
-                    f"Rating: {s.get('rating','')}/5 | Jobs: {s.get('jobs_completed',0)} | "
-                    f"On-Time: {s.get('on_time_pct','')}% | Budget-Acc: {s.get('budget_accuracy_pct','')}%"
-                )
+            parts = [f"Top Subcontractors:"]
+            for s in sorted(subs, key=lambda x: x.get('rating',0), reverse=True)[:5]:
+                parts.append(f"  - {s.get('name','')} | Trade: {s.get('trade','')} | Rating: {s.get('rating','')}/5")
             context_parts.append("\n".join(parts))
         except Exception:
             pass
 
-    # ── Bids ──
+    # ── Bids (trade counts only) ──
     if any(kw in query_lower for kw in ['bid','pricing','trade','pipeline','budget']):
         try:
             with open(f'{DATA_DIR}/bids.json') as f:
                 bd = json.load(f)
             bids = bd.get('bids', [])
-            # Count by trade
             trade_counts = {}
             for b in bids:
                 trade = b.get('trade','Unknown')
                 trade_counts[trade] = trade_counts.get(trade, 0) + 1
             parts = [f"Live Bids ({len(bids)} total):"]
             for trade, cnt in sorted(trade_counts.items()):
-                total_val = sum(b.get('base_price',0) for b in bids if b.get('trade','')==trade)
-                parts.append(f"  - {trade}: {cnt} bid(s) | Total value: ${total_val:,.0f}")
-            # Top bids by value
-            top_bids = sorted(bids, key=lambda x: x.get('base_price',0), reverse=True)[:8]
-            parts.append("Top Bids:")
-            for b in top_bids:
-                parts.append(
-                    f"  - {b.get('project','')} | {b.get('trade','')} | "
-                    f"{b.get('contractor','')} | ${b.get('base_price',0):,.0f}"
-                )
+                parts.append(f"  - {trade}: {cnt} bid(s)")
             context_parts.append("\n".join(parts))
         except Exception:
             pass
 
     if not context_parts:
         return ""
-    return "\n\n=== LIVE DATA ===\n" + "\n\n".join(context_parts)
+    result = "\n\n=== LIVE DATA ===\n" + "\n\n".join(context_parts)
+    if len(result) > 3000:
+        result = result[:3000] + "... (truncated)"
+    return result
 
 # ═══════════════════════════════════════════════════════════════
 # MODEL ROUTER — 8 free OpenRouter models, auto-routed by task
