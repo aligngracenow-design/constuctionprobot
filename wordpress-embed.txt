@@ -1,0 +1,43 @@
+<!-- ============================================================
+     MURVIS MISSION CONTROL — WordPress Embed for murvis.fun
+     ============================================================
+     TWO WAYS TO ADD TO YOUR WORDPRESS SITE:
+     ============================================================
+
+     OPTION 1: FULL-PAGE IFRAME (embed Mission Control as a page)
+     ------------------------------------------------------------
+     Add a new WordPress PAGE (e.g. "Mission Control").
+     In the page editor, switch to "Code Editor" (or use a
+     "Custom HTML" block) and paste this:
+
+     <iframe
+       src="https://murvis-mission-control.loca.lt/"
+       style="width:100%;height:100vh;border:0;"
+       title="MURVIS Mission Control">
+     </iframe>
+
+     NOTE: If WordPress strips iframes, install the free plugin
+     "iframe" by webvitaly, then use this shortcode instead:
+
+     [iframe src="https://murvis-mission-control.loca.lt/" width="100%" height="100%"]
+
+     ============================================================
+
+     OPTION 2: BUTTON LINK (simplest, always works)
+     ------------------------------------------------------------
+     Add a "Custom HTML" block anywhere on murvis.fun with:
+
+     <a href="https://murvis-mission-control.loca.lt/"
+        target="_blank"
+        style="display:inline-block;padding:14px 28px;background:linear-gradient(90deg,#00b4ff,#00ff9d);color:#03050a;font-weight:700;border-radius:8px;text-decoration:none;font-family:monospace;">
+        🎛️ ENTER MISSION CONTROL
+     </a>
+     <p style="font-size:11px;color:#888;margin-top:8px;">
+        Access code: WeBuildDifferent
+     </p>
+
+     ============================================================
+     ACCESS CODE: WeBuildDifferent
+     TUNNEL URL:  https://murvis-mission-control.loca.lt/
+     (Kept alive 24/7 by watchdog.py on the factory server)
+     ============================================================

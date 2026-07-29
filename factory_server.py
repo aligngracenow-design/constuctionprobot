@@ -8,9 +8,34 @@ The ultimate AI agent orchestration mission control.
 - Real execution: chat, voice, web search, file ops, cron, agents
 - All keys server-side, never exposed to browser
 """
-import os, json, secrets, time, sys, threading, subprocess, urllib.request, urllib.error, urllib.parse, re, hashlib, textwrap
+import os, json, secrets, time, sys, socket, threading, subprocess, urllib.request, urllib.error, urllib.parse, re, hashlib, textwrap
+import fitz  # PyMuPDF — PDF text extraction for brain upload
 from socketserver import ThreadingMixIn
 import http.server
+
+# ── Integration clients (Procore, BuilderTrend, Meeting Intelligence + 6 more) ──
+try:
+    from integrations.procore_client import ProcoreClient
+    from integrations.buildertrend_client import BuilderTrendClient
+    from integrations.meeting_intelligence import MeetingIntel
+    from integrations.google_workspace_client import GoogleWorkspaceClient
+    from integrations.microsoft365_client import Microsoft365Client
+    from integrations.quickbooks_client import QuickBooksClient
+    from integrations.bluebeam_client import BluebeamClient
+    from integrations.autodesk_construction_cloud_client import AutodeskConstructionCloudClient
+    from integrations.monday_client import MondayClient
+    _INTEGRATIONS_LOADED = True
+except ImportError:
+    _INTEGRATIONS_LOADED = False
+    ProcoreClient = BuilderTrendClient = MeetingIntel = None
+    GoogleWorkspaceClient = Microsoft365Client = QuickBooksClient = None
+    BluebeamClient = AutodeskConstructionCloudClient = MondayClient = None
+
+# ── Accountability layer ──
+from factory.factory_accountability_mixin import AccountabilityMixin
+
+# ── Bid Comparison Engine + Sub Finder ──
+from factory.factory_bid_mixin import BidMixin
 
 # ── Domain mixins (auto-generated from factory split) ──
 from factory.factory_core import *
@@ -70,6 +95,24 @@ os.makedirs(UPLOAD_DIR, exist_ok=True)
 MAX_UPLOAD_BYTES = int(os.environ.get('MURVIS_MAX_UPLOAD', 15 * 1024 * 1024))
 # Allowed upload extensions (security: no executables)
 ALLOWED_UPLOAD_EXT = {'.png','.jpg','.jpeg','.gif','.webp','.svg','.pdf','.txt','.csv','.json','.doc','.docx','.xlsx','.zip'}
+
+# ── Integration Key Store (self-service customer API key management) ──
+INTEGRATION_KEYS_FILE = os.path.join(DATA_DIR, 'integration_keys.json')
+
+def load_integration_keys():
+    """Load customer API keys from persistent store."""
+    if os.path.exists(INTEGRATION_KEYS_FILE):
+        try:
+            with open(INTEGRATION_KEYS_FILE) as f:
+                return json.load(f)
+        except Exception:
+            pass
+    return {}
+
+def save_integration_keys(keys):
+    """Save customer API keys to persistent store."""
+    with open(INTEGRATION_KEYS_FILE, 'w') as f:
+        json.dump(keys, f, indent=2)
 
 HTML_FILE = os.path.join(DIR, 'murvis-command.html')
 # React SPA (ProBot frontend) — built via `cd frontend && npx vite build`
@@ -336,11 +379,11 @@ def get_brain_context_for_query(query):
 # MODEL ROUTER — 8 free OpenRouter models, auto-routed by task
 # ═══════════════════════════════════════════════════════════════
 MODELS = {
-    'default':  'tencent/hy3:free',
-    'code':     'tencent/hy3:free',  # fallback to hy3 for code too
-    'reason':   'tencent/hy3:free',
-    'research': 'tencent/hy3:free',
-    'fast':     'tencent/hy3:free',
+    'default':  'openai/gpt-4o-mini',
+    'code':     'openai/gpt-4o-mini',  # fallback to gpt-4o-mini for code too
+    'reason':   'openai/gpt-4o-mini',
+    'research': 'openai/gpt-4o-mini',
+    'fast':     'openai/gpt-4o-mini',
 }
 
 def route_model(messages):
@@ -349,12 +392,12 @@ def route_model(messages):
     if messages:
         last = messages[-1].get('content', '').lower()
     if any(w in last for w in ['code', 'function', 'debug', 'error', 'python', 'javascript', 'api', 'build', 'fix', 'deploy']):
-        return 'tencent/hy3:free'
+        return 'openai/gpt-4o-mini'
     if any(w in last for w in ['analyze', 'compare', 'strategy', 'plan', 'think', 'reason', 'evaluate']):
-        return 'tencent/hy3:free'
+        return 'openai/gpt-4o-mini'
     if any(w in last for w in ['research', 'find', 'search', 'lookup', 'what is']):
-        return 'tencent/hy3:free'
-    return 'tencent/hy3:free'
+        return 'openai/gpt-4o-mini'
+    return 'openai/gpt-4o-mini'
 
 # ═══════════════════════════════════════════════════════════════
 # MURVIS IDENTITY — the master orchestrator's brain
@@ -965,7 +1008,7 @@ ELEVENLABS_API_KEY={ELEVENLABS_KEY}
 
         # Write config.yaml with model settings
         config_content = f"""model:
-  default: tencent/hy3:free
+  default: openai/gpt-4o-mini
   provider: openrouter
 agent:
   max_turns: 90
@@ -1072,8 +1115,19 @@ START_TIME = time.time()
 # ═══════════════════════════════════════════════════════════════
 class ThreadingHTTPServer(ThreadingMixIn, http.server.HTTPServer):
     daemon_threads = True
+    address_family = socket.AF_INET6
 
-class FactoryHandler(PortalMixin, WorkspaceMixin, AIMixin, OpsMixin, EventBusMixin, UploadMixin, http.server.SimpleHTTPRequestHandler):
+    def server_bind(self):
+        """Bind to IPv6 dual-stack so cloudflared can reach us via [::1]."""
+        self.socket.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+        # Disable IPV6_V6ONLY to also accept IPv4 connections
+        try:
+            self.socket.setsockopt(socket.IPPROTO_IPV6, socket.IPV6_V6ONLY, 0)
+        except (AttributeError, OSError):
+            pass
+        http.server.HTTPServer.server_bind(self)
+
+class FactoryHandler(PortalMixin, WorkspaceMixin, AIMixin, OpsMixin, EventBusMixin, UploadMixin, AccountabilityMixin, BidMixin, http.server.SimpleHTTPRequestHandler):
     # Rate limiting: track requests per IP per minute
     _rate_limit_store = defaultdict(list)
     RATE_LIMIT_WINDOW = 60  # seconds
@@ -1192,11 +1246,34 @@ class FactoryHandler(PortalMixin, WorkspaceMixin, AIMixin, OpsMixin, EventBusMix
             tok = self.path.split('/')[-1]
             self.send_json({'valid': valid_session(tok)})
         elif self.path == '/api/stats':
+            data = load_agents()
+            agents = data['agents']
+            ops = self._ops_load()
+            agents_online = sum(1 for a in agents if a.get('status') in ('online', 'working'))
+            total_tasks = sum(a.get('tasks_completed', 0) for a in agents)
+            api_cost = round(sum(a.get('total_cost', 0) for a in agents), 4)
+            uptime_h = round((time.time() - START_TIME) / 3600, 1)
+            # Count unique projects across all ops collections
+            projects_seen = set()
+            for coll in ['events', 'punch', 'rfis', 'cos', 'incidents', 'issues']:
+                for item in ops.get(coll, []):
+                    p = item.get('project', '').strip()
+                    if p:
+                        projects_seen.add(p.lower())
+            projects_active = len(projects_seen) or len(RYANS_PROJECTS)
+            # Events created today
+            today = time.strftime('%Y-%m-%d')
+            events_today = sum(1 for ev in ops.get('events', [])
+                if str(ev.get('created_at', ''))[:10] == today)
             self.send_json({
-                'total_requests': len(cost_log),
-                'agents_deployed': len(load_agents()['agents']),
-                'templates': len(AGENT_TEMPLATES),
-                'uptime_h': round((time.time() - START_TIME) / 3600, 1)
+                'agents_online': agents_online,
+                'agents_total': len(agents),
+                'total_tasks': total_tasks,
+                'api_cost': api_cost,
+                'uptime_h': uptime_h,
+                'projects_active': projects_active,
+                'events_today': events_today,
+                'tasks_overdue': len(self.get_overdue_items()),
             })
         elif self.path == '/api/dashboard':
             self.handle_dashboard()
@@ -1222,12 +1299,42 @@ class FactoryHandler(PortalMixin, WorkspaceMixin, AIMixin, OpsMixin, EventBusMix
             self.handle_brain_search()
         elif self.path == '/api/brain/write':
             self.handle_brain_write()
+        elif self.path.startswith('/api/brain/pages'):
+            self.handle_brain_pages_list()
+        elif self.path.startswith('/api/brain/uploads'):
+            self.handle_brain_uploads_list()
+        elif self.path.startswith('/api/brain/download'):
+            self.handle_brain_download()
         elif self.path == '/api/graphify':
             self.handle_graphify_query()
         elif self.path == '/api/sse/activity':
             self.handle_sse_activity()
         elif self.path == '/api/integrations':
             self.handle_integrations()
+        elif self.path == '/api/integrations/health':
+            self.handle_integrations_health()
+        elif self.path.startswith('/api/integrations/procore/'):
+            self.handle_integration_procore()
+        elif self.path.startswith('/api/integrations/buildertrend/'):
+            self.handle_integration_buildertrend()
+        elif self.path.startswith('/api/integrations/google/'):
+            self.handle_integration_google()
+        elif self.path.startswith('/api/integrations/microsoft/'):
+            self.handle_integration_microsoft()
+        elif self.path.startswith('/api/integrations/quickbooks/'):
+            self.handle_integration_quickbooks()
+        elif self.path.startswith('/api/integrations/bluebeam/'):
+            self.handle_integration_bluebeam()
+        elif self.path.startswith('/api/integrations/autodesk/'):
+            self.handle_integration_autodesk()
+        elif self.path.startswith('/api/integrations/monday/'):
+            self.handle_integration_monday()
+        elif self.path == '/api/integrations/keys':
+            self.handle_integration_keys_list()
+        elif self.path == '/api/integrations/meetings':
+            self.handle_integration_meetings_list()
+        elif self.path.startswith('/api/integrations/meetings/'):
+            self.handle_integration_meetings_get()
         elif self.path == '/api/proposal-data':
             self.handle_proposal_data_get()
         elif self.path == '/api/subs':
@@ -1268,6 +1375,12 @@ class FactoryHandler(PortalMixin, WorkspaceMixin, AIMixin, OpsMixin, EventBusMix
             self.handle_portal_notifications_get(self.path.split('/')[3])
         elif self.path == '/api/conversation':
             self.handle_conversation_get()
+        elif self.path == '/api/proposals/projects':
+            self.handle_proposals_projects()
+        elif self.path == '/api/proposals/templates':
+            self.handle_proposals_templates()
+        elif self.path == '/api/proposals/team':
+            self.handle_proposals_team()
         elif self.path == '/blueprint':
             self.serve_blueprint_html()
         elif self.path == '/app' or self.path == '/app/':
@@ -1282,6 +1395,32 @@ class FactoryHandler(PortalMixin, WorkspaceMixin, AIMixin, OpsMixin, EventBusMix
             self.serve_exec_html()
         elif self.path.startswith('/uploads/'):
             self.serve_uploaded_file()
+        elif self.path.startswith('/api/tasks/timeline/'):
+            self.handle_task_timeline()
+        elif self.path.startswith('/api/tasks/my/'):
+            self.handle_my_tasks()
+        elif self.path == '/api/tasks/overdue':
+            self.handle_overdue_tasks()
+        elif self.path == '/api/dashboard/accountability':
+            self.handle_accountability_dashboard()
+        elif self.path.startswith('/api/bids/csi-tracker/'):
+            self.handle_csi_tracker()
+        elif self.path.startswith('/api/bids/scope-gap/'):
+            self.handle_scope_gap()
+        elif self.path.startswith('/api/bids/history/'):
+            self.handle_bid_history()
+        elif self.path.startswith('/api/bids/requests/'):
+            self.handle_bid_requests()
+        elif self.path == '/api/captives':
+            self.handle_captive_list()
+        elif self.path.startswith('/api/subs/search'):
+            self.handle_sub_search()
+        elif self.path.startswith('/api/subs/coverage/'):
+            self.handle_csi_coverage()
+        elif self.path.startswith('/api/subs/suggest/'):
+            self.handle_suggested_subs()
+        elif self.path.startswith('/api/bids/') and not self.path.startswith('/api/bids/csi'):
+            self.handle_bid_list()
         else:
             # Fall through to static file serving (js/css/images) from DIR
             return super().do_GET()
@@ -2785,6 +2924,10 @@ loadGallery();
             self.handle_brain_search()
         elif self.path == '/api/brain/write':
             self.handle_brain_write()
+        elif self.path == '/api/brain/upload':
+            self.handle_brain_upload()
+        elif self.path == '/api/brain/delete':
+            self.handle_brain_delete()
         elif self.path == '/api/graphify':
             self.handle_graphify_query()
         elif self.path == '/api/conversation/save':
@@ -2795,6 +2938,36 @@ loadGallery();
             self.handle_orchestrate()
         elif self.path == '/api/integrations':
             self.handle_integrations()
+        elif self.path == '/api/integrations/meetings/analyze':
+            self.handle_integration_meeting_analyze()
+        elif self.path == '/api/integrations/sync':
+            self.handle_integration_sync()
+        elif self.path == '/api/tasks/assign':
+            self.handle_task_assign()
+        elif self.path == '/api/tasks/due':
+            self.handle_task_due()
+        elif self.path == '/api/tasks/status':
+            self.handle_task_status()
+        elif self.path == '/api/tasks/create':
+            self.handle_task_create()
+        elif self.path == '/api/bids/upload':
+            self.handle_bid_upload()
+        elif self.path == '/api/bids/compare':
+            self.handle_bid_compare()
+        elif self.path == '/api/bids/contract':
+            self.handle_bid_contract()
+        elif self.path == '/api/bids/true-cost':
+            self.handle_bid_truecost()
+        elif self.path == '/api/bids/delete':
+            self.handle_bid_delete()
+        elif self.path == '/api/bids/request':
+            self.handle_bid_request_send()
+        elif self.path == '/api/captives/register':
+            self.handle_captive_register()
+        elif self.path == '/api/subs/add':
+            self.handle_sub_add()
+        elif self.path == '/api/integrations/keys':
+            self.handle_integration_keys_save()
         elif self.path == '/api/audit':
             self.handle_audit()
         elif self.path == '/api/factory/deploy-stack':
@@ -2858,6 +3031,18 @@ loadGallery();
             self.handle_blueprint_cost_of_nothing()
         elif self.path == '/api/blueprint/recommend-agents':
             self.handle_blueprint_recommend_agents()
+        elif self.path == '/api/blueprint/email':
+            self.handle_blueprint_email()
+        elif self.path == '/api/proposals/generate':
+            self.handle_proposals_generate()
+        elif self.path == '/api/proposals/projects/create':
+            self.handle_proposals_projects_create()
+        elif self.path == '/api/proposals/projects/update':
+            self.handle_proposals_projects_update()
+        elif self.path == '/api/proposals/projects/delete':
+            self.handle_proposals_projects_delete()
+        elif self.path == '/api/brain/chat':
+            self.handle_brain_chat()
         else:
             self.send_json({'error': 'not found'}, 404)
 
@@ -3014,6 +3199,168 @@ Use their actual $ numbers throughout."""
                 self.send_json({'error': 'AI analysis unavailable'}, 503)
         except Exception as e:
             self.send_json({'error': str(e)}, 500)
+
+    # ─── BLUEPRINT EMAIL ───
+    def handle_blueprint_email(self):
+        """POST /api/blueprint/email — send blueprint results via himalaya SMTP."""
+        try:
+            body = json.loads(self.rfile.read(int(self.headers.get('Content-Length', 0))))
+            company = body.get('company_name', 'Unknown Company')
+            total_savings = body.get('total_savings', 0)
+            contact_email = body.get('contact_email', 'contact@probot.work')
+            top_categories = body.get('top_categories', [])
+            agents = body.get('agents', [])
+
+            cats_text = '\n'.join([f"  {c['label']}: ${c['savings']:,.0f}/yr" for c in top_categories]) if top_categories else '  N/A'
+            agents_text = '\n'.join([f"  {a['name']} (${a['price']}/mo) — {a.get('desc','')}" for a in agents]) if agents else '  None'
+
+            body_text = f"""From: ProBot <contact@probot.work>\nTo: {contact_email}\nSubject: ProBot Blueprint Results — {company}\n\nCompany: {company}\nTotal Annual Recoverable Value: ${total_savings:,.0f}\n\nTop ROI Categories:\n{cats_text}\n\nMatched AI Agents:\n{agents_text}\n\n—\nGenerated by ProBot Digital Twin Blueprint\nhttps://agentforce.works"""
+
+            # Use himalaya to send (raw message with headers in the body)
+            import subprocess
+            HIMALAYA = '/opt/data/.local/bin/himalaya'
+            result = subprocess.run(
+                [HIMALAYA, 'message', 'send', '-a', 'probot'],
+                input=body_text, capture_output=True, text=True, timeout=30
+            )
+            if result.returncode == 0:
+                self.send_json({'ok': True, 'sent_to': contact_email})
+            else:
+                self.send_json({'ok': False, 'error': result.stderr.strip()}, 500)
+        except Exception as e:
+            self.send_json({'ok': False, 'error': str(e)}, 500)
+
+    # ─── PROPOSAL API HANDLERS ───
+    def _load_proposal_data(self):
+        if os.path.exists(PROPOSAL_DATA_FILE):
+            with open(PROPOSAL_DATA_FILE) as f:
+                return json.load(f)
+        return {}
+
+    def handle_proposals_projects(self):
+        """GET /api/proposals/projects"""
+        try:
+            data = self._load_proposal_data()
+            projects = data.get('projects', [])
+            self.send_json({'projects': projects, 'count': len(projects)})
+        except Exception as e:
+            self.send_json({'error': str(e)}, 500)
+
+    def handle_proposals_projects_create(self):
+        """POST /api/proposals/projects/create — Create a new bid/project from scratch."""
+        try:
+            body = json.loads(self.rfile.read(int(self.headers.get('Content-Length', 0))))
+            data = self._load_proposal_data()
+            projects = data.get('projects', [])
+            new_id = body.get('id') or f'p{len(projects) + 1}'
+            # Prevent duplicate IDs
+            while any(p.get('id') == new_id for p in projects):
+                new_id = f'p{int(new_id[1:]) + 1 if new_id[0] == "p" else len(projects) + 1}'
+            project = {
+                'id': new_id,
+                'name': body.get('name', 'New Project'),
+                'client': body.get('client', ''),
+                'type': body.get('type', 'New Build'),
+                'budget': float(body.get('budget', 0)),
+                'sqft': int(body.get('sqft', 0)),
+                'status': body.get('status', 'Qualifying'),
+                'pct': int(body.get('pct', 0)),
+                'score': int(body.get('score', 50)),
+                'due': body.get('due', ''),
+                'notes': body.get('notes', ''),
+            }
+            projects.append(project)
+            data['projects'] = projects
+            with open(PROPOSAL_DATA_FILE, 'w') as f:
+                json.dump(data, f, indent=2)
+            self.send_json({'ok': True, 'project': project})
+        except Exception as e:
+            self.send_json({'ok': False, 'error': str(e)}, 500)
+
+    def handle_proposals_projects_update(self):
+        """POST /api/proposals/projects/update — Update an existing bid/project."""
+        try:
+            body = json.loads(self.rfile.read(int(self.headers.get('Content-Length', 0))))
+            project_id = body.get('id')
+            data = self._load_proposal_data()
+            projects = data.get('projects', [])
+            idx = next((i for i, p in enumerate(projects) if p.get('id') == project_id), None)
+            if idx is None:
+                self.send_json({'ok': False, 'error': f'Project {project_id} not found'}, 404)
+                return
+            # Update fields
+            for field in ('name', 'client', 'type', 'status', 'due', 'notes'):
+                if field in body:
+                    projects[idx][field] = body[field]
+            for field in ('budget', 'pct', 'score', 'sqft'):
+                if field in body:
+                    projects[idx][field] = float(body[field]) if field == 'budget' else int(body[field])
+            data['projects'] = projects
+            with open(PROPOSAL_DATA_FILE, 'w') as f:
+                json.dump(data, f, indent=2)
+            self.send_json({'ok': True, 'project': projects[idx]})
+        except Exception as e:
+            self.send_json({'ok': False, 'error': str(e)}, 500)
+
+    def handle_proposals_projects_delete(self):
+        """POST /api/proposals/projects/delete — Delete a bid/project."""
+        try:
+            body = json.loads(self.rfile.read(int(self.headers.get('Content-Length', 0))))
+            project_id = body.get('id')
+            data = self._load_proposal_data()
+            projects = data.get('projects', [])
+            projects = [p for p in projects if p.get('id') != project_id]
+            data['projects'] = projects
+            with open(PROPOSAL_DATA_FILE, 'w') as f:
+                json.dump(data, f, indent=2)
+            self.send_json({'ok': True, 'deleted': project_id})
+        except Exception as e:
+            self.send_json({'ok': False, 'error': str(e)}, 500)
+
+    def handle_proposals_templates(self):
+        """GET /api/proposals/templates"""
+        try:
+            data = self._load_proposal_data()
+            templates = data.get('templates', [])
+            self.send_json({'templates': templates, 'count': len(templates)})
+        except Exception as e:
+            self.send_json({'error': str(e)}, 500)
+
+    def handle_proposals_team(self):
+        """GET /api/proposals/team"""
+        try:
+            data = self._load_proposal_data()
+            team = data.get('team', [])
+            self.send_json({'team': team, 'count': len(team)})
+        except Exception as e:
+            self.send_json({'error': str(e)}, 500)
+
+    def handle_proposals_generate(self):
+        """POST /api/proposals/generate"""
+        try:
+            body = json.loads(self.rfile.read(int(self.headers.get('Content-Length', 0))))
+            project_id = body.get('project_id', '')
+            template_ids = body.get('template_ids', [])
+            data = self._load_proposal_data()
+            project = next((p for p in data.get('projects', []) if p.get('id') == project_id), None)
+            if not project:
+                self.send_json({'ok': False, 'error': f'Project {project_id} not found'}, 404)
+                return
+            selected = [t for t in data.get('templates', []) if t.get('page') in template_ids or str(t.get('n')) in template_ids]
+            if not selected:
+                selected = [t for t in data.get('templates', []) if t.get('req')][:10]
+            doc_id = 'prop-' + secrets.token_hex(6)
+            self.send_json({
+                'ok': True,
+                'id': doc_id,
+                'project': project.get('name', project_id),
+                'templates_used': len(selected),
+                'template_names': [t.get('page') for t in selected],
+                'pages': len(selected),
+                'generated_at': time.strftime('%Y-%m-%d %H:%M')
+            })
+        except Exception as e:
+            self.send_json({'ok': False, 'error': str(e)}, 500)
 
     # ─── LOGIN ───
     def handle_login(self):
@@ -3266,7 +3613,7 @@ Use their actual $ numbers throughout."""
                         {'role': 'system', 'content': agent_context},
                         {'role': 'user', 'content': f"TASK from Ryan: {task}"}
                     ]
-                    model = 'tencent/hy3:free'
+                    model = 'openai/gpt-4o-mini'
                     payload = json.dumps({
                         'model': model, 'messages': messages,
                         'max_tokens': 800, 'temperature': 0.7
@@ -3308,27 +3655,573 @@ Use their actual $ numbers throughout."""
     def handle_integrations(self):
         """Status of external integrations (Slack, Email, Calendar, etc.)."""
         integrations = [
-            {'name': 'Slack', 'icon': '💬', 'status': 'connected', 'detail': 'Workspace: AgentForce HQ',
-             'last_sync': time.time() - 300},
-            {'name': 'Email (Himalaya)', 'icon': '📧', 'status': 'connected', 'detail': 'contact@agentforce.works',
+            {'name': 'Slack', 'icon': '💬', 'status': 'disconnected', 'detail': 'Not configured',
+             'last_sync': None},
+            {'name': 'Email (Himalaya)', 'icon': '📧', 'status': 'connected', 'detail': 'contact@probot.work',
              'last_sync': time.time() - 120},
             {'name': 'Google Calendar', 'icon': '📅', 'status': 'disconnected', 'detail': 'Not configured',
              'last_sync': None},
             {'name': 'Stripe', 'icon': '💳', 'status': 'connected', 'detail': 'Payments active',
              'last_sync': time.time() - 60},
-            {'name': 'Supabase', 'icon': '🗄️', 'status': 'connected', 'detail': 'DB: xulvakvvnfhpffhtysis',
+            {'name': 'Supabase', 'icon': '🗄️', 'status': 'connected', 'detail': 'DB: suwwwwqqkiiyrafwnpba',
              'last_sync': time.time() - 30},
             {'name': 'ElevenLabs', 'icon': '🔊', 'status': 'connected', 'detail': 'Voice: MURVIS',
              'last_sync': time.time() - 10},
-            {'name': 'OpenRouter', 'icon': '🧠', 'status': 'connected', 'detail': '5 free models',
+            {'name': 'OpenRouter', 'icon': '🧠', 'status': 'connected', 'detail': '5+ free models',
              'last_sync': time.time() - 5},
             {'name': 'GitHub', 'icon': '🐙', 'status': 'disconnected', 'detail': 'Not configured',
              'last_sync': None},
+            {'name': 'Telegram Bot', 'icon': '🤖', 'status': 'connected' if _BOT_TOKEN else 'disconnected',
+             'detail': '@GreenTouchMVPbot' if _BOT_TOKEN else 'Not configured',
+             'last_sync': time.time() - 15 if _BOT_TOKEN else None},
         ]
+
+        # Add real integration status if modules loaded
+        if _INTEGRATIONS_LOADED:
+            try:
+                pc = ProcoreClient()
+                bt = BuilderTrendClient()
+                mi = MeetingIntel()
+
+                procore_status = pc.health()
+                integrations.append({
+                    'name': 'Procore', 'icon': '🏗️', 'status': 'connected' if procore_status.get('connected') else 'disconnected',
+                    'detail': f"Company #{procore_status.get('company_id', 'N/A')}" if procore_status.get('connected') else procore_status.get('error', 'Not configured'),
+                    'last_sync': time.time() if procore_status.get('connected') else None,
+                })
+
+                bt_status = bt.health()
+                integrations.append({
+                    'name': 'BuilderTrend', 'icon': '📐', 'status': 'connected' if bt_status.get('connected') else 'disconnected',
+                    'detail': 'API v2' if bt_status.get('connected') else bt_status.get('error', 'Not configured'),
+                    'last_sync': time.time() if bt_status.get('connected') else None,
+                })
+
+                mi_status = mi.health()
+                integrations.append({
+                    'name': 'Meeting Intelligence', 'icon': '🎙️', 'status': 'connected' if mi_status.get('connected') else 'disconnected',
+                    'detail': 'Google Meet + AI analysis' if mi_status.get('connected') else 'No OR_KEY',
+                    'last_sync': time.time() if mi_status.get('connected') else None,
+                })
+
+                # Google Workspace
+                try:
+                    gw = GoogleWorkspaceClient()
+                    gw_status = gw.health()
+                    integrations.append({'name': 'Google Workspace', 'icon': '📧', 'status': 'connected' if gw_status.get('connected') else 'disconnected', 'detail': 'Gmail, Calendar, Drive, Meet, Docs' if gw_status.get('connected') else gw_status.get('error', 'Not configured'), 'last_sync': time.time() if gw_status.get('connected') else None})
+                except Exception: pass
+
+                # Microsoft 365
+                try:
+                    msft = Microsoft365Client()
+                    msft_status = msft.health()
+                    integrations.append({'name': 'Microsoft 365', 'icon': '🪟', 'status': 'connected' if msft_status.get('connected') else 'disconnected', 'detail': 'Outlook, Teams, SharePoint, OneDrive' if msft_status.get('connected') else msft_status.get('error', 'Not configured'), 'last_sync': time.time() if msft_status.get('connected') else None})
+                except Exception: pass
+
+                # QuickBooks
+                try:
+                    qb = QuickBooksClient()
+                    qb_status = qb.health()
+                    integrations.append({'name': 'QuickBooks', 'icon': '📊', 'status': 'connected' if qb_status.get('connected') else 'disconnected', 'detail': f"Company: {qb_status.get('company_id', 'N/A')}" if qb_status.get('connected') else qb_status.get('error', 'Not configured'), 'last_sync': time.time() if qb_status.get('connected') else None})
+                except Exception: pass
+
+                # Bluebeam
+                try:
+                    bb = BluebeamClient()
+                    bb_status = bb.health()
+                    integrations.append({'name': 'Bluebeam', 'icon': '📐', 'status': 'connected' if bb_status.get('connected') else 'disconnected', 'detail': 'Studio API + Markup Extraction' if bb_status.get('connected') else bb_status.get('error', 'Not configured'), 'last_sync': time.time() if bb_status.get('connected') else None})
+                except Exception: pass
+
+                # Autodesk Construction Cloud
+                try:
+                    acc = AutodeskConstructionCloudClient()
+                    acc_status = acc.health()
+                    integrations.append({'name': 'Autodesk CC', 'icon': '🏢', 'status': 'connected' if acc_status.get('connected') else 'disconnected', 'detail': 'BIM 360, ACC, Issues, RFIs' if acc_status.get('connected') else acc_status.get('error', 'Not configured'), 'last_sync': time.time() if acc_status.get('connected') else None})
+                except Exception: pass
+
+                # Monday.com
+                try:
+                    mon = MondayClient()
+                    mon_status = mon.health()
+                    integrations.append({'name': 'Monday.com', 'icon': '📋', 'status': 'connected' if mon_status.get('connected') else 'disconnected', 'detail': 'Boards, Items, Updates, Users' if mon_status.get('connected') else mon_status.get('error', 'Not configured'), 'last_sync': time.time() if mon_status.get('connected') else None})
+                except Exception: pass
+            except Exception:
+                pass
+
         self.send_json({'integrations': integrations, 'connected': sum(1 for i in integrations if i['status'] == 'connected')})
 
+    def handle_integrations_health(self):
+        """GET /api/integrations/health — Detailed health for all integrations."""
+        result = {'integrations': {}, 'timestamp': time.time()}
+        if _INTEGRATIONS_LOADED:
+            try:
+                result['integrations']['procore'] = ProcoreClient().health()
+            except Exception as e:
+                result['integrations']['procore'] = {'connected': False, 'error': str(e)[:200]}
+            try:
+                result['integrations']['buildertrend'] = BuilderTrendClient().health()
+            except Exception as e:
+                result['integrations']['buildertrend'] = {'connected': False, 'error': str(e)[:200]}
+            try:
+                result['integrations']['meeting_intelligence'] = MeetingIntel().health()
+            except Exception as e:
+                result['integrations']['meeting_intelligence'] = {'connected': False, 'error': str(e)[:200]}
+            for name, client_cls in [
+                ('google_workspace', GoogleWorkspaceClient),
+                ('microsoft365', Microsoft365Client),
+                ('quickbooks', QuickBooksClient),
+                ('bluebeam', BluebeamClient),
+                ('autodesk_cc', AutodeskConstructionCloudClient),
+                ('monday', MondayClient),
+            ]:
+                try:
+                    result['integrations'][name] = client_cls().health()
+                except Exception as e:
+                    result['integrations'][name] = {'connected': False, 'error': str(e)[:200]}
+        else:
+            result['integrations'] = {'error': 'Integration modules not loaded'}
+        self.send_json(result)
 
+    def handle_integration_procore(self):
+        """GET /api/integrations/procore/{action}"""
+        if not _INTEGRATIONS_LOADED:
+            self.send_json({'error': 'Integration modules not loaded'}, 503)
+            return
+        parts = self.path.split('/')
+        action = parts[4] if len(parts) > 4 else 'health'
 
+        try:
+            pc = ProcoreClient()
+            if action == 'health':
+                self.send_json(pc.health())
+            elif action == 'projects':
+                self.send_json(pc.list_projects())
+            elif action == 'rfis' and len(parts) > 4:
+                self.send_json(pc.list_rfis(int(parts[4])))
+            elif action == 'submittals' and len(parts) > 4:
+                self.send_json(pc.list_submittals(int(parts[4])))
+            elif action == 'punch' and len(parts) > 4:
+                self.send_json(pc.list_punch_items(int(parts[4])))
+            elif action == 'daily-logs' and len(parts) > 4:
+                self.send_json(pc.list_daily_logs(int(parts[4])))
+            elif action == 'schedules' and len(parts) > 4:
+                self.send_json(pc.get_schedule(int(parts[4])))
+            elif action == 'companies':
+                self.send_json(pc.list_companies())
+            else:
+                self.send_json({'error': f'Unknown Procore action: {action}', 'available': ['health', 'projects', 'rfis/PROJECT_ID', 'submittals/PROJECT_ID', 'punch/PROJECT_ID', 'daily-logs/PROJECT_ID', 'schedules/PROJECT_ID', 'companies']}, 400)
+        except Exception as e:
+            self.send_json({'error': str(e)[:500]}, 500)
+
+    def handle_integration_buildertrend(self):
+        """GET /api/integrations/buildertrend/{action}"""
+        if not _INTEGRATIONS_LOADED:
+            self.send_json({'error': 'Integration modules not loaded'}, 503)
+            return
+        parts = self.path.split('/')
+        action = parts[4] if len(parts) > 4 else 'health'
+
+        try:
+            bt = BuilderTrendClient()
+            if action == 'health':
+                self.send_json(bt.health())
+            elif action == 'jobs':
+                self.send_json(bt.list_jobs())
+            elif action == 'todos' and len(parts) > 4:
+                self.send_json(bt.list_todos(job_id=int(parts[4])))
+            elif action == 'daily-logs' and len(parts) > 4:
+                self.send_json(bt.list_daily_logs(int(parts[4])))
+            elif action == 'schedule' and len(parts) > 4:
+                self.send_json(bt.list_schedule_items(int(parts[4])))
+            elif action == 'change-orders' and len(parts) > 4:
+                self.send_json(bt.list_change_orders(int(parts[4])))
+            elif action == 'time' and len(parts) > 4:
+                self.send_json(bt.list_time_entries(int(parts[4])))
+            else:
+                self.send_json({'error': f'Unknown BuilderTrend action: {action}', 'available': ['health', 'jobs', 'todos/JOB_ID', 'daily-logs/JOB_ID', 'schedule/JOB_ID', 'change-orders/JOB_ID', 'time/JOB_ID']}, 400)
+        except Exception as e:
+            self.send_json({'error': str(e)[:500]}, 500)
+
+    def handle_integration_google(self):
+        """GET /api/integrations/google/{action} — Google Workspace API proxy."""
+        if not _INTEGRATIONS_LOADED:
+            self.send_json({'error': 'Integration modules not loaded'}, 503); return
+        parts = self.path.split('/')
+        action = parts[4] if len(parts) > 4 else 'health'
+        try:
+            gw = GoogleWorkspaceClient()
+            if action == 'health': self.send_json(gw.health())
+            elif action == 'emails': self.send_json(gw.list_emails())
+            elif action == 'calendar': self.send_json(gw.list_calendar_events())
+            elif action == 'drive': self.send_json(gw.list_drive_files())
+            else: self.send_json({'error': f'Unknown Google action: {action}', 'available': ['health', 'emails', 'calendar', 'drive']}, 400)
+        except Exception as e: self.send_json({'error': str(e)[:500]}, 500)
+
+    def handle_integration_microsoft(self):
+        """GET /api/integrations/microsoft/{action} — Microsoft 365 API proxy."""
+        if not _INTEGRATIONS_LOADED:
+            self.send_json({'error': 'Integration modules not loaded'}, 503); return
+        parts = self.path.split('/')
+        action = parts[4] if len(parts) > 4 else 'health'
+        try:
+            ms = Microsoft365Client()
+            if action == 'health': self.send_json(ms.health())
+            elif action == 'emails': self.send_json(ms.list_emails())
+            elif action == 'calendar': self.send_json(ms.list_calendar_events())
+            elif action == 'teams': self.send_json(ms.list_teams())
+            elif action == 'search' and len(parts) > 4: self.send_json(ms.search(parts[4]))
+            else: self.send_json({'error': f'Unknown Microsoft action: {action}', 'available': ['health', 'emails', 'calendar', 'teams', 'search/QUERY']}, 400)
+        except Exception as e: self.send_json({'error': str(e)[:500]}, 500)
+
+    def handle_integration_quickbooks(self):
+        """GET /api/integrations/quickbooks/{action} — QuickBooks API proxy."""
+        if not _INTEGRATIONS_LOADED:
+            self.send_json({'error': 'Integration modules not loaded'}, 503); return
+        parts = self.path.split('/')
+        action = parts[4] if len(parts) > 4 else 'health'
+        try:
+            qb = QuickBooksClient()
+            if action == 'health': self.send_json(qb.health())
+            elif action == 'customers': self.send_json(qb.list_customers())
+            elif action == 'vendors': self.send_json(qb.list_vendors())
+            elif action == 'invoices': self.send_json(qb.list_invoices())
+            elif action == 'estimates': self.send_json(qb.list_estimates())
+            elif action == 'balances': self.send_json(qb.get_account_balances())
+            else: self.send_json({'error': f'Unknown QuickBooks action: {action}', 'available': ['health', 'customers', 'vendors', 'invoices', 'estimates', 'balances']}, 400)
+        except Exception as e: self.send_json({'error': str(e)[:500]}, 500)
+
+    def handle_integration_bluebeam(self):
+        """GET /api/integrations/bluebeam/{action} — Bluebeam Studio API proxy."""
+        if not _INTEGRATIONS_LOADED:
+            self.send_json({'error': 'Integration modules not loaded'}, 503); return
+        parts = self.path.split('/')
+        action = parts[4] if len(parts) > 4 else 'health'
+        try:
+            bb = BluebeamClient()
+            if action == 'health': self.send_json(bb.health())
+            elif action == 'projects': self.send_json(bb.list_projects())
+            elif action == 'sessions' and len(parts) > 4: self.send_json(bb.list_sessions(parts[4]))
+            elif action == 'documents' and len(parts) > 4: self.send_json(bb.list_documents(parts[4]))
+            elif action == 'markups' and len(parts) > 5: self.send_json(bb.extract_markup_comments(parts[4], parts[5]))
+            else: self.send_json({'error': f'Unknown Bluebeam action: {action}', 'available': ['health', 'projects', 'sessions/PROJECT_ID', 'documents/PROJECT_ID', 'markups/PROJECT_ID/DOC_ID']}, 400)
+        except Exception as e: self.send_json({'error': str(e)[:500]}, 500)
+
+    def handle_integration_autodesk(self):
+        """GET /api/integrations/autodesk/{action} — Autodesk Construction Cloud API proxy."""
+        if not _INTEGRATIONS_LOADED:
+            self.send_json({'error': 'Integration modules not loaded'}, 503); return
+        parts = self.path.split('/')
+        action = parts[4] if len(parts) > 4 else 'health'
+        try:
+            acc = AutodeskConstructionCloudClient()
+            if action == 'health': self.send_json(acc.health())
+            elif action == 'projects': self.send_json(acc.list_projects())
+            elif action == 'issues' and len(parts) > 4: self.send_json(acc.list_issues(parts[4]))
+            elif action == 'rfis' and len(parts) > 4: self.send_json(acc.list_rfis(parts[4]))
+            elif action == 'checklists' and len(parts) > 4: self.send_json(acc.list_checklists(parts[4]))
+            elif action == 'documents' and len(parts) > 4: self.send_json(acc.list_documents(parts[4], parts[5] if len(parts) > 5 else 'root'))
+            else: self.send_json({'error': f'Unknown Autodesk action: {action}', 'available': ['health', 'projects', 'issues/PROJECT_ID', 'rfis/PROJECT_ID', 'checklists/PROJECT_ID', 'documents/PROJECT_ID/FOLDER_ID']}, 400)
+        except Exception as e: self.send_json({'error': str(e)[:500]}, 500)
+
+    def handle_integration_monday(self):
+        """GET /api/integrations/monday/{action} — Monday.com API proxy."""
+        if not _INTEGRATIONS_LOADED:
+            self.send_json({'error': 'Integration modules not loaded'}, 503); return
+        parts = self.path.split('/')
+        action = parts[4] if len(parts) > 4 else 'health'
+        try:
+            mon = MondayClient()
+            if action == 'health': self.send_json(mon.health())
+            elif action == 'workspaces': self.send_json(mon.list_workspaces())
+            elif action == 'boards' and len(parts) > 4: self.send_json(mon.list_boards(int(parts[4]) if parts[4].isdigit() else None))
+            elif action == 'items' and len(parts) > 4: self.send_json(mon.list_items(int(parts[4])))
+            elif action == 'users': self.send_json(mon.list_users())
+            elif action == 'search' and len(parts) > 4: self.send_json(mon.search(parts[4]))
+            else: self.send_json({'error': f'Unknown Monday action: {action}', 'available': ['health', 'workspaces', 'boards/[ID]', 'items/BOARD_ID', 'users', 'search/QUERY']}, 400)
+        except Exception as e: self.send_json({'error': str(e)[:500]}, 500)
+
+    def handle_integration_keys_list(self):
+        """GET /api/integrations/keys — List configured API keys (masked)."""
+        keys = load_integration_keys()
+        # Return which platforms have keys configured (masked values)
+        result = {}
+        for platform, data in keys.items():
+            masked = {}
+            for k, v in data.items():
+                if v and len(str(v)) > 8:
+                    masked[k] = str(v)[:4] + '...' + str(v)[-4:]
+                else:
+                    masked[k] = '***' if v else ''
+            result[platform] = {'configured': True, 'keys': masked}
+        # Also show platforms that have env vars set
+        env_platforms = []
+        if os.environ.get('BT_API_KEY'): env_platforms.append('buildertrend')
+        if os.environ.get('PROCORE_CLIENT_ID'): env_platforms.append('procore')
+        self.send_json({'keys': result, 'env_configured': env_platforms, 'total_platforms': len(result)})
+
+    def handle_integration_keys_save(self):
+        """POST /api/integrations/keys — Save API keys for a platform."""
+        try:
+            body = json.loads(self.rfile.read(int(self.headers.get('Content-Length', 0))))
+            platform = body.get('platform', '').strip().lower()
+            key_data = body.get('keys', {})
+
+            if not platform or not key_data:
+                self.send_json({'ok': False, 'error': 'platform and keys required'}, 400)
+                return
+
+            # Platform key schema validation
+            valid_platforms = {
+                'buildertrend': ['bt_api_key'],
+                'procore': ['client_id', 'client_secret', 'company_id'],
+                'google': ['client_id', 'client_secret', 'refresh_token'],
+                'microsoft': ['client_id', 'client_secret', 'tenant_id'],
+                'quickbooks': ['client_id', 'client_secret', 'refresh_token', 'realm_id'],
+                'bluebeam': ['client_id', 'client_secret'],
+                'autodesk': ['client_id', 'client_secret', 'account_id'],
+                'monday': ['api_key'],
+            }
+
+            if platform not in valid_platforms:
+                self.send_json({'ok': False, 'error': f'Unknown platform: {platform}. Valid: {list(valid_platforms.keys())}'}, 400)
+                return
+
+            # Save keys
+            keys = load_integration_keys()
+            keys[platform] = {k: key_data.get(k, '') for k in valid_platforms[platform]}
+            save_integration_keys(keys)
+
+            self.send_json({'ok': True, 'platform': platform, 'keys_saved': list(key_data.keys())})
+        except json.JSONDecodeError:
+            self.send_json({'ok': False, 'error': 'Invalid JSON'}, 400)
+        except Exception as e:
+            self.send_json({'ok': False, 'error': str(e)[:500]}, 500)
+
+    def handle_integration_meetings_list(self):
+        """GET /api/integrations/meetings — List cached meeting analyses."""
+        if not _INTEGRATIONS_LOADED:
+            self.send_json({'error': 'Integration modules not loaded'}, 503)
+            return
+        try:
+            mi = MeetingIntel()
+            project = None
+            if '?' in self.path:
+                qs = urllib.parse.parse_qs(self.path.split('?')[1])
+                project = qs.get('project', [None])[0]
+            meetings = mi.list_cached_meetings(project=project)
+            self.send_json({'meetings': meetings, 'count': len(meetings)})
+        except Exception as e:
+            self.send_json({'error': str(e)[:500]}, 500)
+
+    def handle_integration_meetings_get(self):
+        """GET /api/integrations/meetings/{key} — Get specific meeting analysis."""
+        if not _INTEGRATIONS_LOADED:
+            self.send_json({'error': 'Integration modules not loaded'}, 503)
+            return
+        parts = self.path.split('/')
+        # Route: /api/integrations/meetings/{key}
+        # Or: /api/integrations/meetings/{project-filter}
+        try:
+            mi = MeetingIntel()
+            # Check if it's a project filter or a meeting key
+            ident = parts[3] if len(parts) > 3 else ''
+            meetings = mi.list_cached_meetings()
+            # Try to find by project name first, then by key
+            matches = [m for m in meetings if m.get('project') == ident or m.get('key') == ident]
+            if matches:
+                self.send_json({'meetings': matches, 'count': len(matches)})
+            else:
+                self.send_json({'meetings': [], 'count': 0, 'hint': 'No meetings found. Use GET /api/integrations/meetings to list all.'})
+        except Exception as e:
+            self.send_json({'error': str(e)[:500]}, 500)
+
+    def handle_integration_meeting_analyze(self):
+        """POST /api/integrations/meetings/analyze — Analyze a meeting transcript."""
+        if not _INTEGRATIONS_LOADED:
+            self.send_json({'error': 'Integration modules not loaded'}, 503)
+            return
+        try:
+            body = json.loads(self.rfile.read(int(self.headers.get('Content-Length', 0))))
+            transcript = body.get('transcript', '')
+            project = body.get('project', 'Unknown')
+            if not transcript or len(transcript.strip()) < 20:
+                self.send_json({'error': 'Transcript too short (min 20 chars)'}, 400)
+                return
+            mi = MeetingIntel()
+            result = mi.analyze_transcript(transcript, project=project)
+            # Auto-feed action items into ProBot event bus
+            ops = self._ops_load()
+            if 'events' not in ops:
+                ops['events'] = []
+            for item in result.get('action_items', []):
+                task_text = item.get('task', '')
+                if task_text:
+                    ops['events'].append({
+                        'project': project,
+                        'type': 'task',
+                        'source': 'meeting',
+                        'title': task_text[:120],
+                        'priority': item.get('priority', 'medium'),
+                        'description': f"Assigned to: {item.get('who', 'unassigned')}. Deadline: {item.get('deadline') or 'not set'}.",
+                        'id': 'evt-' + secrets.token_hex(6),
+                        'created_at': time.strftime('%Y-%m-%d %H:%M'),
+                    })
+            self._ops_save(ops)
+            # Add decisions to activity feed
+            for dec in result.get('decisions', []):
+                add_activity('decision', f"[{project}] {dec.get('decision', '')[:150]}")
+            self.send_json(result)
+        except Exception as e:
+            self.send_json({'error': str(e)[:500]}, 500)
+
+    def handle_integration_sync(self):
+        """POST /api/integrations/sync — Trigger sync with any/all platforms."""
+        if not _INTEGRATIONS_LOADED:
+            self.send_json({'error': 'Integration modules not loaded'}, 503)
+            return
+        try:
+            body = json.loads(self.rfile.read(int(self.headers.get('Content-Length', 0))))
+            target = body.get('target', 'all')
+            results = {}
+
+            platforms = {
+                'procore': (ProcoreClient, 'projects', lambda c: c.list_projects()),
+                'buildertrend': (BuilderTrendClient, 'jobs', lambda c: c.list_jobs()),
+                'google': (GoogleWorkspaceClient, 'emails', lambda c: c.list_emails()),
+                'microsoft': (Microsoft365Client, 'emails', lambda c: c.list_emails()),
+                'quickbooks': (QuickBooksClient, 'invoices', lambda c: c.list_invoices()),
+                'bluebeam': (BluebeamClient, 'projects', lambda c: c.list_projects()),
+                'autodesk': (AutodeskConstructionCloudClient, 'projects', lambda c: c.list_projects()),
+                'monday': (MondayClient, 'boards', lambda c: c.list_workspaces()),
+            }
+
+            for name, (cls, label, fn) in platforms.items():
+                if target not in (name, 'all'):
+                    continue
+                try:
+                    client = cls()
+                    data = fn(client)
+                    count = len(data) if isinstance(data, list) else ('ok' if data else 'empty')
+                    results[name] = {f'{label}_synced': count}
+                except Exception as e:
+                    results[name] = {'error': str(e)[:200]}
+
+            self.send_json({'synced': results, 'timestamp': time.time()})
+        except Exception as e:
+            self.send_json({'error': str(e)[:500]}, 500)
+
+    # ─── ACCOUNTABILITY (Task Assignment, Deadlines, Timelines) ───
+    def handle_task_assign(self):
+        """POST /api/tasks/assign — Assign a task to a person."""
+        try:
+            body = json.loads(self.rfile.read(int(self.headers.get('Content-Length', 0))))
+            result = self.assign_task(body['item_id'], body['collection'], body['person'])
+            self.send_json(result)
+        except Exception as e:
+            self.send_json({'error': str(e)[:500]}, 500)
+
+    def handle_task_due(self):
+        """POST /api/tasks/due — Set or update a task due date."""
+        try:
+            body = json.loads(self.rfile.read(int(self.headers.get('Content-Length', 0))))
+            result = self.set_due_date(body['item_id'], body['collection'], body['due_date'])
+            self.send_json(result)
+        except Exception as e:
+            self.send_json({'error': str(e)[:500]}, 500)
+
+    def handle_task_status(self):
+        """POST /api/tasks/status — Update a task status."""
+        try:
+            body = json.loads(self.rfile.read(int(self.headers.get('Content-Length', 0))))
+            result = self.update_status(body['item_id'], body['collection'], body['status'], body.get('changed_by', 'system'))
+            self.send_json(result)
+        except Exception as e:
+            self.send_json({'error': str(e)[:500]}, 500)
+
+    def handle_task_timeline(self):
+        """GET /api/tasks/timeline/{item_id} — Get timeline for a task."""
+        try:
+            item_id = self.path.rsplit('/', 1)[-1]
+            qs = urllib.parse.parse_qs(urllib.parse.urlparse(self.path).query)
+            collection = qs.get('collection', ['tasks'])[0]
+            result = self.get_timeline(item_id, collection)
+            self.send_json(result)
+        except Exception as e:
+            self.send_json({'error': str(e)[:500]}, 500)
+
+    def handle_task_create(self):
+        """POST /api/tasks/create — Create a new task in ops.json."""
+        try:
+            body = json.loads(self.rfile.read(int(self.headers.get('Content-Length', 0))))
+            title = (body.get('title') or '').strip()
+            collection = (body.get('collection') or 'tasks').strip()
+            if not title:
+                self.send_json({'error': 'title is required'}, 400)
+                return
+            project = (body.get('project') or 'Unknown').strip()
+            assigned_to = (body.get('assigned_to') or '').strip()
+            due_date = (body.get('due_date') or '').strip()
+            priority = (body.get('priority') or 'medium').strip()
+            now_ts = int(time.time())
+            task_id = f'task-{now_ts}'
+            now_str = time.strftime('%Y-%m-%d %H:%M')
+            task = {
+                'id': task_id,
+                'title': title,
+                'project': project,
+                'type': 'task',
+                'priority': priority,
+                'assigned_to': assigned_to,
+                'due_date': due_date,
+                'status': 'open',
+                'created_at': now_str,
+                'created_by': 'system',
+            }
+            ops = self._ops_load()
+            if collection not in ops:
+                ops[collection] = []
+            ops[collection].append(task)
+            # Create timeline entry
+            tl_key = f'{collection}_timeline'
+            if tl_key not in ops:
+                ops[tl_key] = []
+            ops[tl_key].append({
+                'item_id': task_id,
+                'timestamp': now_str,
+                'action': 'created',
+                'changed_by': 'system',
+                'old_value': '',
+                'new_value': task_id,
+            })
+            self._ops_save(ops)
+            self.send_json({'ok': True, 'task': task})
+        except Exception as e:
+            self.send_json({'error': str(e)[:500]}, 500)
+
+    def handle_my_tasks(self):
+        """GET /api/tasks/my/{person} — Get tasks assigned to a person."""
+        try:
+            person = self.path.rsplit('/', 1)[-1]
+            result = self.get_my_tasks(person)
+            self.send_json(result)
+        except Exception as e:
+            self.send_json({'error': str(e)[:500]}, 500)
+
+    def handle_overdue_tasks(self):
+        """GET /api/tasks/overdue — Get all overdue items."""
+        try:
+            items = self.get_overdue_items()
+            self.send_json({'overdue': items, 'count': len(items)})
+        except Exception as e:
+            self.send_json({'error': str(e)[:500]}, 500)
+
+    def handle_accountability_dashboard(self):
+        """GET /api/dashboard/accountability — Per-person workload summary."""
+        try:
+            result = self.get_accountability_dashboard()
+            self.send_json(result)
+        except Exception as e:
+            self.send_json({'error': str(e)[:500]}, 500)
 
     # ─── VOICE (ElevenLabs) ───
     def handle_voice(self):
@@ -3601,7 +4494,7 @@ Rules:
             if not messages or messages[0].get('role') != 'system':
                 messages = [{'role': 'system', 'content': agent_context}] + messages
 
-            model = 'tencent/hy3:free'
+            model = 'openai/gpt-4o-mini'
             payload = json.dumps({
                 'model': model,
                 'messages': messages,
@@ -4014,6 +4907,83 @@ Rules:
                 pass
             recent_events = all_events[:10]
 
+            # ── Agent status from factory_agents.json ──
+            agents_data = load_agents()
+            agent_status = []
+            for a in agents_data.get('agents', []):
+                agent_status.append({
+                    'name': a.get('name', ''),
+                    'emoji': a.get('emoji', '🤖'),
+                    'status': a.get('status', 'offline'),
+                    'current_task': a.get('current_task', 'Idle'),
+                    'tasks_completed': a.get('tasks_completed', 0),
+                })
+
+            # ── Project health from ops data + projects ──
+            project_health = []
+            # Collect project names from ops
+            ops_projects = set()
+            for coll in ['punch', 'rfis', 'cos', 'incidents', 'issues', 'events']:
+                for item in ops.get(coll, []):
+                    p = item.get('project', '').strip()
+                    if p:
+                        ops_projects.add(p)
+            # Also include RYANS_PROJECTS
+            for p in RYANS_PROJECTS:
+                ops_projects.add(p['name'])
+            for pname in sorted(ops_projects):
+                # Count open RFIs for this project
+                open_rfis = sum(1 for r in ops.get('rfis', [])
+                    if r.get('project', '').strip().lower() == pname.lower()
+                    and str(r.get('status', '')).lower() in open_statuses)
+                # Find most recent activity date
+                latest_ts = ''
+                for coll in ['events', 'punch', 'rfis', 'cos', 'incidents', 'issues']:
+                    for item in ops.get(coll, []):
+                        if item.get('project', '').strip().lower() == pname.lower():
+                            ts = str(item.get('created_at', item.get('timestamp', '')))
+                            if ts > latest_ts:
+                                latest_ts = ts
+                # Days since last activity
+                days_since = None
+                if latest_ts:
+                    try:
+                        dt = time.strptime(latest_ts[:10], '%Y-%m-%d')
+                        days_since = max(0, (time.time() - time.mktime(dt)) / 86400)
+                    except Exception:
+                        pass
+                project_health.append({
+                    'name': pname,
+                    'completion_pct': 0,
+                    'open_rfis': open_rfis,
+                    'days_since_last_activity': round(days_since) if days_since is not None else None,
+                })
+
+            # ── Live integration data (BuilderTrend jobs when connected) ──
+            bt_data = None
+            try:
+                bt = BuilderTrendClient()
+                bt_health = bt.health()
+                if bt_health.get('connected'):
+                    jobs_raw = bt.list_jobs()
+                    # BuilderTrend API may return list or {'data': [...]} or {'results': [...]}
+                    if isinstance(jobs_raw, dict):
+                        jobs_list = jobs_raw.get('data') or jobs_raw.get('results') or []
+                    else:
+                        jobs_list = jobs_raw if isinstance(jobs_raw, list) else []
+                    bt_data = {
+                        'connected': True,
+                        'jobs': [{'id': j.get('id'), 'name': j.get('name', j.get('project_name', 'N/A')),
+                                   'status': j.get('status', 'unknown'),
+                                   'address': j.get('address', ''), 'city': j.get('city', ''),
+                                   'state': j.get('state', '')} for j in jobs_list[:20]],
+                        'job_count': len(jobs_list),
+                    }
+                else:
+                    bt_data = {'connected': False, 'error': bt_health.get('error', 'Not configured')}
+            except Exception:
+                bt_data = {'connected': False, 'error': 'Could not reach BuilderTrend'}
+
             self.send_json({
                 'risk_score': risk_score,
                 'open_items': {
@@ -4028,7 +4998,11 @@ Rules:
                 },
                 'money_at_risk': round(money_at_risk, 2),
                 'recent_events': recent_events,
+                'agent_status': agent_status,
+                'project_health': project_health,
                 'project': project_filter or 'all',
+                'accountability': self.get_accountability_dashboard(),
+                'bt_data': bt_data,
             })
         except Exception as e:
             self.send_json({'error': str(e)}, 500)
@@ -4250,6 +5224,345 @@ Rules:
             self.send_json({'success': True, 'page': result})
         except Exception as e:
             self.send_json({'error': str(e)}, 500)
+
+    # ─── CUSTOMER BRAIN UPLOAD ──────────────────────────────────────
+    def handle_brain_upload(self):
+        """POST /api/brain/upload — multipart upload: file + customer_name field.
+        Saves to tenant uploads dir, extracts text, sends to AI for summary,
+        writes the summary as a tenant brain page."""
+        import email
+        ctype = self.headers.get('Content-Type', '')
+        if not ctype.startswith('multipart/form-data'):
+            self.send_json({'ok': False, 'error': 'Expected multipart/form-data'}, 400)
+            return
+        try:
+            length = int(self.headers.get('Content-Length', 0))
+        except ValueError:
+            length = 0
+        if length <= 0 or length > MAX_UPLOAD_BYTES:
+            self.send_json({'ok': False, 'error': 'Invalid or too-large payload'}, 400)
+            return
+        try:
+            raw = self.rfile.read(length)
+        except Exception as e:
+            self.send_json({'ok': False, 'error': 'Read failed: %s' % e}, 400)
+            return
+        full = ('Content-Type: %s\r\n\r\n' % ctype).encode() + raw
+        msg = email.message_from_bytes(full)
+
+        uploaded_filename = None
+        customer_name = None
+        file_data = None
+        stack = [msg]
+        while stack:
+            part = stack.pop()
+            if part.is_multipart():
+                stack.extend(part.get_payload())
+                continue
+            disp = part.get('Content-Disposition', '')
+            # Field params: name="customer_name" or name="file"
+            m_name = re.search(r'name="([^"]+)"', disp)
+            field_name = m_name.group(1) if m_name else ''
+            if 'filename=' in disp:
+                # It's a file part
+                m = re.search(r'filename="?([^";]+)"?', disp)
+                if m:
+                    uploaded_filename = os.path.basename(m.group(1))
+                    file_data = part.get_payload(decode=True)
+            elif field_name == 'customer_name':
+                customer_name = part.get_payload(decode=True)
+                if isinstance(customer_name, bytes):
+                    customer_name = customer_name.decode('utf-8', errors='replace').strip()
+
+        if not file_data or not uploaded_filename:
+            self.send_json({'ok': False, 'error': 'No file received'}, 400)
+            return
+        if not customer_name:
+            customer_name = 'GreenTouch'  # default fallback
+
+        # Validate extension
+        ext = os.path.splitext(uploaded_filename)[1].lower()
+        if ext not in ALLOWED_UPLOAD_EXT:
+            self.send_json({'ok': False, 'error': 'File type not allowed: %s' % ext}, 400)
+            return
+
+        # Save to tenant uploads directory
+        slug = tenant_slug(customer_name)
+        uploads_dir = os.path.join(TENANTS_DIR, slug, 'uploads')
+        os.makedirs(uploads_dir, exist_ok=True)
+        safe_fn = re.sub(r'[^a-zA-Z0-9._-]', '_', uploaded_filename)
+        dest = os.path.join(uploads_dir, safe_fn)
+        if os.path.exists(dest):
+            dest = os.path.join(uploads_dir, '%d_%s' % (int(time.time()), safe_fn))
+        with open(dest, 'wb') as out:
+            out.write(file_data)
+
+        # Extract text from the file
+        extracted_text = ''
+        if ext == '.pdf':
+            try:
+                doc = fitz.open(stream=file_data, filetype='pdf')
+                pages = []
+                for page in doc:
+                    pages.append(page.get_text())
+                doc.close()
+                extracted_text = '\n'.join(pages)
+            except Exception as e:
+                extracted_text = f'[PDF extraction failed: {e}]'
+        elif ext == '.txt':
+            try:
+                extracted_text = file_data.decode('utf-8', errors='replace')
+            except Exception:
+                extracted_text = file_data.decode('latin-1', errors='replace')
+        elif ext in ('.jpg', '.jpeg', '.png'):
+            # Placeholder for images — extract filename and basic info
+            extracted_text = (
+                f'Image file: {uploaded_filename}\n'
+                f'Type: {ext[1:].upper()}\n'
+                f'Size: {len(file_data):,} bytes\n'
+                f'Saved to: {safe_fn}\n'
+                f'Customer: {customer_name}'
+            )
+        else:
+            # try plain text decode for other types
+            try:
+                extracted_text = file_data.decode('utf-8', errors='replace')
+            except Exception:
+                extracted_text = f'[Binary file: {uploaded_filename}, {len(file_data)} bytes]'
+
+        if not extracted_text.strip():
+            self.send_json({'ok': False, 'error': 'Could not extract any text from the file'}, 400)
+            return
+
+        # Send to OpenRouter for AI summary (same pattern as handle_chat)
+        title = uploaded_filename.rsplit('.', 1)[0].replace('_', ' ').replace('-', ' ') or 'Document'
+        prompt = (
+            f'Extract key facts, entities, dates, amounts, and decisions from this document. '
+            f'Return as bullet points.\n\nDocument:\n{extracted_text[:8000]}'
+        )
+        summary = ''
+        try:
+            data = json.dumps({
+                'model': 'google/gemini-2.5-flash-lite',
+                'messages': [
+                    {'role': 'system', 'content': 'You are a precise document analyst. Extract factual information only.'},
+                    {'role': 'user', 'content': prompt},
+                ],
+                'max_tokens': 1500,
+                'temperature': 0.3,
+            }).encode()
+            req = urllib.request.Request('https://openrouter.ai/api/v1/chat/completions',
+                data=data, headers={
+                    'Content-Type': 'application/json',
+                    'Authorization': f'Bearer {OR_KEY}',
+                    'HTTP-Referer': 'https://agentforce.works',
+                    'X-Title': 'AgentForce Brain Upload',
+                })
+            with urllib.request.urlopen(req, timeout=30) as r:
+                result = json.loads(r.read())
+                summary = result['choices'][0]['message']['content']
+        except Exception as e:
+            summary = f'AI summary unavailable: {e}\n\nRaw extract:\n{extracted_text[:2000]}'
+
+        entities_extracted = 'facts, entities, dates, amounts, decisions' in summary.lower() or bool(summary.strip())
+
+        # Write the AI summary as a tenant brain page
+        brain_result = write_tenant_brain_page(customer_name, title, summary)
+
+        self.send_json({
+            'ok': True,
+            'path': brain_result['path'],
+            'title': title,
+            'summary': summary,
+            'entities_extracted': entities_extracted,
+        })
+
+    def handle_brain_pages_list(self):
+        """GET /api/brain/pages?customer=X — list tenant brain pages."""
+        try:
+            qs = urllib.parse.urlparse(self.path).query
+            params = urllib.parse.parse_qs(qs)
+            customer = params.get('customer', [None])[0]
+            if not customer:
+                self.send_json({'error': 'Missing ?customer='}, 400)
+                return
+            pages = load_tenant_brain_pages(customer)
+            self.send_json({'customer': customer, 'pages': list(pages.values())})
+        except Exception as e:
+            self.send_json({'error': str(e)}, 500)
+
+    def handle_brain_uploads_list(self):
+        """GET /api/brain/uploads?customer=X — list uploaded files in tenant's uploads dir."""
+        try:
+            qs = urllib.parse.urlparse(self.path).query
+            params = urllib.parse.parse_qs(qs)
+            customer = params.get('customer', [None])[0]
+            if not customer:
+                self.send_json({'error': 'Missing ?customer='}, 400)
+                return
+            slug = tenant_slug(customer)
+            uploads_dir = os.path.join(TENANTS_DIR, slug, 'uploads')
+            files = []
+            if os.path.isdir(uploads_dir):
+                for fn in sorted(os.listdir(uploads_dir)):
+                    fp = os.path.join(uploads_dir, fn)
+                    if os.path.isfile(fp):
+                        ext = os.path.splitext(fn)[1].lower()
+                        is_image = ext in ('.jpg', '.jpeg', '.png', '.gif', '.webp')
+                        files.append({
+                            'name': fn,
+                            'size': os.path.getsize(fp),
+                            'modified': time.strftime('%Y-%m-%d %H:%M:%S', time.localtime(os.path.getmtime(fp))),
+                            'is_image': is_image,
+                            'url': f'/api/brain/download?customer={urllib.parse.quote(customer)}&file={urllib.parse.quote(fn)}',
+                        })
+            self.send_json({'customer': customer, 'files': files})
+        except Exception as e:
+            self.send_json({'error': str(e)}, 500)
+
+    def handle_brain_download(self):
+        """GET /api/brain/download?customer=X&file=Y — download an uploaded file."""
+        try:
+            qs = urllib.parse.urlparse(self.path).query
+            params = urllib.parse.parse_qs(qs)
+            customer = params.get('customer', [None])[0]
+            filename = params.get('file', [None])[0]
+            if not customer or not filename:
+                self.send_json({'error': 'Missing ?customer= or ?file='}, 400)
+                return
+            slug = tenant_slug(customer)
+            safe_fn = re.sub(r'[^a-zA-Z0-9._-]', '_', filename)
+            filepath = os.path.join(TENANTS_DIR, slug, 'uploads', safe_fn)
+            if not os.path.isfile(filepath):
+                self.send_json({'error': 'File not found'}, 404)
+                return
+            with open(filepath, 'rb') as f:
+                data = f.read()
+            ext = os.path.splitext(safe_fn)[1].lower()
+            ct = 'application/octet-stream'
+            if ext in ('.jpg', '.jpeg'): ct = 'image/jpeg'
+            elif ext == '.png': ct = 'image/png'
+            elif ext == '.gif': ct = 'image/gif'
+            elif ext == '.webp': ct = 'image/webp'
+            elif ext == '.pdf': ct = 'application/pdf'
+            elif ext == '.txt': ct = 'text/plain'
+            self.send_response(200)
+            self.send_header('Content-Type', ct)
+            self.send_header('Content-Length', len(data))
+            self.send_header('Content-Disposition', f'attachment; filename="{safe_fn}"')
+            self.end_headers()
+            self.wfile.write(data)
+        except Exception as e:
+            self.send_json({'error': str(e)}, 500)
+
+    def handle_brain_delete(self):
+        """POST /api/brain/delete — delete an uploaded file and its brain page."""
+        try:
+            body = json.loads(self.rfile.read(int(self.headers.get('Content-Length', 0))))
+            customer = body.get('customer', '')
+            filename = body.get('file', '')
+            if not customer or not filename:
+                self.send_json({'ok': False, 'error': 'Missing customer or file'}, 400)
+                return
+            slug = tenant_slug(customer)
+            safe_fn = re.sub(r'[^a-zA-Z0-9._-]', '_', filename)
+            filepath = os.path.join(TENANTS_DIR, slug, 'uploads', safe_fn)
+            deleted_file = False
+            if os.path.isfile(filepath):
+                os.remove(filepath)
+                deleted_file = True
+            # Also try to delete the brain page
+            brain_dir = os.path.join(TENANTS_DIR, slug, 'brain')
+            page_name = os.path.splitext(safe_fn)[0]
+            brain_page = os.path.join(brain_dir, page_name + '.md')
+            deleted_page = False
+            if os.path.isfile(brain_page):
+                os.remove(brain_page)
+                deleted_page = True
+            self.send_json({'ok': True, 'deleted_file': deleted_file, 'deleted_page': deleted_page})
+        except Exception as e:
+            self.send_json({'error': str(e)}, 500)
+
+    def handle_brain_chat(self):
+        """POST /api/brain/chat — Chat with AI that has access to uploaded docs/brain pages."""
+        try:
+            body = json.loads(self.rfile.read(int(self.headers.get('Content-Length', 0))))
+            messages = body.get('messages', [])
+            customer = body.get('customer', 'Green Touch Builders')
+            if not messages:
+                self.send_json({'error': 'No messages provided'}, 400)
+                return
+
+            user_message = messages[-1].get('content', '') if messages else ''
+            # Get relevant brain context for this query
+            brain_ctx = get_tenant_brain_context(customer, user_message, limit=5)
+            # Also search master brain
+            master_ctx = ''
+            try:
+                master_ctx = get_brain_context_for_query(user_message)
+            except Exception:
+                pass
+
+            system_prompt = (
+                "You are ProBot's AI assistant for " + customer + ". "
+                "You have access to the company's uploaded documents and knowledge base. "
+                "Answer questions using the provided context when available. "
+                "Be helpful, specific, and reference the documents when you can. "
+                "If the context doesn't cover something, say so honestly."
+            )
+            if brain_ctx:
+                system_prompt += f"\n\n=== CUSTOMER KNOWLEDGE BASE ===\n{brain_ctx[:3000]}"
+            if master_ctx:
+                system_prompt += f"\n\n=== ADDITIONAL CONTEXT ===\n{master_ctx[:1500]}"
+
+            full_messages = [{'role': 'system', 'content': system_prompt}] + messages
+
+            # Fallback model list — try each until one works
+            model = body.get('model', 'openai/gpt-4o-mini')
+            fallback_models = ['openai/gpt-4o-mini', 'meta-llama/llama-3.1-8b-instruct']
+            # If the requested model is already in the fallback list, skip it on retry
+            models_to_try = [model] + [m for m in fallback_models if m != model]
+
+            last_error = ''
+            for attempt, attempt_model in enumerate(models_to_try):
+                try:
+                    payload = json.dumps({
+                        'model': attempt_model,
+                        'messages': full_messages,
+                        'max_tokens': 2048,
+                        'temperature': 0.7,
+                    }).encode()
+
+                    req = urllib.request.Request('https://openrouter.ai/api/v1/chat/completions',
+                        data=payload, headers={
+                            'Content-Type': 'application/json',
+                            'Authorization': f'Bearer {OR_KEY}',
+                            'HTTP-Referer': 'https://agentforce.works',
+                            'X-Title': 'ProBot AI',
+                        })
+                    with urllib.request.urlopen(req, timeout=45) as r:
+                        result = json.loads(r.read())
+                    reply = result['choices'][0]['message']['content']
+                    self.send_json({'reply': reply, 'model': attempt_model, 'brain_context_used': bool(brain_ctx)})
+                    return
+                except urllib.error.HTTPError as e:
+                    last_error = f'HTTP {e.code}: {e.read().decode()[:100]}'
+                    continue
+                except Exception as e:
+                    last_error = str(e)[:100]
+                    continue
+
+            # All models failed — return graceful message
+            self.send_json({
+                'reply': 'AI service temporarily unavailable. Please try again in a moment.',
+                'error': last_error[:200],
+                'models_attempted': models_to_try,
+            })
+        except Exception as outer_e:
+            self.send_json({
+                'reply': 'AI service temporarily unavailable. Please try again in a moment.',
+                'error': str(outer_e)[:200],
+            })
 
     # ─── GRAPHIFY ENDPOINT ───
     def handle_graphify_query(self):

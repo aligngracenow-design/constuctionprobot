@@ -1,0 +1,362 @@
+{
+  "backend/agentforce_heartbeat.py": {
+    "mtime": 1783972399.1355398,
+    "ast_hash": "52f0b9f7fb3a159faca68b820095b218",
+    "semantic_hash": "52f0b9f7fb3a159faca68b820095b218"
+  },
+  "backend/provisioner.py": {
+    "mtime": 1783972783.9588847,
+    "ast_hash": "faa34c8be20c524b3316fce73944731e",
+    "semantic_hash": "faa34c8be20c524b3316fce73944731e"
+  },
+  "backend/schema.sql": {
+    "mtime": 1783965020.5025327,
+    "ast_hash": "8bfab673e2429bfbcbf0cb8459cdd86d",
+    "semantic_hash": "8bfab673e2429bfbcbf0cb8459cdd86d"
+  },
+  "backend/server.py": {
+    "mtime": 1784002743.9167352,
+    "ast_hash": "dd28468f9f9c58e36662d64d7f3d3319",
+    "semantic_hash": "dd28468f9f9c58e36662d64d7f3d3319"
+  },
+  "factory_agents.json": {
+    "mtime": 1784545639.0508106,
+    "ast_hash": "7bc9d9ec71a0d864f4a5c825c1cb5436",
+    "semantic_hash": "7bc9d9ec71a0d864f4a5c825c1cb5436"
+  },
+  "factory_server.py": {
+    "mtime": 1784923231.6664932,
+    "ast_hash": "fe224e51c2fb30f8a1230af3f5ea94d1",
+    "semantic_hash": "fe224e51c2fb30f8a1230af3f5ea94d1"
+  },
+  "murvis-command.js": {
+    "mtime": 1784545581.8667004,
+    "ast_hash": "fb0ced9a878b1e3c7ab8d7261c6de782",
+    "semantic_hash": "fb0ced9a878b1e3c7ab8d7261c6de782"
+  },
+  "AGENTFORCE-BUSINESS-PLAN.md": {
+    "mtime": 1783965457.933912,
+    "ast_hash": "a258d8a7afb6a2ddee39b5dc56578746",
+    "semantic_hash": ""
+  },
+  "DEPLOYMENT-STEPS.md": {
+    "mtime": 1783970693.9612074,
+    "ast_hash": "be8581d7d0a5811dbbb0a2b5a3ba43bd",
+    "semantic_hash": ""
+  },
+  "LAUNCH-CHECKLIST.md": {
+    "mtime": 1783966953.9144237,
+    "ast_hash": "a157f6506867e9986e43f5036afe659a",
+    "semantic_hash": ""
+  },
+  "backend/requirements.txt": {
+    "mtime": 1783970663.5621905,
+    "ast_hash": "0320934aa48a28430062685406c937e1",
+    "semantic_hash": ""
+  },
+  "dashboard/ai-audit.html": {
+    "mtime": 1783975534.7628634,
+    "ast_hash": "d7bf9a607c8368f6a773df000ee8952a",
+    "semantic_hash": ""
+  },
+  "dashboard/mission-control.html": {
+    "mtime": 1783975534.7628634,
+    "ast_hash": "8dfd5fc9005ca502430bec13c5d92bbd",
+    "semantic_hash": ""
+  },
+  "master-brain/01_Founder_Vision.md": {
+    "mtime": 1783965834.559281,
+    "ast_hash": "a6c2d562874f4906d5c8b1e56f42c942",
+    "semantic_hash": ""
+  },
+  "master-brain/02_Company_Identity.md": {
+    "mtime": 1783965834.6142812,
+    "ast_hash": "4084b439e56a0a2d35d1efb4799d3e93",
+    "semantic_hash": ""
+  },
+  "master-brain/03_Business_Model.md": {
+    "mtime": 1783965834.569281,
+    "ast_hash": "2866b71f2a52faf0b8745c6c197c9b7a",
+    "semantic_hash": ""
+  },
+  "master-brain/04_AgentForce_Platform_Strategy.md": {
+    "mtime": 1783965868.537322,
+    "ast_hash": "d4cf7442f446cba3409ea3625909b8a7",
+    "semantic_hash": ""
+  },
+  "master-brain/05_Hermes_Core_Agent.md": {
+    "mtime": 1783965868.4833221,
+    "ast_hash": "0415b1fdca0cfb531aeef98e226a38bb",
+    "semantic_hash": ""
+  },
+  "master-brain/06_Product_Roadmap.md": {
+    "mtime": 1783965868.485322,
+    "ast_hash": "fc6a2a224f94fcd61cacc81b088a1aa9",
+    "semantic_hash": ""
+  },
+  "master-brain/07_Technical_Architecture.md": {
+    "mtime": 1783965908.7723696,
+    "ast_hash": "dc16e9589de6252d0371bd3c9fd630ae",
+    "semantic_hash": ""
+  },
+  "master-brain/08_Sales_Marketing_Brain.md": {
+    "mtime": 1783965908.7853696,
+    "ast_hash": "9837cd05d15e5e082e78635f2129c405",
+    "semantic_hash": ""
+  },
+  "master-brain/09_Client_Implementation_Framework.md": {
+    "mtime": 1783965908.8173697,
+    "ast_hash": "9350bfbe9d7d14eb2fe979ad92ef0049",
+    "semantic_hash": ""
+  },
+  "master-brain/10_Decision_Making_Framework.md": {
+    "mtime": 1783965996.5224705,
+    "ast_hash": "867fd6d8c2fb2ce6f451a5fff98a288c",
+    "semantic_hash": ""
+  },
+  "master-brain/11_Knowledge_Links.md": {
+    "mtime": 1783965996.4834704,
+    "ast_hash": "ab2330d31709fd7c611a3030bae1ce26",
+    "semantic_hash": ""
+  },
+  "master-brain/12_Future_Vision_2030.md": {
+    "mtime": 1783965996.5054705,
+    "ast_hash": "988f37db5f54c37ca6a974e3955cc371",
+    "semantic_hash": ""
+  },
+  "murvis-command.html": {
+    "mtime": 1784534023.1229706,
+    "ast_hash": "cfabba009de295374855908bc6ae0513",
+    "semantic_hash": ""
+  },
+  "data/factory_agents.json": {
+    "mtime": 1784545639.0508106,
+    "ast_hash": "7bc9d9ec71a0d864f4a5c825c1cb5436",
+    "semantic_hash": "7bc9d9ec71a0d864f4a5c825c1cb5436"
+  },
+  "deploy_hostinger.sh": {
+    "mtime": 1784582058.5391984,
+    "ast_hash": "4fe2ec2feeba106e426e9e03bdda982e",
+    "semantic_hash": "4fe2ec2feeba106e426e9e03bdda982e"
+  },
+  "netlify/functions/api.js": {
+    "mtime": 1784550174.6429417,
+    "ast_hash": "d70476fccf37c220335265c3d4d25dcb",
+    "semantic_hash": "d70476fccf37c220335265c3d4d25dcb"
+  },
+  "netlify/functions/shared.js": {
+    "mtime": 1784550161.1859283,
+    "ast_hash": "b206910b995be7bf40bd711e2875893a",
+    "semantic_hash": "b206910b995be7bf40bd711e2875893a"
+  },
+  "netlify/functions/templates.json": {
+    "mtime": 1784550153.5329208,
+    "ast_hash": "04bb840a82c14a60e77856483fdeafb1",
+    "semantic_hash": "04bb840a82c14a60e77856483fdeafb1"
+  },
+  "package.json": {
+    "mtime": 1784550184.1959512,
+    "ast_hash": "516f7d3cc2c36d897a481ce1ae14ec3b",
+    "semantic_hash": "516f7d3cc2c36d897a481ce1ae14ec3b"
+  },
+  "proposal-app.js": {
+    "mtime": 1784923284.4575253,
+    "ast_hash": "7ef6427e56e38c61939c09bba3a6d5fb",
+    "semantic_hash": "7ef6427e56e38c61939c09bba3a6d5fb"
+  },
+  "proposal-data.js": {
+    "mtime": 1784922206.8490112,
+    "ast_hash": "7c931d3a678d18df022b715ed1285502",
+    "semantic_hash": "7c931d3a678d18df022b715ed1285502"
+  },
+  "proposal-render.js": {
+    "mtime": 1784922232.0970168,
+    "ast_hash": "5201e5d4468f2e822e9823b4119e3c1e",
+    "semantic_hash": "5201e5d4468f2e822e9823b4119e3c1e"
+  },
+  "scripts/commit_push_murvis.sh": {
+    "mtime": 1784567823.0980923,
+    "ast_hash": "068d98b9523a1b2dd03e184ef5e822f3",
+    "semantic_hash": "068d98b9523a1b2dd03e184ef5e822f3"
+  },
+  "scripts/push_murvis.sh": {
+    "mtime": 1784567147.1236174,
+    "ast_hash": "660590a147c7ac802ba7e1670072562e",
+    "semantic_hash": "660590a147c7ac802ba7e1670072562e"
+  },
+  "scripts/push_murvis2.sh": {
+    "mtime": 1784569084.3842144,
+    "ast_hash": "c8005cb3bbf5dd14043f22d083003117",
+    "semantic_hash": "c8005cb3bbf5dd14043f22d083003117"
+  },
+  "scripts/push_only.sh": {
+    "mtime": 1784569147.2682676,
+    "ast_hash": "9823eab43c445e5ebeda58fa543e69c9",
+    "semantic_hash": "9823eab43c445e5ebeda58fa543e69c9"
+  },
+  "watchdog.py": {
+    "mtime": 1784562818.1410887,
+    "ast_hash": "1230fed92f8f7303b3bf98431ef7b5d7",
+    "semantic_hash": "1230fed92f8f7303b3bf98431ef7b5d7"
+  },
+  ".specify/feature.json": {
+    "mtime": 1784893281.3316295,
+    "ast_hash": "fe30d3bec7fc3ac64e32a2bc4e7032ec",
+    "semantic_hash": "fe30d3bec7fc3ac64e32a2bc4e7032ec"
+  },
+  ".specify/init-options.json": {
+    "mtime": 1784661900.836325,
+    "ast_hash": "08cc4a29cc7a62d3ee77ad020c963d9b",
+    "semantic_hash": "08cc4a29cc7a62d3ee77ad020c963d9b"
+  },
+  ".specify/integration.json": {
+    "mtime": 1784661900.796325,
+    "ast_hash": "ac3c88446b4db5d88ac74db45be400a5",
+    "semantic_hash": "ac3c88446b4db5d88ac74db45be400a5"
+  },
+  ".specify/integrations/copilot.manifest.json": {
+    "mtime": 1784661900.795325,
+    "ast_hash": "85e885b4323c728f4b32115003eb2abf",
+    "semantic_hash": "85e885b4323c728f4b32115003eb2abf"
+  },
+  ".specify/integrations/speckit.manifest.json": {
+    "mtime": 1784661900.816325,
+    "ast_hash": "0e6eaa464c576e1f52a867c8e7f22afe",
+    "semantic_hash": "0e6eaa464c576e1f52a867c8e7f22afe"
+  },
+  ".specify/memory/.constitution-template.json": {
+    "mtime": 1784661900.838325,
+    "ast_hash": "7e3332a78cec1722b4351c6bf52dfc51",
+    "semantic_hash": "7e3332a78cec1722b4351c6bf52dfc51"
+  },
+  ".specify/scripts/bash/check-prerequisites.sh": {
+    "mtime": 1784661900.8113248,
+    "ast_hash": "b25a984a83c1765d352fd3c0ae319045",
+    "semantic_hash": "b25a984a83c1765d352fd3c0ae319045"
+  },
+  ".specify/scripts/bash/common.sh": {
+    "mtime": 1784661900.809325,
+    "ast_hash": "694d93e1ffecbdbaec66aeadd481e2de",
+    "semantic_hash": "694d93e1ffecbdbaec66aeadd481e2de"
+  },
+  ".specify/scripts/bash/create-new-feature.sh": {
+    "mtime": 1784661900.806325,
+    "ast_hash": "ee565195b7ac6f8b7b0f6b86aaab4df0",
+    "semantic_hash": "ee565195b7ac6f8b7b0f6b86aaab4df0"
+  },
+  ".specify/scripts/bash/setup-plan.sh": {
+    "mtime": 1784661900.810325,
+    "ast_hash": "1b67d9a24a580f91ed8c5d1596ad3bd5",
+    "semantic_hash": "1b67d9a24a580f91ed8c5d1596ad3bd5"
+  },
+  ".specify/scripts/bash/setup-tasks.sh": {
+    "mtime": 1784661900.807325,
+    "ast_hash": "ca80794ff10eb25b554393917b218f76",
+    "semantic_hash": "ca80794ff10eb25b554393917b218f76"
+  },
+  ".specify/workflows/workflow-registry.json": {
+    "mtime": 1784661900.836325,
+    "ast_hash": "4df778aa3b06bd502ca946b9fffb5da1",
+    "semantic_hash": "4df778aa3b06bd502ca946b9fffb5da1"
+  },
+  ".vscode/settings.json": {
+    "mtime": 1784578859.5193229,
+    "ast_hash": "71ce04c96375523d09cf98d4bb1209b9",
+    "semantic_hash": "71ce04c96375523d09cf98d4bb1209b9"
+  },
+  "bot_config.py": {
+    "mtime": 1784914535.6330295,
+    "ast_hash": "762a1c8845c806ecec41d78a02e053a6",
+    "semantic_hash": "762a1c8845c806ecec41d78a02e053a6"
+  },
+  "bundle-test.js": {
+    "mtime": 1784673710.8535578,
+    "ast_hash": "7f3ccda0832773b654ceb9356267c084",
+    "semantic_hash": "7f3ccda0832773b654ceb9356267c084"
+  },
+  "data/projects/peterson-restaurant-concept-0bfd7c/project.json": {
+    "mtime": 1784904972.1993144,
+    "ast_hash": "ff41b3d1cc75d5474c1ca476a5dd1b65",
+    "semantic_hash": "ff41b3d1cc75d5474c1ca476a5dd1b65"
+  },
+  "data/projects/peterson-restaurant-concept-0bfd7c/team.json": {
+    "mtime": 1784904972.1993144,
+    "ast_hash": "ddfe3e7c45cf379281557e7fc6171446",
+    "semantic_hash": "ddfe3e7c45cf379281557e7fc6171446"
+  },
+  "data/projects/peterson-restaurant-concept-a9091f/estimate/qualification.json": {
+    "mtime": 1784918955.7352817,
+    "ast_hash": "5019dd74052395848560d3bde824ffe8",
+    "semantic_hash": "5019dd74052395848560d3bde824ffe8"
+  },
+  "data/projects/peterson-restaurant-concept-a9091f/estimate/risk.json": {
+    "mtime": 1784920503.8366337,
+    "ast_hash": "45894e92d2d364e59ed3bc52d7e7a69f",
+    "semantic_hash": "45894e92d2d364e59ed3bc52d7e7a69f"
+  },
+  "data/projects/peterson-restaurant-concept-a9091f/portal/activity.json": {
+    "mtime": 1784904924.1702838,
+    "ast_hash": "be89d081007cfb0b56bcb857913a2044",
+    "semantic_hash": "be89d081007cfb0b56bcb857913a2044"
+  },
+  "data/projects/peterson-restaurant-concept-a9091f/portal/client.json": {
+    "mtime": 1784904924.1692839,
+    "ast_hash": "af8aac3cd2606512abf7c4c0dc0d2649",
+    "semantic_hash": "af8aac3cd2606512abf7c4c0dc0d2649"
+  },
+  "data/projects/peterson-restaurant-concept-a9091f/portal/decisions.json": {
+    "mtime": 1784893891.1621633,
+    "ast_hash": "c8ae83962a394ae6c73538538d10e193",
+    "semantic_hash": "c8ae83962a394ae6c73538538d10e193"
+  },
+  "data/projects/peterson-restaurant-concept-a9091f/portal/messages.json": {
+    "mtime": 1784908070.9584668,
+    "ast_hash": "77fb7e84401892426b385c1658d2561e",
+    "semantic_hash": "77fb7e84401892426b385c1658d2561e"
+  },
+  "data/projects/peterson-restaurant-concept-a9091f/portal/notifications.json": {
+    "mtime": 1784908070.9584668,
+    "ast_hash": "c978ff958a819fd668c567dab87d248a",
+    "semantic_hash": "c978ff958a819fd668c567dab87d248a"
+  },
+  "data/projects/peterson-restaurant-concept-a9091f/portal/staff.json": {
+    "mtime": 1784899440.5971868,
+    "ast_hash": "3553e9433c173c22191973cb86a7ea31",
+    "semantic_hash": "3553e9433c173c22191973cb86a7ea31"
+  },
+  "data/projects/peterson-restaurant-concept-a9091f/project.json": {
+    "mtime": 1784905170.1544394,
+    "ast_hash": "d35ae5e026b14871284751c2ee9f9e92",
+    "semantic_hash": "d35ae5e026b14871284751c2ee9f9e92"
+  },
+  "data/projects/peterson-restaurant-concept-a9091f/team.json": {
+    "mtime": 1784905170.1534393,
+    "ast_hash": "85ba3afcf1f2c730396561a90543961d",
+    "semantic_hash": "85ba3afcf1f2c730396561a90543961d"
+  },
+  "portal.js": {
+    "mtime": 1784899051.380807,
+    "ast_hash": "d5f96e6e3df58fef540d9ca1a637e114",
+    "semantic_hash": "d5f96e6e3df58fef540d9ca1a637e114"
+  },
+  "start_bot.sh": {
+    "mtime": 1784903918.3496091,
+    "ast_hash": "7571458dea864294be5e1e67fa52529f",
+    "semantic_hash": "7571458dea864294be5e1e67fa52529f"
+  },
+  "start_cpb_bot.sh": {
+    "mtime": 1784914424.0398736,
+    "ast_hash": "9d99060372bfa0a3bf79d8c615cc25fe",
+    "semantic_hash": "9d99060372bfa0a3bf79d8c615cc25fe"
+  },
+  "telegram_bot.py": {
+    "mtime": 1784923103.7614167,
+    "ast_hash": "30bfbd1b19ca892dddfe89cb54f35ebf",
+    "semantic_hash": "30bfbd1b19ca892dddfe89cb54f35ebf"
+  },
+  "voice.js": {
+    "mtime": 1784908197.17856,
+    "ast_hash": "cf42cef1d87061c59b56136e57c14abe",
+    "semantic_hash": "cf42cef1d87061c59b56136e57c14abe"
+  }
+}

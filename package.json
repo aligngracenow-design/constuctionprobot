@@ -1,0 +1,7 @@
+{
+  "name": "agentforce-netlify",
+  "version": "1.0.0",
+  "description": "AgentForce.works static site + Netlify Functions for audit/templates, proxying heavy APIs to murvis.fun",
+  "private": true,
+  "dependencies": {}
+}

@@ -1,0 +1,596 @@
+{
+  "tasks": [
+    {
+      "id": "task-001",
+      "title": "Order Andersen 400 windows",
+      "project": "Peterson Restaurant",
+      "type": "task",
+      "priority": "high",
+      "assigned_to": "Sam",
+      "due_date": "2026-07-29",
+      "status": "open",
+      "created_at": "2026-07-27",
+      "created_by": "Graham",
+      "assigned_at": "2026-07-28 18:41"
+    },
+    {
+      "id": "task-002",
+      "title": "Electrical sub pricing for EDENS",
+      "project": "EDENS Mixed-Use",
+      "type": "task",
+      "priority": "high",
+      "assigned_to": "Ryan",
+      "due_date": "2026-08-01",
+      "status": "in_progress",
+      "created_at": "2026-07-27",
+      "created_by": "Graham"
+    },
+    {
+      "id": "task-003",
+      "title": "Update Lauer bid in Procore",
+      "project": "Lauer Commercial",
+      "type": "task",
+      "priority": "medium",
+      "assigned_to": "Ryan",
+      "due_date": "2026-07-27",
+      "status": "open",
+      "created_at": "2026-07-25",
+      "created_by": "Graham"
+    },
+    {
+      "id": "task-004",
+      "title": "Weekly safety walkthrough",
+      "project": "Peterson Restaurant",
+      "type": "task",
+      "priority": "medium",
+      "assigned_to": "Sam",
+      "due_date": "2026-07-29",
+      "status": "open",
+      "created_at": "2026-07-28",
+      "created_by": "Paul"
+    },
+    {
+      "id": "task-005",
+      "title": "Material takeoff for Troon clubhouse",
+      "project": "Troon Golf Clubhouse",
+      "type": "task",
+      "priority": "medium",
+      "assigned_to": "Mark",
+      "due_date": "2026-07-27",
+      "status": "open",
+      "created_at": "2026-07-24",
+      "created_by": "Paul"
+    },
+    {
+      "id": "task-006",
+      "title": "Send Wells Fargo proposal revision",
+      "project": "Wells Fargo DC Phase 2",
+      "type": "task",
+      "priority": "high",
+      "assigned_to": "Graham",
+      "due_date": "2026-07-29",
+      "status": "open",
+      "created_at": "2026-07-28",
+      "created_by": "Ryan"
+    },
+    {
+      "id": "task-007",
+      "title": "Permit application for National Theatre",
+      "project": "National Theatre Precon",
+      "type": "task",
+      "priority": "high",
+      "assigned_to": "Paul",
+      "due_date": "2026-07-27",
+      "status": "open",
+      "created_at": "2026-07-23",
+      "created_by": "Graham"
+    },
+    {
+      "id": "task-008",
+      "title": "RFI response \u2014 structural load rooftop HVAC",
+      "project": "Peterson Restaurant",
+      "type": "task",
+      "priority": "high",
+      "assigned_to": "Ryan",
+      "due_date": "2026-07-27",
+      "status": "in_progress",
+      "created_at": "2026-07-26",
+      "created_by": "Paul"
+    },
+    {
+      "id": "task-009",
+      "title": "Subcontractor walkthrough scheduling",
+      "project": "National Theatre Precon",
+      "type": "task",
+      "priority": "medium",
+      "assigned_to": "Sam",
+      "due_date": "2026-08-01",
+      "status": "open",
+      "created_at": "2026-07-28",
+      "created_by": "Paul"
+    },
+    {
+      "id": "task-010",
+      "title": "Insurance cert update for all subs",
+      "project": "Troon Golf Clubhouse",
+      "type": "task",
+      "priority": "low",
+      "assigned_to": "Mark",
+      "due_date": "2026-08-01",
+      "status": "done",
+      "created_at": "2026-07-25",
+      "created_by": "Graham",
+      "completed_at": "2026-07-28"
+    },
+    {
+      "id": "task-1785301199",
+      "title": "Test task from API",
+      "project": "Green Touch Builders",
+      "type": "task",
+      "priority": "high",
+      "assigned_to": "Ryan",
+      "due_date": "2026-08-15",
+      "status": "open",
+      "created_at": "2026-07-29 04:59",
+      "created_by": "system"
+    },
+    {
+      "id": "task-1785301318",
+      "title": "Test task from demo",
+      "project": "Peterson Restaurant",
+      "type": "task",
+      "priority": "high",
+      "assigned_to": "Graham",
+      "due_date": "2026-08-01",
+      "status": "open",
+      "created_at": "2026-07-29 05:01",
+      "created_by": "system"
+    }
+  ],
+  "punch": [
+    {
+      "id": "punc-001",
+      "item": "Fix drywall in unit 4 bathroom",
+      "project": "Peterson Restaurant",
+      "severity": "medium",
+      "assigned_to": "Paul",
+      "due_date": "2026-07-29",
+      "status": "open",
+      "created_at": "2026-07-28",
+      "created_by": "Graham"
+    },
+    {
+      "id": "punc-002",
+      "item": "Leak in unit 4 bathroom",
+      "project": "Peterson Restaurant",
+      "severity": "medium",
+      "assigned_to": "Sam",
+      "due_date": "2026-07-27",
+      "status": "open",
+      "created_at": "2026-07-27",
+      "created_by": "Ryan"
+    }
+  ],
+  "rfis": [
+    {
+      "id": "rfis-001",
+      "title": "Verify structural load capacity for rooftop HVAC unit",
+      "project": "Peterson Restaurant",
+      "status": "open",
+      "assigned_to": "Ryan",
+      "due_date": "2026-07-27",
+      "created_at": "2026-07-27",
+      "created_by": "Paul"
+    },
+    {
+      "id": "rfis-002",
+      "title": "Confirm fire rating on stairwell doors",
+      "project": "National Theatre Precon",
+      "status": "open",
+      "assigned_to": "Mark",
+      "due_date": "2026-07-29",
+      "created_at": "2026-07-28",
+      "created_by": "Graham"
+    }
+  ],
+  "cos": [],
+  "deliveries": [],
+  "crew": [],
+  "incidents": [],
+  "toolbox": [],
+  "dailyreports": [],
+  "blocks": [],
+  "permits": [],
+  "inspections": [],
+  "submittals": [],
+  "liens": [],
+  "planrevs": [],
+  "meetings": [],
+  "contacts": [],
+  "photos": [],
+  "reminders": [],
+  "opportunities": [],
+  "test_pytest_ops": [],
+  "test": [],
+  "events": [
+    {
+      "project": "BattleTest",
+      "type": "task",
+      "source": "manual",
+      "title": "Test event",
+      "priority": "high",
+      "id": "evt-60fcac69a17f",
+      "created_at": "2026-07-27 20:17"
+    },
+    {
+      "project": "Test Project",
+      "type": "task",
+      "source": "manual",
+      "title": "E2E Verification Complete",
+      "priority": "low",
+      "description": "All endpoints verified end-to-end.",
+      "id": "evt-8c2b86341cef",
+      "created_at": "2026-07-28 16:01"
+    },
+    {
+      "project": "EDENS Mixed-Use",
+      "type": "task",
+      "source": "meeting",
+      "title": "do. Graham: Good. One more thing \u2014 I decided we are raising our retainage to 8% on all new contracts. Paul: Noted. That ",
+      "priority": "medium",
+      "description": "Assigned to: . Deadline: not set.",
+      "id": "evt-18e90bfd40d1",
+      "created_at": "2026-07-28 17:43"
+    }
+  ],
+  "test_btl": [],
+  "issues": [
+    {
+      "id": "issu-001",
+      "type": "water_damage",
+      "description": "water damage behind north wall",
+      "project": "Peterson Restaurant",
+      "location": "suite 200",
+      "status": "open",
+      "assigned_to": "Sam",
+      "due_date": "2026-07-27",
+      "reported_by": "Ryan",
+      "created_at": "2026-07-27"
+    }
+  ],
+  "blueprints": [
+    {
+      "company_name": "Test Co",
+      "industry": "construction",
+      "id": "bp-a0a9be3cfccd",
+      "saved_at": "2026-07-27 21:21"
+    },
+    {
+      "company_name": "Test Co",
+      "industry": "Roofing",
+      "test": true,
+      "id": "bp-cbb807fbfb99",
+      "saved_at": "2026-07-27 21:27"
+    },
+    {
+      "company_name": "Green Touch",
+      "industry": "construction",
+      "stage": "test",
+      "id": "bp-a9801f51324e",
+      "saved_at": "2026-07-27 21:29"
+    },
+    {
+      "company_data": {
+        "company_name": "Green Touch Builders",
+        "industry": "GC",
+        "employees": "16-50",
+        "revenue": "2m_5m",
+        "services": "Commercial construction, design-build, renovations",
+        "growth_goal": "scale",
+        "company_dna_q1": "leadership team driven",
+        "company_dna_q2": "leadership team driven",
+        "company_dna_q3": "leadership team driven",
+        "company_dna_q4": "leadership team driven",
+        "company_dna_q5": "leadership team driven",
+        "process_dna_q1": "Standard process",
+        "process_dna_q2": "Standard process",
+        "process_dna_q3": "Standard process",
+        "process_dna_q4": "Standard process",
+        "process_dna_q5": "Standard process",
+        "process_dna_q6": "Standard process",
+        "process_dna_q7": "Standard process",
+        "human_dna_q1": "Key people",
+        "human_dna_q2": "Key people",
+        "human_dna_q3": "Key people",
+        "human_dna_q4": "Key people",
+        "human_dna_q5": "Key people",
+        "knowledge_dna_q1": "Documented",
+        "knowledge_dna_q2": "Documented",
+        "knowledge_dna_q3": "Documented",
+        "knowledge_dna_q4": "Documented",
+        "comm_dna_q1": "Via meetings",
+        "comm_dna_q2": "Via meetings",
+        "comm_dna_q3": "Via meetings",
+        "comm_dna_q4": "Via meetings",
+        "comm_dna_q5": "Via meetings",
+        "financial_dna_q1": "Standard financials",
+        "financial_dna_q2": "Standard financials",
+        "financial_dna_q3": "Standard financials",
+        "financial_dna_q4": "Standard financials",
+        "financial_dna_q5": "Standard financials",
+        "financial_dna_q6": "Standard financials",
+        "financial_dna_q7": "Standard financials"
+      },
+      "roi_data": {
+        "categories": [
+          {
+            "key": "proposals",
+            "emoji": "\ud83d\udcd0",
+            "title": "Proposals & Bids",
+            "before_hours": 6,
+            "volume": 200,
+            "wage": 90,
+            "reduction": 0.6,
+            "detail": "6 hrs \u00d7 200 proposals/year",
+            "before_label": "6 hrs/bid",
+            "after_label": "2.4 hrs/bid",
+            "before_total": 1200,
+            "after_total": 480,
+            "hours_saved": 720,
+            "annual_savings": 64800,
+            "reduction_pct": 60
+          },
+          {
+            "key": "scheduling",
+            "emoji": "\ud83d\udcc5",
+            "title": "Scheduling & Dispatch",
+            "before_hours": 1.5,
+            "volume": 400,
+            "wage": 85,
+            "reduction": 0.7,
+            "detail": "1.5 hrs \u00d7 400 schedule events/year",
+            "before_label": "1.5 hrs/event",
+            "after_label": "0.45 hrs/event",
+            "before_total": 600,
+            "after_total": 180.00000000000003,
+            "hours_saved": 420,
+            "annual_savings": 35700,
+            "reduction_pct": 70
+          },
+          {
+            "key": "email",
+            "emoji": "\ud83d\udcac",
+            "title": "Email & Comms",
+            "before_hours": 0.15,
+            "volume": 10000,
+            "wage": 65,
+            "reduction": 0.6,
+            "detail": "9 min \u00d7 10000 emails/year",
+            "before_label": "9 min/email",
+            "after_label": "3.6 min/email",
+            "before_total": 1500,
+            "after_total": 600,
+            "hours_saved": 900,
+            "annual_savings": 58500,
+            "reduction_pct": 60
+          },
+          {
+            "key": "meetings",
+            "emoji": "\ud83c\udf99\ufe0f",
+            "title": "Meetings",
+            "before_hours": 0.75,
+            "volume": 400,
+            "wage": 65,
+            "reduction": 0.35,
+            "detail": "45 min \u00d7 400 meetings/year (6 attendees)",
+            "before_label": "45 min/meeting",
+            "after_label": "29 min/meeting",
+            "before_total": 300,
+            "after_total": 195,
+            "hours_saved": 105,
+            "annual_savings": 6825,
+            "reduction_pct": 35
+          },
+          {
+            "key": "invoicing",
+            "emoji": "\ud83e\uddfe",
+            "title": "Invoicing",
+            "before_hours": 0.5,
+            "volume": 360,
+            "wage": 45,
+            "reduction": 0.83,
+            "detail": "30 min \u00d7 360 invoices/year",
+            "before_label": "30 min/invoice",
+            "after_label": "5 min/invoice",
+            "before_total": 180,
+            "after_total": 30.60000000000001,
+            "hours_saved": 149.39999999999998,
+            "annual_savings": 6722.999999999999,
+            "reduction_pct": 83
+          },
+          {
+            "key": "collections",
+            "emoji": "\ud83d\udcb0",
+            "title": "Collections",
+            "before_hours": 0.25,
+            "volume": 360,
+            "wage": 45,
+            "reduction": 0.75,
+            "detail": "15 min \u00d7 360 invoices chasing payments (avg 45d to paid)",
+            "before_label": "15 min/invoice",
+            "after_label": "4 min/invoice",
+            "before_total": 90,
+            "after_total": 22.5,
+            "hours_saved": 67.5,
+            "annual_savings": 3037.5,
+            "reduction_pct": 75
+          },
+          {
+            "key": "marketing",
+            "emoji": "\ud83d\udce2",
+            "title": "Marketing & Follow-up",
+            "before_hours": 2,
+            "volume": 52,
+            "wage": 65,
+            "reduction": 0.5,
+            "detail": "2 hrs/week \u00d7 52 weeks of marketing & follow-up",
+            "before_label": "2 hrs/week",
+            "after_label": "1.0 hrs/week",
+            "before_total": 104,
+            "after_total": 52,
+            "hours_saved": 52,
+            "annual_savings": 3380,
+            "reduction_pct": 50
+          }
+        ],
+        "total_savings": 178966,
+        "total_hours_saved": 2414,
+        "total_before_hours": 3974,
+        "parsed": {
+          "bids": {
+            "bidsPerWeek": 4,
+            "hoursEach": 6
+          },
+          "meetings": {
+            "count": 8,
+            "lengthMin": 45,
+            "attendees": 6
+          },
+          "emails": {
+            "emails": 40,
+            "calls": 20
+          },
+          "invoicing": {
+            "count": 30,
+            "daysToPaid": 45
+          },
+          "annualBids": 200,
+          "annualMeetings": 400,
+          "annualEmails": 10000,
+          "annualInvoices": 360
+        }
+      },
+      "scores": {
+        "operational": 72,
+        "communication": 69,
+        "knowledge": 69,
+        "automation": 60,
+        "visibility": 71,
+        "overall": 68
+      },
+      "company_name": "Unknown",
+      "industry": "GC",
+      "total_savings": 178966,
+      "overall_score": 68,
+      "stage": "completed",
+      "id": "bp-032e5e0d0f54",
+      "saved_at": "2026-07-28 07:38"
+    }
+  ],
+  "tasks_timeline": [
+    {
+      "item_id": "task-001",
+      "timestamp": "2026-07-27 14:00",
+      "action": "created",
+      "changed_by": "Graham",
+      "old_value": null,
+      "new_value": "Order Andersen 400 windows"
+    },
+    {
+      "item_id": "task-001",
+      "timestamp": "2026-07-27 14:05",
+      "action": "assigned",
+      "changed_by": "Graham",
+      "old_value": null,
+      "new_value": "Paul"
+    },
+    {
+      "item_id": "task-003",
+      "timestamp": "2026-07-25 09:00",
+      "action": "created",
+      "changed_by": "Graham",
+      "old_value": null,
+      "new_value": "Update Lauer bid"
+    },
+    {
+      "item_id": "task-003",
+      "timestamp": "2026-07-25 09:01",
+      "action": "assigned",
+      "changed_by": "Graham",
+      "old_value": null,
+      "new_value": "Ryan"
+    },
+    {
+      "item_id": "task-008",
+      "timestamp": "2026-07-26 11:00",
+      "action": "created",
+      "changed_by": "Paul",
+      "old_value": null,
+      "new_value": "RFI response - rooftop HVAC"
+    },
+    {
+      "item_id": "task-008",
+      "timestamp": "2026-07-26 11:01",
+      "action": "assigned",
+      "changed_by": "Paul",
+      "old_value": null,
+      "new_value": "Ryan"
+    },
+    {
+      "item_id": "task-008",
+      "timestamp": "2026-07-28 08:30",
+      "action": "status_change",
+      "changed_by": "Ryan",
+      "old_value": "open",
+      "new_value": "in_progress"
+    },
+    {
+      "item_id": "task-010",
+      "timestamp": "2026-07-25 10:00",
+      "action": "created",
+      "changed_by": "Graham",
+      "old_value": null,
+      "new_value": "Insurance cert update"
+    },
+    {
+      "item_id": "task-010",
+      "timestamp": "2026-07-25 10:01",
+      "action": "assigned",
+      "changed_by": "Graham",
+      "old_value": null,
+      "new_value": "Mark"
+    },
+    {
+      "item_id": "task-010",
+      "timestamp": "2026-07-28 07:00",
+      "action": "status_change",
+      "changed_by": "Mark",
+      "old_value": "in_progress",
+      "new_value": "done"
+    },
+    {
+      "item_id": "task-001",
+      "timestamp": "2026-07-28 18:41",
+      "action": "assigned",
+      "changed_by": "system",
+      "old_value": "",
+      "new_value": "Sam"
+    },
+    {
+      "item_id": "task-1785301199",
+      "timestamp": "2026-07-29 04:59",
+      "action": "created",
+      "changed_by": "system",
+      "old_value": "",
+      "new_value": "task-1785301199"
+    },
+    {
+      "item_id": "task-1785301318",
+      "timestamp": "2026-07-29 05:01",
+      "action": "created",
+      "changed_by": "system",
+      "old_value": "",
+      "new_value": "task-1785301318"
+    }
+  ]
+}

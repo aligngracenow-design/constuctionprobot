@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Visionary Tech LLC — Pitch Deck</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#060a06;--bg2:#0a140a;--surface:#0f1a0f;--surface2:#142114;--surface3:#1a2a1a;
+  --border:#1f301f;--border2:#2a402a;
+  --text:#e9f2e9;--text2:#9fb39f;--text3:#5e725e;
+  --green:#22c55e;--green2:#16a34a;--green3:#0a3d1f;--greenGlow:rgba(34,197,94,.25);
+  --amber:#f59e0b;--blue:#3b82f6;--purple:#8b5cf6;--red:#ef4444;
+  --radius:16px;--font:'Inter',system-ui,sans-serif;--mono:'JetBrains Mono',monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{background:var(--bg);color:var(--text);font-family:var(--font);overflow:hidden;height:100vh;width:100vw}
+
+/* DECK CANVAS */
+#deck{width:1920px;height:1080px;position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);transform-origin:center center}
+.slide{position:absolute;top:0;left:0;width:1920px;height:1080px;display:none;flex-direction:column;padding:80px 100px;background:var(--bg)}
+.slide.active{display:flex;animation:fade .4s ease}
+@keyframes fade{from{opacity:0;transform:translateX(30px)}to{opacity:1;transform:none}}
+
+/* NAV BAR */
+#navbar{position:fixed;bottom:0;left:0;right:0;display:flex;align-items:center;justify-content:center;gap:16px;padding:16px;z-index:100;background:rgba(6,10,6,.92);backdrop-filter:blur(12px);border-top:1px solid var(--border)}
+#navbar .nav-btn{background:var(--surface2);border:1px solid var(--border2);color:var(--text);padding:8px 16px;border-radius:8px;font-size:14px;font-weight:600;cursor:pointer;transition:.18s}
+#navbar .nav-btn:hover{background:var(--surface3);border-color:var(--green)}
+#navbar .count{color:var(--text3);font-family:var(--mono);font-size:13px;min-width:60px;text-align:center}
+#navbar .dot{width:6px;height:6px;border-radius:50%;background:var(--green);box-shadow:0 0 10px var(--greenGlow)}
+
+/* SHARED SLIDE STYLES */
+.kicker{color:var(--green);font-weight:700;font-size:16px;letter-spacing:3px;text-transform:uppercase;margin-bottom:20px}
+h1{font-size:72px;font-weight:900;line-height:1.05;letter-spacing:-2px}
+h2{font-size:52px;font-weight:800;line-height:1.1;letter-spacing:-1px;margin-bottom:24px}
+h3{font-size:32px;font-weight:700;letter-spacing:-.5px}
+.sub{font-size:24px;color:var(--text2);line-height:1.5;max-width:1200px}
+.grad{background:linear-gradient(100deg,var(--green),#7dffb0);-webkit-background-clip:text;background-clip:text;color:transparent}
+.logo{display:flex;align-items:center;gap:14px;font-weight:800;font-size:24px;letter-spacing:-.5px;margin-bottom:auto}
+.logo .mark{width:44px;height:44px;border-radius:12px;background:linear-gradient(135deg,var(--green),var(--green3));display:flex;align-items:center;justify-content:center;font-size:24px}
+.logo small{display:block;font-size:11px;font-weight:600;color:var(--text3);letter-spacing:1.5px;text-transform:uppercase}
+
+/* SLIDE 1: COVER */
+.s1{justify-content:center;align-items:center;text-align:center;background:radial-gradient(ellipse 60% 50% at 50% 30%,#0d1f10 0%,var(--bg) 60%)}
+.s1 .badge{display:inline-flex;align-items:center;gap:10px;padding:10px 20px;border:1px solid var(--border2);border-radius:99px;background:var(--surface);font-size:16px;color:var(--text2);margin-bottom:40px}
+.s1 .badge .pulse{width:10px;height:10px;border-radius:50%;background:var(--green);animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 var(--greenGlow)}50%{box-shadow:0 0 0 8px transparent}}
+.s1 h1{font-size:96px;margin-bottom:24px}
+.s1 .tagline{font-size:28px;color:var(--text2);max-width:800px;margin:0 auto 0}
+
+/* SLIDE 2: PROBLEM */
+.s2{justify-content:flex-start;padding-top:100px}
+.stat-row{display:flex;gap:32px;margin-top:48px}
+.stat-card{flex:1;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:40px}
+.stat-card .n{font-size:56px;font-weight:900;color:var(--amber);font-family:var(--mono)}
+.stat-card .l{font-size:18px;color:var(--text2);margin-top:8px}
+.stat-card .d{font-size:14px;color:var(--text3);margin-top:12px;line-height:1.5}
+
+/* SLIDE 3: SOLUTION */
+.s3{justify-content:flex-start;padding-top:100px}
+.platform-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:20px;margin-top:48px}
+.platform-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:32px;transition:.2s}
+.platform-card .ic{font-size:40px;margin-bottom:16px}
+.platform-card h3{font-size:22px;margin-bottom:8px}
+.platform-card p{font-size:14px;color:var(--text2);line-height:1.5}
+
+/* SLIDE 4: PROPOSAL ENGINE */
+.s4{flex-direction:row;gap:60px;align-items:center;padding-top:80px}
+.s4 .left{flex:1}
+.s4 .right{flex:1}
+.feature-list{list-style:none;display:flex;flex-direction:column;gap:16px;margin-top:32px}
+.feature-list li{display:flex;gap:14px;align-items:flex-start;font-size:20px;color:var(--text2)}
+.feature-list li::before{content:"▸";color:var(--green);font-weight:700;font-size:24px;flex-shrink:0}
+.mock-window{background:var(--surface);border:1px solid var(--border2);border-radius:var(--radius);overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+.mock-bar{display:flex;align-items:center;gap:8px;padding:14px 18px;background:var(--surface2);border-bottom:1px solid var(--border)}
+.mock-bar .dot{width:12px;height:12px;border-radius:50%}
+.mock-bar .d1{background:#ef4444}.mock-bar .d2{background:#f59e0b}.mock-bar .d3{background:#22c55e}
+.mock-bar .url{margin-left:12px;font-family:var(--mono);font-size:13px;color:var(--text3)}
+.mock-content{padding:32px}
+.mock-content .page{background:#fff;color:#111;border-radius:8px;padding:24px;margin-bottom:12px;font-size:13px}
+.mock-content .page-cover{background:linear-gradient(135deg,#063b1f,#0a5c30);color:#fff;text-align:center;padding:40px}
+.mock-content .page-cover h4{font-size:22px;font-weight:800}
+.mock-content .page-cover p{font-size:12px;opacity:.8;margin-top:8px}
+
+/* SLIDE 5: CLIENT PORTAL */
+.s5{flex-direction:row;gap:60px;align-items:center;padding-top:80px}
+.s5 .left{flex:1}
+.s5 .right{flex:1}
+.portal-mock{background:var(--surface);border:1px solid var(--border2);border-radius:var(--radius);padding:32px;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+.portal-mock .p-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:24px;padding-bottom:16px;border-bottom:1px solid var(--border)}
+.portal-mock .p-header .bell{font-size:24px;position:relative}
+.portal-mock .p-header .bell .b{position:absolute;top:-4px;right:-8px;background:var(--red);color:#fff;font-size:10px;font-weight:800;min-width:18px;height:18px;border-radius:9px;display:flex;align-items:center;justify-content:center}
+.portal-mock .p-stats{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-bottom:20px}
+.portal-mock .p-stat{background:var(--surface2);border-radius:8px;padding:14px;text-align:center}
+.portal-mock .p-stat .n{font-size:28px;font-weight:800;color:var(--green)}
+.portal-mock .p-stat .l{font-size:11px;color:var(--text3);margin-top:2px}
+.portal-mock .p-msg{background:var(--surface2);border-radius:8px;padding:14px;margin-bottom:8px}
+.portal-mock .p-msg .from{font-weight:700;font-size:13px}
+.portal-mock .p-msg .cat{font-size:10px;padding:2px 8px;border-radius:10px;background:rgba(59,130,246,.15);color:var(--blue);margin-left:8px}
+.portal-mock .p-msg .text{font-size:13px;color:var(--text2);margin-top:4px}
+
+/* SLIDE 6: AI WORKFORCE */
+.s6{justify-content:flex-start;padding-top:100px}
+.agent-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:16px;margin-top:48px}
+.agent-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:24px;text-align:center;transition:.2s}
+.agent-card .ic{font-size:32px;margin-bottom:10px}
+.agent-card .name{font-size:14px;font-weight:700}
+.agent-card .role{font-size:11px;color:var(--green);margin-top:4px}
+
+/* SLIDE 7: MARKET */
+.s7{justify-content:flex-start;padding-top:100px}
+.market-table{width:100%;border-collapse:collapse;margin-top:40px;font-size:20px}
+.market-table th{text-align:left;padding:20px 24px;background:var(--surface2);color:var(--text2);font-size:14px;text-transform:uppercase;letter-spacing:1px;border-bottom:2px solid var(--green)}
+.market-table td{padding:20px 24px;border-bottom:1px solid var(--border)}
+.market-table .num{font-family:var(--mono);font-weight:700;color:var(--green)}
+
+/* SLIDE 8: PRICING */
+.s8{justify-content:flex-start;padding-top:100px}
+.pricing-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:20px;margin-top:48px}
+.price-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:40px;transition:.2s}
+.price-card.featured{border-color:var(--green);box-shadow:0 0 40px var(--greenGlow);position:relative}
+.price-card.featured::before{content:"FOUNDERS RATE";position:absolute;top:-14px;left:50%;transform:translateX(-50%);background:var(--green);color:#04130a;font-size:11px;font-weight:800;padding:4px 14px;border-radius:99px;letter-spacing:1px}
+.price-card .tier{font-size:14px;color:var(--text3);text-transform:uppercase;letter-spacing:1px;font-weight:700}
+.price-card .price{font-size:48px;font-weight:900;color:var(--green);font-family:var(--mono);margin:12px 0}
+.price-card .per{font-size:14px;color:var(--text3)}
+.price-card ul{list-style:none;margin-top:20px;display:flex;flex-direction:column;gap:10px}
+.price-card li{font-size:14px;color:var(--text2);display:flex;gap:8px}
+.price-card li::before{content:"✓";color:var(--green);font-weight:700}
+
+/* SLIDE 9: PROJECTIONS */
+.s9{justify-content:flex-start;padding-top:100px}
+.projection-chart{display:flex;align-items:flex-end;gap:40px;margin-top:60px;height:400px;padding-bottom:60px;border-bottom:2px solid var(--border)}
+.bar-col{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%}
+.bar{width:80%;background:linear-gradient(180deg,var(--green),var(--green3));border-radius:12px 12px 0 0;transition:.3s;display:flex;align-items:flex-start;justify-content:center;padding-top:16px}
+.bar .val{font-size:24px;font-weight:800;color:#fff;font-family:var(--mono)}
+.bar-col .label{margin-top:16px;font-size:16px;color:var(--text2);font-weight:600;text-align:center}
+.bar-col .sub-label{font-size:13px;color:var(--text3);margin-top:4px}
+
+/* SLIDE 10: THE ASK */
+.s10{justify-content:center;align-items:center;text-align:center}
+.s10 .ask-box{background:var(--surface);border:1px solid var(--green);border-radius:var(--radius);padding:60px 80px;max-width:1100px;box-shadow:0 0 60px var(--greenGlow)}
+.s10 .ask-box h2{font-size:48px;margin-bottom:24px}
+.s10 .ask-box p{font-size:22px;color:var(--text2);line-height:1.6;margin-bottom:16px}
+.s10 .terms{display:flex;gap:40px;margin-top:40px;justify-content:center}
+.s10 .term{text-align:center}
+.s10 .term .n{font-size:40px;font-weight:900;color:var(--green);font-family:var(--mono)}
+.s10 .term .l{font-size:14px;color:var(--text3);margin-top:4px}
+
+/* SLIDE 11: CLOSE */
+.s11{justify-content:center;align-items:center;text-align:center;background:radial-gradient(ellipse 60% 50% at 50% 30%,#0d1f10 0%,var(--bg) 60%)}
+.s11 h1{font-size:88px;margin-bottom:32px}
+.s11 .tagline{font-size:28px;color:var(--text2);max-width:900px;margin:0 auto 48px}
+.s11 .contact{display:flex;gap:40px;margin-top:48px}
+.s11 .contact-item{text-align:center}
+.s11 .contact-item .ic{font-size:32px;margin-bottom:8px}
+.s11 .contact-item .val{font-size:16px;color:var(--text2);font-family:var(--mono)}
+
+/* RESPONSIVE SCALING */
+@media(max-width:1920px){#deck{transform:translate(-50%,-50%) scale(.8)}}
+@media(max-width:1536px){#deck{transform:translate(-50%,-50%) scale(.65)}}
+@media(max-width:1280px){#deck{transform:translate(-50%,-50%) scale(.55)}}
+@media(max-width:1024px){#deck{transform:translate(-50%,-50%) scale(.42)}}
+@media(max-width:768px){#deck{transform:translate(-50%,-50%) scale(.32)}}
+@media(max-width:640px){#deck{transform:translate(-50%,-50%) scale(.28)}}
+</style>
+</head>
+<body>
+
+<div id="deck">
+
+<!-- SLIDE 1: COVER -->
+<div class="slide s1 active" id="s1">
+  <div class="badge"><span class="pulse"></span> Visionary Tech LLC</div>
+  <h1>Construction's First<br><span class="grad">AI Operations Platform</span></h1>
+  <p class="tagline">Proposals in 5 minutes. Client portals for every project. AI agents that work 24/7. One platform — built by a builder, for builders.</p>
+</div>
+
+<!-- SLIDE 2: PROBLEM -->
+<div class="slide s2" id="s2">
+  <div class="kicker">The Problem</div>
+  <h2>Every GC Loses<br>Money The Same Way</h2>
+  <p class="sub">Contractors burn time and cash on tools that weren't built for them. Proposals take days. Clients call constantly. Leads go cold at 5pm. Nobody has a competitive edge.</p>
+  <div class="stat-row">
+    <div class="stat-card">
+      <div class="n">$5K</div>
+      <div class="l">Per Proposal</div>
+      <div class="d">Consultants charge $2-5K per proposal. PMs spend 8+ hours. Our engine: 5 minutes, $0.</div>
+    </div>
+    <div class="stat-card">
+      <div class="n">$2K/mo</div>
+      <div class="l">Software Tax</div>
+      <div class="d">Procore charges $200/user/month. 10 users = $24K/year. For software that doesn't close deals.</div>
+    </div>
+    <div class="stat-card">
+      <div class="n">37%</div>
+      <div class="l">Missed Leads</div>
+      <div class="d">37% of calls to contractors go unanswered. Every missed call is a lost contract worth $50K-$5M.</div>
+    </div>
+    <div class="stat-card">
+      <div class="n">$0</div>
+      <div class="l">Competitive Edge</div>
+      <div class="d">No GC in DC/VA/MD offers live client portals, AI proposals, or 24/7 phone coverage. Nobody.</div>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 3: SOLUTION -->
+<div class="slide s3" id="s3">
+  <div class="kicker">The Solution</div>
+  <h2>Five Apps. One Platform.<br><span class="grad">Zero Monthly Software Fees.</span></h2>
+  <p class="sub">Visionary Tech built a complete construction operations platform — proposal generation, project workspaces, client portals, staff portals, and a 22-agent AI workforce. All working together. All owned by one company.</p>
+  <div class="platform-grid">
+    <div class="platform-card">
+      <div class="ic">📄</div>
+      <h3>Proposal Engine</h3>
+      <p>22-page proposals in 5 minutes. Team bios, experience matching, budget breakdown, PDF export.</p>
+    </div>
+    <div class="platform-card">
+      <div class="ic">🏗️</div>
+      <h3>Project Workspaces</h3>
+      <p>Won proposal becomes a live project hub. Team hierarchy, brain files, document storage.</p>
+    </div>
+    <div class="platform-card">
+      <div class="ic">🤝</div>
+      <h3>Client Portal</h3>
+      <p>Private link for every client. Real-time status, smart message routing, decision approvals.</p>
+    </div>
+    <div class="platform-card">
+      <div class="ic">👤</div>
+      <h3>Staff Portal</h3>
+      <p>Role-based access. Superintendents see field stuff. PMs see everything. Escalation engine.</p>
+    </div>
+    <div class="platform-card">
+      <div class="ic">🛰️</div>
+      <h3>Mission Control</h3>
+      <p>22 AI agents. Answer phones, capture leads, book jobs, manage reviews. 24/7. Never sleeps.</p>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 4: PROPOSAL ENGINE -->
+<div class="slide s4" id="s4">
+  <div class="left">
+    <div class="kicker">App 1 — Proposal Engine</div>
+    <h2>22-Page Proposals<br>In 5 Minutes</h2>
+    <p class="sub">Pick a project, assign the team, click generate. Full proposal document with cover page, company overview, team bios, matching experience, budget breakdown, and legal forms.</p>
+    <ul class="feature-list">
+      <li>Full Proposal (22 pages) or Quick Bid (required only)</li>
+      <li>Auto-matches team members to roles by specialty</li>
+      <li>Auto-matches experience portfolio by project type</li>
+      <li>Download as PDF — ready to send</li>
+      <li>Add new clients and projects in seconds — all editable</li>
+    </ul>
+  </div>
+  <div class="right">
+    <div class="mock-window">
+      <div class="mock-bar">
+        <div class="dot d1"></div><div class="dot d2"></div><div class="dot d3"></div>
+        <div class="url">proposal-engine.html</div>
+      </div>
+      <div class="mock-content">
+        <div class="page page-cover">
+          <h4>Green Touch Builders</h4>
+          <p>PROPOSAL GTB-2026-047</p>
+          <p style="font-size:18px;font-weight:700;margin-top:12px">Peterson Restaurant Concept</p>
+          <p>$2.1M · 5,500 sqft · Ground-Up</p>
+        </div>
+        <div class="page">
+          <strong style="color:#0a5c30">Company Overview</strong><br>
+          <span style="color:#666;font-size:11px">Class A Contractor · VA · DC · MD · License #2705156...</span>
+        </div>
+        <div class="page">
+          <strong style="color:#0a5c30">Your Green Touch Team</strong><br>
+          <span style="color:#666;font-size:11px">Graham Morris — President/Owner<br>Ryan Williams — Dir. Tech & BD<br>Sam Ricks — Superintendent...</span>
+        </div>
+        <div class="page">
+          <strong style="color:#0a5c30">Budget / Estimate</strong><br>
+          <span style="color:#666;font-size:11px">General Conditions: $189K<br>Proposal Total: $2.3M</span>
+        </div>
+        <div style="text-align:center;padding:12px;color:var(--text3);font-size:12px">21 pages assembled ✓</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 5: CLIENT PORTAL -->
+<div class="slide s5" id="s5">
+  <div class="left">
+    <div class="kicker">App 2 — Client Portal</div>
+    <h2>Every Client Gets<br>Their Own Portal</h2>
+    <p class="sub">Token-based access — no passwords. Clients see their project dashboard, send messages (auto-routed to the right team member), approve decisions, and view photos. This is what closes deals.</p>
+    <ul class="feature-list">
+      <li>Smart message routing: Schedule→Super, Budget→PM, Safety→Safety Officer</li>
+      <li>Decision approvals with one click — client signs off digitally</li>
+      <li>Activity feed — clients see everything happening in real time</li>
+      <li>Photos and documents — always accessible</li>
+      <li>Works on any phone — fully mobile responsive</li>
+    </ul>
+  </div>
+  <div class="right">
+    <div class="portal-mock">
+      <div class="p-header">
+        <div><strong>Green Touch Builders</strong><br><span style="font-size:11px;color:var(--text3)">Client Portal</span></div>
+        <div class="bell">🔔<span class="b">2</span></div>
+      </div>
+      <div style="margin-bottom:16px">
+        <strong style="font-size:16px">Welcome, John Client</strong><br>
+        <span style="font-size:12px;color:var(--text3)">Peterson Restaurant Concept · Ground-Up</span>
+      </div>
+      <div class="p-stats">
+        <div class="p-stat"><div class="n">$2.1M</div><div class="l">Budget</div></div>
+        <div class="p-stat"><div class="n">100%</div><div class="l">Progress</div></div>
+        <div class="p-stat"><div class="n">1</div><div class="l">Pending Decision</div></div>
+        <div class="p-stat"><div class="n">6</div><div class="l">Messages</div></div>
+      </div>
+      <div class="p-msg">
+        <span class="from">John Client</span><span class="cat">Schedule</span>
+        <div class="text">When does framing crew start?</div>
+      </div>
+      <div class="p-msg">
+        <span class="from">John Client</span><span class="cat">Safety</span>
+        <div class="text">Is the site safety fence up?</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 6: AI WORKFORCE -->
+<div class="slide s6" id="s6">
+  <div class="kicker">App 3 — AI Workforce</div>
+  <h2>22 AI Agents.<br><span class="grad">Working 24/7.</span></h2>
+  <p class="sub">Phone answering, lead capture, appointment booking, review management, scheduling, document processing. Every agent is pre-trained and deploys in minutes. No training, no onboarding, no payroll.</p>
+  <div class="agent-grid">
+    <div class="agent-card"><div class="ic">📞</div><div class="name">Phone Agent</div><div class="role">Answers calls</div></div>
+    <div class="agent-card"><div class="ic">🎯</div><div class="name">Lead Capture</div><div class="role">Never misses</div></div>
+    <div class="agent-card"><div class="ic">📅</div><div class="name">Scheduler</div><div class="role">Books jobs</div></div>
+    <div class="agent-card"><div class="ic">⭐</div><div class="name">Reviews</div><div class="role">Auto-respond</div></div>
+    <div class="agent-card"><div class="ic">💬</div><div class="name">Chat Agent</div><div class="role">Website chat</div></div>
+    <div class="agent-card"><div class="ic">📧</div><div class="name">Email Agent</div><div class="role">Inbox mgmt</div></div>
+    <div class="agent-card"><div class="ic">📊</div><div class="name">Estimator</div><div class="role">Quick bids</div></div>
+    <div class="agent-card"><div class="ic">🏗️</div><div class="name">PM Agent</div><div class="role">Project tracking</div></div>
+    <div class="agent-card"><div class="ic">📋</div><div class="name">Doc Agent</div><div class="role">Submittals</div></div>
+    <div class="agent-card"><div class="ic">🔒</div><div class="name">Safety</div><div class="role">Reports</div></div>
+    <div class="agent-card"><div class="ic">💰</div><div class="name">Accounting</div><div class="role">Invoices</div></div>
+    <div class="agent-card"><div class="ic">🔧</div><div class="name">+11 More</div><div class="role">Full stack</div></div>
+  </div>
+</div>
+
+<!-- SLIDE 7: MARKET -->
+<div class="slide s7" id="s7">
+  <div class="kicker">The Market</div>
+  <h2>Every Contractor<br>Needs This</h2>
+  <p class="sub">40,000+ general contractors in the US. 2,500+ in DC/VA/MD alone. Every single one needs proposals, project tracking, and client communication. None of them have this.</p>
+  <table class="market-table">
+    <thead>
+      <tr><th>Target Client</th><th>Why Our Platform Wins</th><th>Market Size</th><th>Deal Size</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>Commercial Developers</strong></td>
+        <td>Portal transparency + professional proposals</td>
+        <td class="num">8,000+</td>
+        <td class="num">$2.5K/mo</td>
+      </tr>
+      <tr>
+        <td><strong>Insurance / Restoration</strong></td>
+        <td>AI agents handle claims intake 24/7</td>
+        <td class="num">5,000+</td>
+        <td class="num">$3.5K/mo</td>
+      </tr>
+      <tr>
+        <td><strong>Restaurant / Hospitality</strong></td>
+        <td>Fast proposals + design review portal</td>
+        <td class="num">3,000+</td>
+        <td class="num">$2.5K/mo</td>
+      </tr>
+      <tr>
+        <td><strong>Residential GCs</strong></td>
+        <td>Lead capture + client portal for homeowners</td>
+        <td class="num">20,000+</td>
+        <td class="num">$1.5K/mo</td>
+      </tr>
+      <tr>
+        <td><strong>Subcontractors</strong></td>
+        <td>Proposal generation + project tracking</td>
+        <td class="num">15,000+</td>
+        <td class="num">$1K/mo</td>
+      </tr>
+      <tr style="border-top:2px solid var(--green)">
+        <td colspan="2"><strong>Total Addressable Market</strong></td>
+        <td class="num">51,000+</td>
+        <td class="num">$127M/yr</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- SLIDE 8: PRICING -->
+<div class="slide s8" id="s8">
+  <div class="kicker">Pricing</div>
+  <h2>Four Ways<br>To Pay</h2>
+  <p class="sub">Simple, transparent pricing. No per-user fees. No hidden costs. Green Touch gets the founders' rate — locked for life.</p>
+  <div class="pricing-grid">
+    <div class="price-card">
+      <div class="tier">Per Proposal</div>
+      <div class="price">$1,000</div>
+      <div class="per">per proposal</div>
+      <ul>
+        <li>Full 22-page proposal</li>
+        <li>Team assignment</li>
+        <li>PDF export</li>
+        <li>Experience matching</li>
+      </ul>
+    </div>
+    <div class="price-card">
+      <div class="tier">Project Portal</div>
+      <div class="price">$500</div>
+      <div class="per">per project / month</div>
+      <ul>
+        <li>Client portal</li>
+        <li>Staff portal</li>
+        <li>Smart notifications</li>
+        <li>Escalation engine</li>
+      </ul>
+    </div>
+    <div class="price-card featured">
+      <div class="tier">Full Platform</div>
+      <div class="price">$2,500</div>
+      <div class="per">per month · unlimited</div>
+      <ul>
+        <li>Unlimited proposals</li>
+        <li>Unlimited portals</li>
+        <li>Unlimited workspaces</li>
+        <li>Priority support</li>
+        <li>Price locked for life</li>
+      </ul>
+    </div>
+    <div class="price-card">
+      <div class="tier">AI Agent Stack</div>
+      <div class="price">$2,500</div>
+      <div class="per">per month / per stack</div>
+      <ul>
+        <li>Phone answering</li>
+        <li>Lead capture</li>
+        <li>Review management</li>
+        <li>Appointment booking</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 9: PROJECTIONS -->
+<div class="slide s9" id="s9">
+  <div class="kicker">Revenue Projections</div>
+  <h2>Path To<br><span class="grad">$420K / Year</span></h2>
+  <p class="sub">Conservative growth — one new contractor per quarter. Green Touch is customer #1 at the founders' rate.</p>
+  <div class="projection-chart">
+    <div class="bar-col">
+      <div class="bar" style="height:15%"><div class="val">$30K</div></div>
+      <div class="label">Month 1-3</div>
+      <div class="sub-label">Green Touch only</div>
+    </div>
+    <div class="bar-col">
+      <div class="bar" style="height:28%"><div class="val">$72K</div></div>
+      <div class="label">Month 4-6</div>
+      <div class="sub-label">+1 contractor</div>
+    </div>
+    <div class="bar-col">
+      <div class="bar" style="height:48%"><div class="val">$132K</div></div>
+      <div class="label">Month 7-9</div>
+      <div class="sub-label">+2 contractors</div>
+    </div>
+    <div class="bar-col">
+      <div class="bar" style="height:72%"><div class="val">$228K</div></div>
+      <div class="label">Month 10-12</div>
+      <div class="sub-label">+3 contractors</div>
+    </div>
+    <div class="bar-col">
+      <div class="bar" style="height:100%"><div class="val">$420K</div></div>
+      <div class="label">Year 2</div>
+      <div class="sub-label">10 contractors</div>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 10: THE ASK -->
+<div class="slide s10" id="s10">
+  <div class="ask-box">
+    <div class="kicker">The Ask</div>
+    <h2>Green Touch Becomes<br>Visionary Tech's First Customer</h2>
+    <p>Visionary Tech LLC owns the platform. Green Touch Builders licenses it at the founders' rate — $2,500/month, locked for life.</p>
+    <p>No upfront cost. No equity. No risk. Cancel anytime.</p>
+    <div class="terms">
+      <div class="term">
+        <div class="n">$2,500</div>
+        <div class="l">Monthly License</div>
+      </div>
+      <div class="term">
+        <div class="n">$0</div>
+        <div class="l">Upfront Cost</div>
+      </div>
+      <div class="term">
+        <div class="n">∞</div>
+        <div class="l">Unlimited Use</div>
+      </div>
+      <div class="term">
+        <div class="n">24/7</div>
+        <div class="l">Maintenance</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 11: CLOSE -->
+<div class="slide s11" id="s11">
+  <div class="badge" style="display:inline-flex;align-items:center;gap:10px;padding:10px 20px;border:1px solid var(--border2);border-radius:99px;background:var(--surface);font-size:16px;color:var(--text2);margin-bottom:40px">
+    <span class="pulse" style="width:10px;height:10px;border-radius:50%;background:var(--green);animation:pulse 2s infinite"></span> Visionary Tech LLC
+  </div>
+  <h1>We Don't Just<br><span class="grad">Build Buildings.</span></h1>
+  <p class="tagline">We build the software that runs them. Green Touch gets the platform. Visionary Tech builds the company. Every contractor in America is the market.</p>
+  <div class="contact">
+    <div class="contact-item">
+      <div class="ic">📧</div>
+      <div class="val">ryan@greentouch.pro</div>
+    </div>
+    <div class="contact-item">
+      <div class="ic">🌐</div>
+      <div class="val">greentouch.pro</div>
+    </div>
+    <div class="contact-item">
+      <div class="ic">📞</div>
+      <div class="val">703.996.9178</div>
+    </div>
+  </div>
+</div>
+
+</div>
+
+<!-- NAVBAR -->
+<div id="navbar">
+  <button class="nav-btn" onclick="prev()">← Prev</button>
+  <span class="dot"></span>
+  <span class="count" id="count">1 / 11</span>
+  <button class="nav-btn" onclick="next()">Next →</button>
+</div>
+
+<script>
+let current = 1;
+const total = 11;
+
+function show(n){
+  document.querySelectorAll('.slide').forEach(s=>s.classList.remove('active'));
+  const slide = document.getElementById('s'+n);
+  if(slide) slide.classList.add('active');
+  document.getElementById('count').textContent = n + ' / ' + total;
+  current = n;
+  try { localStorage.setItem('vt_deck_slide', n); } catch(e){}
+}
+
+function next(){ if(current < total) show(current + 1); }
+function prev(){ if(current > 1) show(current - 1); }
+
+document.addEventListener('keydown', (e)=>{
+  if(e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') { e.preventDefault(); next(); }
+  if(e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); prev(); }
+  if(e.key === 'Home') show(1);
+  if(e.key === 'End') show(total);
+  if(e.key >= '1' && e.key <= '9') { const n = parseInt(e.key); if(n <= total) show(n); }
+});
+
+// Restore last slide
+try {
+  const saved = parseInt(localStorage.getItem('vt_deck_slide'));
+  if(saved && saved >= 1 && saved <= total) show(saved);
+} catch(e){}
+
+// Touch/swipe support
+let touchStartX = 0;
+document.addEventListener('touchstart', e => { touchStartX = e.touches[0].clientX; });
+document.addEventListener('touchend', e => {
+  const diff = touchStartX - e.changedTouches[0].clientX;
+  if(Math.abs(diff) > 50) { if(diff > 0) next(); else prev(); }
+});
+</script>
+
+</body>
+</html>

@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ConstructionProBot — Run Your Jobsite From Telegram</title>
+<meta name="description" content="The first construction OS that runs entirely through Telegram. 75+ commands, voice control, sub finder, proposal engine, client portals. No app to download.">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#060a06;--surface:#0f1a0f;--surface2:#142114;--border:#1f301f;--border2:#2a402a;
+  --text:#e9f2e9;--text2:#9fb39f;--text3:#5e725e;
+  --green:#22c55e;--green2:#16a34a;--green3:#0a3d1f;--greenGlow:rgba(34,197,94,.25);
+  --amber:#f59e0b;--blue:#3b82f6;--purple:#8b5cf6;--red:#ef4444;
+  --radius:16px;--font:'Inter',system-ui,sans-serif;--mono:'JetBrains Mono',monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{font-family:var(--font);background:var(--bg);color:var(--text);line-height:1.6;overflow-x:hidden}
+body{background:radial-gradient(ellipse 70% 50% at 50% -10%,#0d1f10 0%,var(--bg) 55%)}
+a{color:inherit;text-decoration:none}
+.container{max-width:1120px;margin:0 auto;padding:0 24px}
+.mono{font-family:var(--mono)}
+nav{position:sticky;top:0;z-index:50;backdrop-filter:blur(14px);background:rgba(6,10,6,.82);border-bottom:1px solid var(--border)}
+.nav-inner{display:flex;align-items:center;justify-content:space-between;height:64px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:19px;letter-spacing:-.5px}
+.brand .dot{width:11px;height:11px;border-radius:50%;background:var(--green);box-shadow:0 0 14px var(--greenGlow)}
+.brand small{color:var(--text3);font-weight:600;font-size:11px;letter-spacing:1px;text-transform:uppercase}
+.nav-links{display:flex;gap:6px;align-items:center}
+.nav-links a{padding:8px 14px;border-radius:10px;color:var(--text2);font-size:14px;font-weight:600;transition:.18s}
+.nav-links a:hover{color:var(--text);background:var(--surface2)}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:11px 20px;border-radius:10px;font-weight:700;font-size:14px;cursor:pointer;transition:.18s;border:1px solid transparent}
+.btn-green{background:var(--green);color:#04130a;box-shadow:0 6px 24px var(--greenGlow)}
+.btn-green:hover{background:#2ee06e;transform:translateY(-1px)}
+.btn-ghost{background:var(--surface2);color:var(--text);border-color:var(--border2)}
+.btn-ghost:hover{background:var(--surface3)}
+.menu-btn{display:none;background:none;border:0;color:var(--text);font-size:24px;cursor:pointer}
+.hero{padding:90px 0 60px;text-align:center;position:relative}
+.badge{display:inline-flex;align-items:center;gap:8px;padding:6px 14px;border:1px solid var(--border2);border-radius:99px;background:var(--surface);font-size:13px;color:var(--text2);margin-bottom:26px}
+.badge .pulse{width:8px;height:8px;border-radius:50%;background:var(--green);animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 var(--greenGlow)}50%{box-shadow:0 0 0 7px transparent}}
+.hero h1{font-size:clamp(38px,6vw,68px);font-weight:900;line-height:1.02;letter-spacing:-2px;margin-bottom:20px}
+.hero h1 .grad{background:linear-gradient(100deg,var(--green),#7dffb0);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{font-size:clamp(16px,2.2vw,20px);color:var(--text2);max-width:640px;margin:0 auto 34px}
+.hero-cta{display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
+.hero-stats{display:flex;gap:38px;justify-content:center;margin-top:54px;flex-wrap:wrap}
+.stat{text-align:center}
+.stat .n{font-size:30px;font-weight:800;color:var(--green);font-family:var(--mono)}
+.stat .l{font-size:12px;color:var(--text3);text-transform:uppercase;letter-spacing:1px;margin-top:2px}
+.section{padding:72px 0;border-top:1px solid var(--border)}
+.sec-head{text-align:center;margin-bottom:46px}
+.sec-head .kicker{color:var(--green);font-weight:700;font-size:13px;letter-spacing:2px;text-transform:uppercase}
+.sec-head h2{font-size:clamp(28px,4vw,42px);font-weight:800;letter-spacing:-1px;margin:10px 0 12px}
+.sec-head p{color:var(--text2);max-width:620px;margin:0 auto;font-size:16px}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.step{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:32px;position:relative}
+.step .num{width:40px;height:40px;border-radius:50%;background:var(--green3);border:1px solid var(--green);color:var(--green);font-weight:800;font-size:18px;display:flex;align-items:center;justify-content:center;margin-bottom:16px}
+.step h3{font-size:20px;font-weight:800;margin-bottom:8px}
+.step p{color:var(--text2);font-size:14px}
+.step code{display:block;margin-top:12px;font-family:var(--mono);font-size:13px;background:var(--bg);padding:10px 14px;border-radius:8px;border:1px solid var(--border);color:var(--green)}
+.features{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px}
+.feat{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:28px;transition:.2s}
+.feat:hover{border-color:var(--border2);transform:translateY(-2px)}
+.feat .ic{font-size:32px;margin-bottom:12px}
+.feat h3{font-size:18px;font-weight:700;margin-bottom:6px}
+.feat p{font-size:13px;color:var(--text2);line-height:1.5}
+.feat code{display:inline-block;margin-top:8px;font-family:var(--mono);font-size:11px;color:var(--green);background:rgba(34,197,94,.08);padding:2px 8px;border-radius:6px}
+.pricing{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.price{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:36px;position:relative}
+.price.featured{border-color:var(--green);box-shadow:0 0 40px var(--greenGlow)}
+.price.featured::before{content:"MOST POPULAR";position:absolute;top:-12px;left:50%;transform:translateX(-50%);background:var(--green);color:#04130a;font-size:11px;font-weight:800;padding:4px 14px;border-radius:99px}
+.price .tier{font-size:13px;color:var(--text3);text-transform:uppercase;letter-spacing:1px;font-weight:700}
+.price .amount{font-size:44px;font-weight:900;color:var(--green);font-family:var(--mono);margin:10px 0}
+.price .per{font-size:13px;color:var(--text3)}
+.price ul{list-style:none;margin-top:20px;display:flex;flex-direction:column;gap:10px}
+.price li{font-size:14px;color:var(--text2);display:flex;gap:8px}
+.price li::before{content:"✓";color:var(--green);font-weight:700;flex-shrink:0}
+.cta-section{background:linear-gradient(135deg,var(--green3),#04130a);border:1px solid var(--border2);border-radius:var(--radius);padding:50px;text-align:center;margin-top:10px}
+.cta-section h2{font-size:clamp(26px,4vw,38px);font-weight:800;letter-spacing:-1px;margin-bottom:12px}
+.cta-section p{color:var(--text2);max-width:560px;margin:0 auto 26px}
+footer{border-top:1px solid var(--border);padding:40px 0;color:var(--text3);font-size:14px}
+.foot-inner{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:16px}
+.foot-links{display:flex;gap:20px;flex-wrap:wrap}
+.foot-links a:hover{color:var(--text)}
+.chat-preview{background:var(--surface);border:1px solid var(--border2);border-radius:var(--radius);overflow:hidden;margin-top:40px;max-width:480px;margin-left:auto;margin-right:auto;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+.chat-header{display:flex;align-items:center;gap:10px;padding:14px 18px;background:var(--surface2);border-bottom:1px solid var(--border)}
+.chat-header .avatar{width:36px;height:36px;border-radius:50%;background:var(--green3);display:flex;align-items:center;justify-content:center;font-size:18px}
+.chat-header .name{font-weight:700;font-size:15px}
+.chat-header .status{font-size:11px;color:var(--green)}
+.chat-body{padding:18px;display:flex;flex-direction:column;gap:10px}
+.chat-msg{max-width:80%;padding:10px 14px;border-radius:14px;font-size:14px;line-height:1.4}
+.chat-msg.bot{background:var(--surface3);border:1px solid var(--border);border-bottom-left-radius:4px;align-self:flex-start}
+.chat-msg.user{background:var(--green3);border:1px solid var(--green);border-bottom-right-radius:4px;align-self:flex-end;color:var(--text)}
+.chat-msg .cmd{font-family:var(--mono);font-size:12px;color:var(--green)}
+@media(max-width:860px){.steps,.pricing{grid-template-columns:1fr}.nav-links{display:none}.nav-links.open{display:flex;position:absolute;top:64px;left:0;right:0;flex-direction:column;background:var(--surface);border-bottom:1px solid var(--border);padding:14px}.menu-btn{display:block}}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="container nav-inner">
+    <div class="brand"><span class="dot"></span>ConstructionProBot <small>.works</small> <img src="https://explain-thumbnail-army-casey.trycloudflare.com/uploads/IMG_3096.jpg" alt="GTB Logo" style="height:28px;width:auto;border-radius:5px;margin-left:8px"></div>
+    <div class="nav-links" id="navlinks">
+      <a href="#how">How It Works</a>
+      <a href="#features">Features</a>
+      <a href="#pricing">Pricing</a>
+      <a href="#start" class="btn btn-green">Add to Telegram</a>
+    </div>
+    <button class="menu-btn" id="menuBtn">☰</button>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="container">
+    <div class="badge"><span class="pulse"></span> 75+ commands · Voice control · Sub finder · AI-powered</div>
+    <h1>Run your jobsite<br>from <span class="grad">Telegram.</span></h1>
+    <p>The first construction OS that lives in your chat. Tasks, RFIs, punch lists, subcontractor vetting, proposals, client portals — all through one bot. No app to download. No software to learn.</p>
+    <div class="hero-cta">
+      <a href="#start" class="btn btn-green">Add to Telegram →</a>
+      <a href="#how" class="btn btn-ghost">See How It Works</a>
+    </div>
+    <div class="hero-stats">
+      <div class="stat"><div class="n">75+</div><div class="l">Commands</div></div>
+      <div class="stat"><div class="n">5min</div><div class="l">Setup Time</div></div>
+      <div class="stat"><div class="n">$0</div><div class="l">Software Fees</div></div>
+      <div class="stat"><div class="n">24/7</div><div class="l">AI Operations</div></div>
+    </div>
+    <div class="chat-preview">
+      <div class="chat-header">
+        <div class="avatar">🏗️</div>
+        <div><div class="name">ConstructionProBot</div><div class="status">● online</div></div>
+      </div>
+      <div class="chat-body">
+        <div class="chat-msg user"><span class="cmd">/findsub plumber Manassas VA</span></div>
+        <div class="chat-msg bot">🔍 Found 5 plumbers near Manassas. Use <span class="cmd">/vetsub a1b2 2</span> for BBB report.</div>
+        <div class="chat-msg user"><span class="cmd">/assign Mike frame east wall by Friday</span></div>
+        <div class="chat-msg bot">✅ Task assigned to Mike — frame east wall by Friday. He's been notified.</div>
+        <div class="chat-msg user">What's the budget at Peterson?</div>
+        <div class="chat-msg bot">🤖 The Peterson project has a budget of $2.1M. General conditions: $189K. Total: $2.3M.</div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<section class="section" id="how">
+  <div class="container">
+    <div class="sec-head">
+      <div class="kicker">3 steps · 5 minutes</div>
+      <h2>How it works</h2>
+      <p>No software to install. No training sessions. Just add the bot to your Telegram group and start commanding your jobsite.</p>
+    </div>
+    <div class="steps">
+      <div class="step">
+        <div class="num">1</div>
+        <h3>Add to Telegram</h3>
+        <p>Click "Add to Telegram" and add @ConstructionProBot to your project group chat. Takes 10 seconds.</p>
+        <code>/start</code>
+      </div>
+      <div class="step">
+        <div class="num">2</div>
+        <h3>Set Up Project</h3>
+        <p>Run one command to link this group to your project. The bot auto-detects your role and permissions.</p>
+        <code>/setup_project Peterson Restaurant</code>
+      </div>
+      <div class="step">
+        <div class="num">3</div>
+        <h3>Start Managing</h3>
+        <p>Assign tasks, find subs, file reports, send portal links — all by chat or voice. The bot does the rest.</p>
+        <code>/assign Mike frame east wall by Friday</code>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="features">
+  <div class="container">
+    <div class="sec-head">
+      <div class="kicker">75+ commands · 12 categories</div>
+      <h2>Everything your jobsite needs</h2>
+      <p>Replace Procore, Monday, Fieldwire, and your proposal consultant with one bot that lives where your team already is.</p>
+    </div>
+    <div class="features">
+      <div class="feat"><div class="ic">📋</div><h3>Task Management</h3><p>Assign tasks, track deadlines, escalate overdue items. Natural language or slash commands.</p><code>/assign /tasks /pending</code></div>
+      <div class="feat"><div class="ic">🔍</div><h3>Subcontractor Finder</h3><p>Search Google for subs by trade and location. Full BBB vetting reports with AI analysis.</p><code>/findsub /vetsub /subs</code></div>
+      <div class="feat"><div class="ic">📄</div><h3>Proposal Engine</h3><p>Generate 22-page proposals in 5 minutes. Team bios, experience matching, budget breakdown, PDF export.</p><code>/proposal /pipeline</code></div>
+      <div class="feat"><div class="ic">🤝</div><h3>Client Portals</h3><p>Generate token-based portal links. Clients see project status, send messages, approve decisions.</p><code>/portal /staff /portals</code></div>
+      <div class="feat"><div class="ic">🎙️</div><h3>Voice Commands</h3><p>Push-to-talk on any phone. AI understands plain English. ElevenLabs premium voice responds.</p><code>🎤 "Show projects"</code></div>
+      <div class="feat"><div class="ic">📊</div><h3>Daily Reports</h3><p>File daily reports by chat or voice. Auto-compiled weekly summaries sent to stakeholders.</p><code>/dailyreport /reports</code></div>
+      <div class="feat"><div class="ic">🔧</div><h3>Punch Lists</h3><p>Add, track, and close punch items without leaving the chat. Photo attachments supported.</p><code>/punch /punchlist /punchdone</code></div>
+      <div class="feat"><div class="ic">📦</div><h3>Delivery Tracker</h3><p>Log material deliveries instantly. Know what arrived, when, and from whom.</p><code>/delivery /deliveries</code></div>
+      <div class="feat"><div class="ic">📋</div><h3>RFI Tracker</h3><p>File RFIs, track responses, close items. Never lose track of an open question again.</p><code>/rfi /rfis /rfi_done</code></div>
+      <div class="feat"><div class="ic">💰</div><h3>Change Orders</h3><p>Create, approve, and track change orders with dollar amounts. Executive approval required.</p><code>/addco /cos /co</code></div>
+      <div class="feat"><div class="ic">🦺</div><h3>Safety Tracking</h3><p>Report incidents, log toolbox talks, track safety compliance. Auto-escalation for unresolved safety items.</p><code>/incident /toolbox</code></div>
+      <div class="feat"><div class="ic">🤖</div><h3>AI Assistant</h3><p>Ask anything in plain English. AI queries your project data and answers with real numbers.</p><code>/ask What's our total pipeline?</code></div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="pricing">
+  <div class="container">
+    <div class="sec-head">
+      <div class="kicker">Simple pricing · No per-user fees</div>
+      <h2>Plans for every jobsite</h2>
+      <p>One flat price per project. Unlimited team members. No per-seat charges. Cancel anytime.</p>
+    </div>
+    <div class="pricing">
+      <div class="price">
+        <div class="tier">Starter</div>
+        <div class="amount">$697</div>
+        <div class="per">per month · 1 project</div>
+        <ul>
+          <li>Core commands (tasks, punch, RFI, reports)</li>
+          <li>Subcontractor finder + BBB vetting</li>
+          <li>Daily report generation</li>
+          <li>1 client portal</li>
+          <li>Email support</li>
+        </ul>
+      </div>
+      <div class="price featured">
+        <div class="tier">Pro</div>
+        <div class="amount">$1,497</div>
+        <div class="per">per month · 5 projects</div>
+        <ul>
+          <li>Everything in Starter</li>
+          <li>Voice commands (push-to-talk)</li>
+          <li>Proposal engine (22-page generator)</li>
+          <li>Unlimited client portals</li>
+          <li>Staff portals (role-based)</li>
+          <li>Smart notifications + escalation</li>
+          <li>Priority support</li>
+        </ul>
+      </div>
+      <div class="price">
+        <div class="tier">Enterprise</div>
+        <div class="amount">$2,997</div>
+        <div class="per">per month · unlimited</div>
+        <ul>
+          <li>Everything in Pro</li>
+          <li>Unlimited projects + portals</li>
+          <li>White-label (your branding)</li>
+          <li>API access + web dashboard</li>
+          <li>AI workforce (22 agents)</li>
+          <li>Dedicated onboarding</li>
+          <li>Phone support</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="start">
+  <div class="container">
+    <div class="cta-section">
+      <div class="kicker" style="color:var(--green);font-weight:700;font-size:13px;letter-spacing:2px;text-transform:uppercase;margin-bottom:10px">Start in 5 minutes</div>
+      <h2>Add ConstructionProBot to Telegram</h2>
+      <p>Click below to add the bot to your Telegram group. Run /start and your jobsite is managed. No download. No training. No setup fees.</p>
+      <a href="https://t.me/ConstructionProbot" class="btn btn-green" target="_blank">🚀 Add to Telegram →</a>
+      <p style="margin-top:20px;font-size:13px;color:var(--text3)">Currently in beta with Green Touch Builders · $40M pipeline managed</p>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="container foot-inner">
+    <div class="brand" style="font-size:16px"><span class="dot"></span>ConstructionProBot</div>
+    <div class="foot-links">
+      <a href="#how">How It Works</a>
+      <a href="#features">Features</a>
+      <a href="#pricing">Pricing</a>
+      <a href="mailto:ryan@greentouch.pro">Contact</a>
+    </div>
+    <div>© <span id="yr"></span> Visionary Tech LLC — We Build Different.</div>
+  </div>
+</footer>
+
+<script>
+document.getElementById('yr').textContent = new Date().getFullYear();
+const mb=document.getElementById('menuBtn'),nl=document.getElementById('navlinks');
+mb&&mb.addEventListener('click',()=>nl.classList.toggle('open'));
+nl&&nl.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>nl.classList.remove('open')));
+</script>
+</body>
+</html>

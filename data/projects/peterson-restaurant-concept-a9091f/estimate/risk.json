@@ -1,0 +1,20 @@
+{
+  "risks": [
+    {
+      "name": "Material Escalation",
+      "probability": 3,
+      "impact": 4,
+      "mitigation": "Lock in material pricing early",
+      "score": 12,
+      "level": "Medium"
+    },
+    {
+      "name": "Weather",
+      "probability": 2,
+      "impact": 3,
+      "mitigation": "Schedule exterior work for dry season",
+      "score": 6,
+      "level": "Medium"
+    }
+  ]
+}

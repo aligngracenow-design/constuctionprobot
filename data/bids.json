@@ -1,0 +1,884 @@
+{
+  "bids": [
+    {
+      "id": "bid-001",
+      "project": "Peterson Restaurant",
+      "trade": "Div 15 - Mechanical / Electrical / Plumbing (MEP)",
+      "contractor": "ABC Mechanical",
+      "contractor_location": "Philadelphia, PA 19101",
+      "base_price": 52000.0,
+      "line_items": [
+        {
+          "description": "Rooftop HVAC unit",
+          "qty": 1,
+          "unit_cost": 18000,
+          "total": 18000
+        },
+        {
+          "description": "Ductwork installation",
+          "qty": 1,
+          "unit_cost": 12000,
+          "total": 12000
+        },
+        {
+          "description": "Thermostat wiring",
+          "qty": 1,
+          "unit_cost": 3000,
+          "total": 3000
+        }
+      ],
+      "inclusions": [
+        "HVAC equipment",
+        "Ductwork",
+        "Thermostat wiring"
+      ],
+      "exclusions": [
+        "Crane rental",
+        "Permits",
+        "Electrical service to unit"
+      ],
+      "allowances": [],
+      "timeline_weeks": 4,
+      "warranty_years": 1,
+      "transport_cost": 2200.0,
+      "tax_rate": 0.06,
+      "true_cost": 57320.0,
+      "captive_warnings": [],
+      "anomaly_score": 0.0,
+      "anomaly_reasons": [],
+      "uploaded_at": "2026-07-29T03:20:32Z",
+      "parsed_by": "seed-data"
+    },
+    {
+      "id": "bid-002",
+      "project": "Peterson Restaurant",
+      "trade": "Div 15 - Mechanical / Electrical / Plumbing (MEP)",
+      "contractor": "XYZ Mechanical",
+      "contractor_location": "Allentown, PA 18101",
+      "base_price": 30000.0,
+      "line_items": [
+        {
+          "description": "HVAC unit only",
+          "qty": 1,
+          "unit_cost": 30000,
+          "total": 30000
+        }
+      ],
+      "inclusions": [
+        "HVAC unit"
+      ],
+      "exclusions": [
+        "Ductwork",
+        "Crane rental",
+        "Permits",
+        "Warranty",
+        "Electrical"
+      ],
+      "allowances": [],
+      "timeline_weeks": 2,
+      "warranty_years": 0,
+      "transport_cost": 1800.0,
+      "tax_rate": 0.06,
+      "true_cost": 33600.0,
+      "captive_warnings": [],
+      "anomaly_score": 0.75,
+      "anomaly_reasons": [
+        "Price 42% below average",
+        "Missing 2 scope items vs other bids",
+        "Excludes crane, permits, warranty"
+      ],
+      "uploaded_at": "2026-07-29T03:20:32Z",
+      "parsed_by": "seed-data"
+    },
+    {
+      "id": "bid-003",
+      "project": "Peterson Restaurant",
+      "trade": "Div 15 - Mechanical / Electrical / Plumbing (MEP)",
+      "contractor": "DEF Mechanical",
+      "contractor_location": "Reston, VA 20190",
+      "base_price": 43000.0,
+      "line_items": [
+        {
+          "description": "Rooftop HVAC unit",
+          "qty": 1,
+          "unit_cost": 15000,
+          "total": 15000
+        },
+        {
+          "description": "Ductwork installation",
+          "qty": 1,
+          "unit_cost": 10000,
+          "total": 10000
+        },
+        {
+          "description": "Crane rental",
+          "qty": 1,
+          "unit_cost": 5000,
+          "total": 5000
+        },
+        {
+          "description": "Permits",
+          "qty": 1,
+          "unit_cost": 2000,
+          "total": 2000
+        },
+        {
+          "description": "Thermostat wiring",
+          "qty": 1,
+          "unit_cost": 3000,
+          "total": 3000
+        },
+        {
+          "description": "Warranty (2-year)",
+          "qty": 1,
+          "unit_cost": 2000,
+          "total": 2000
+        }
+      ],
+      "inclusions": [
+        "HVAC equipment",
+        "Ductwork",
+        "Crane rental",
+        "Permits",
+        "Thermostat wiring",
+        "Warranty"
+      ],
+      "exclusions": [
+        "Electrical service to unit"
+      ],
+      "allowances": [
+        {
+          "item": "Crane",
+          "amount": 5000,
+          "not_to_exceed": true
+        }
+      ],
+      "timeline_weeks": 3,
+      "warranty_years": 2,
+      "transport_cost": 1350.0,
+      "tax_rate": 0.06,
+      "true_cost": 46930.0,
+      "captive_warnings": [],
+      "anomaly_score": 0.0,
+      "anomaly_reasons": [],
+      "uploaded_at": "2026-07-29T03:20:32Z",
+      "parsed_by": "seed-data"
+    },
+    {
+      "id": "bid-20260730",
+      "project": "Peterson Restaurant",
+      "trade": "Div 03 - Concrete (Concrete)",
+      "contractor": "Potomac Concrete Services",
+      "contractor_location": "Fairfax, VA 22030",
+      "base_price": 78500.0,
+      "line_items": [
+        {
+          "description": "Foundation slab (4\" reinforced)",
+          "qty": 4200,
+          "unit_cost": 8.5,
+          "total": 35700
+        },
+        {
+          "description": "Concrete footings (24\"x12\")",
+          "qty": 280,
+          "unit_cost": 45.0,
+          "total": 12600
+        },
+        {
+          "description": "Load-bearing walls (6\" CMU)",
+          "qty": 1800,
+          "unit_cost": 12.0,
+          "total": 21600
+        },
+        {
+          "description": "Control joints (saw-cut)",
+          "qty": 420,
+          "unit_cost": 3.5,
+          "total": 1470
+        },
+        {
+          "description": "Curing compound & sealer",
+          "qty": 1,
+          "unit_cost": 2800,
+          "total": 2800
+        },
+        {
+          "description": "Rebar #4 (60ksi)",
+          "qty": 3.5,
+          "unit_cost": 950,
+          "total": 3325
+        }
+      ],
+      "inclusions": [
+        "Foundation slab",
+        "Concrete footings",
+        "CMU load-bearing walls",
+        "Control joints",
+        "Curing compound",
+        "Rebar reinforcement"
+      ],
+      "exclusions": [
+        "Site excavation",
+        "Gravel base",
+        "Permits & inspections",
+        "Engineered shop drawings"
+      ],
+      "allowances": [],
+      "timeline_weeks": 5,
+      "warranty_years": 2,
+      "transport_cost": 3800.0,
+      "tax_rate": 0.06,
+      "true_cost": 87310.0,
+      "captive_warnings": [],
+      "anomaly_score": 0.0,
+      "anomaly_reasons": [],
+      "uploaded_at": "2026-07-29T04:58:39Z",
+      "parsed_by": "seed-data"
+    },
+    {
+      "id": "bid-20260731",
+      "project": "Peterson Restaurant",
+      "trade": "Div 03 - Concrete (Concrete)",
+      "contractor": "Chesapeake Foundations Inc.",
+      "contractor_location": "Baltimore, MD 21201",
+      "base_price": 62000.0,
+      "line_items": [
+        {
+          "description": "Foundation slab (4\" reinforced)",
+          "qty": 4200,
+          "unit_cost": 6.5,
+          "total": 27300
+        },
+        {
+          "description": "Concrete footings (24\"x12\")",
+          "qty": 280,
+          "unit_cost": 38.0,
+          "total": 10640
+        },
+        {
+          "description": "Load-bearing walls (6\" CMU)",
+          "qty": 1800,
+          "unit_cost": 9.5,
+          "total": 17100
+        }
+      ],
+      "inclusions": [
+        "Foundation slab",
+        "Concrete footings",
+        "CMU load-bearing walls"
+      ],
+      "exclusions": [
+        "Control joints",
+        "Curing compound & sealer",
+        "Rebar",
+        "Site excavation",
+        "Gravel base",
+        "Permits",
+        "Shop drawings"
+      ],
+      "allowances": [],
+      "timeline_weeks": 3,
+      "warranty_years": 1,
+      "transport_cost": 2500.0,
+      "tax_rate": 0.06,
+      "true_cost": 68220.0,
+      "captive_warnings": [
+        "Missing critical scope items"
+      ],
+      "anomaly_score": 0.65,
+      "anomaly_reasons": [
+        "Price 21% below average",
+        "Missing 3+ scope items (control joints, rebar, sealer)",
+        "Excludes rebar, curing, and site work"
+      ],
+      "uploaded_at": "2026-07-29T04:58:39Z",
+      "parsed_by": "seed-data"
+    },
+    {
+      "id": "bid-20260732",
+      "project": "Peterson Restaurant",
+      "trade": "Div 03 - Concrete (Concrete)",
+      "contractor": "Keystone Concrete & Masonry",
+      "contractor_location": "Pittsburgh, PA 15201",
+      "base_price": 85200.0,
+      "line_items": [
+        {
+          "description": "Foundation slab (5\" reinforced \u2014 upgraded)",
+          "qty": 4200,
+          "unit_cost": 9.2,
+          "total": 38640
+        },
+        {
+          "description": "Concrete footings (30\"x14\" \u2014 oversized)",
+          "qty": 280,
+          "unit_cost": 52.0,
+          "total": 14560
+        },
+        {
+          "description": "Load-bearing walls (8\" CMU \u2014 reinforced)",
+          "qty": 1800,
+          "unit_cost": 14.0,
+          "total": 25200
+        },
+        {
+          "description": "Control joints (saw-cut + sealant)",
+          "qty": 420,
+          "unit_cost": 4.5,
+          "total": 1890
+        },
+        {
+          "description": "Curing compound & sealer (premium)",
+          "qty": 1,
+          "unit_cost": 3500,
+          "total": 3500
+        },
+        {
+          "description": "Rebar #5 (60ksi \u2014 upgraded)",
+          "qty": 3.5,
+          "unit_cost": 1100,
+          "total": 3850
+        }
+      ],
+      "inclusions": [
+        "Upgraded foundation slab (5\")",
+        "Oversized footings (30\"x14\")",
+        "Reinforced CMU walls (8\")",
+        "Control joints with sealant",
+        "Premium curing compound",
+        "Rebar #5 reinforcement"
+      ],
+      "exclusions": [
+        "Site excavation",
+        "Gravel base",
+        "Permits"
+      ],
+      "allowances": [
+        {
+          "item": "Engineered shop drawings",
+          "amount": 2500,
+          "not_to_exceed": true
+        }
+      ],
+      "timeline_weeks": 6,
+      "warranty_years": 3,
+      "transport_cost": 4200.0,
+      "tax_rate": 0.06,
+      "true_cost": 94812.0,
+      "captive_warnings": [],
+      "anomaly_score": 0.15,
+      "anomaly_reasons": [
+        "Price 8% above average \u2014 includes upgraded materials"
+      ],
+      "uploaded_at": "2026-07-29T04:58:39Z",
+      "parsed_by": "seed-data"
+    },
+    {
+      "id": "bid-20260733",
+      "project": "Peterson Restaurant",
+      "trade": "Div 08 - Openings (Windows/Doors)",
+      "contractor": "Blue Ridge Door & Window Co.",
+      "contractor_location": "Roanoke, VA 24018",
+      "base_price": 45300.0,
+      "line_items": [
+        {
+          "description": "Aluminum storefront system (entrance)",
+          "qty": 1,
+          "unit_cost": 12500,
+          "total": 12500
+        },
+        {
+          "description": "Commercial steel doors (pair, 3'0\"x7'0\")",
+          "qty": 4,
+          "unit_cost": 2800,
+          "total": 11200
+        },
+        {
+          "description": "Hollow metal frames (16ga)",
+          "qty": 6,
+          "unit_cost": 850,
+          "total": 5100
+        },
+        {
+          "description": "Fixed aluminum windows (4'x4' tempered)",
+          "qty": 8,
+          "unit_cost": 1200,
+          "total": 9600
+        },
+        {
+          "description": "Door hardware (closers, locks, pulls)",
+          "qty": 4,
+          "unit_cost": 650,
+          "total": 2600
+        },
+        {
+          "description": "Weatherstripping & thresholds",
+          "qty": 6,
+          "unit_cost": 350,
+          "total": 2100
+        }
+      ],
+      "inclusions": [
+        "Aluminum storefront",
+        "Steel doors & frames",
+        "Fixed aluminum windows",
+        "Door hardware",
+        "Weatherstripping"
+      ],
+      "exclusions": [
+        "Glass only (glazing subcontracted)",
+        "Permits",
+        "Rough opening framing"
+      ],
+      "allowances": [],
+      "timeline_weeks": 4,
+      "warranty_years": 2,
+      "transport_cost": 1800.0,
+      "tax_rate": 0.06,
+      "true_cost": 49998.0,
+      "captive_warnings": [],
+      "anomaly_score": 0.0,
+      "anomaly_reasons": [],
+      "uploaded_at": "2026-07-29T04:58:39Z",
+      "parsed_by": "seed-data"
+    },
+    {
+      "id": "bid-20260734",
+      "project": "Peterson Restaurant",
+      "trade": "Div 08 - Openings (Windows/Doors)",
+      "contractor": "Harbor Millwork & Glass Inc.",
+      "contractor_location": "Annapolis, MD 21401",
+      "base_price": 38900.0,
+      "line_items": [
+        {
+          "description": "Aluminum storefront system (entrance)",
+          "qty": 1,
+          "unit_cost": 10500,
+          "total": 10500
+        },
+        {
+          "description": "Commercial steel doors (pair, 3'0\"x7'0\")",
+          "qty": 4,
+          "unit_cost": 2200,
+          "total": 8800
+        },
+        {
+          "description": "Hollow metal frames (18ga \u2014 lighter gauge)",
+          "qty": 6,
+          "unit_cost": 650,
+          "total": 3900
+        },
+        {
+          "description": "Fixed aluminum windows (4'x4' tempered)",
+          "qty": 8,
+          "unit_cost": 950,
+          "total": 7600
+        }
+      ],
+      "inclusions": [
+        "Aluminum storefront",
+        "Steel doors & frames (18ga)",
+        "Fixed aluminum windows"
+      ],
+      "exclusions": [
+        "Door hardware (closers, locks, pulls)",
+        "Weatherstripping & thresholds",
+        "Glass glazing",
+        "Permits",
+        "Installation of hardware"
+      ],
+      "allowances": [],
+      "timeline_weeks": 3,
+      "warranty_years": 1,
+      "transport_cost": 1500.0,
+      "tax_rate": 0.06,
+      "true_cost": 42884.0,
+      "captive_warnings": [
+        "Missing hardware scope"
+      ],
+      "anomaly_score": 0.55,
+      "anomaly_reasons": [
+        "Price 14% below average",
+        "Missing door hardware and weatherstripping",
+        "Lighter gauge frames (18ga vs 16ga)"
+      ],
+      "uploaded_at": "2026-07-29T04:58:39Z",
+      "parsed_by": "seed-data"
+    },
+    {
+      "id": "bid-20260735",
+      "project": "Peterson Restaurant",
+      "trade": "Div 08 - Openings (Windows/Doors)",
+      "contractor": "Freedom Entry Systems LLC",
+      "contractor_location": "Harrisburg, PA 17101",
+      "base_price": 52000.0,
+      "line_items": [
+        {
+          "description": "Aluminum storefront system (entrance with impact rating)",
+          "qty": 1,
+          "unit_cost": 14800,
+          "total": 14800
+        },
+        {
+          "description": "Commercial steel doors (pair, 3'0\"x7'0\" \u2014 heavy duty)",
+          "qty": 4,
+          "unit_cost": 3200,
+          "total": 12800
+        },
+        {
+          "description": "Hollow metal frames (14ga \u2014 heavy duty)",
+          "qty": 6,
+          "unit_cost": 1050,
+          "total": 6300
+        },
+        {
+          "description": "Fixed aluminum windows (4'x4' impact-rated)",
+          "qty": 8,
+          "unit_cost": 1450,
+          "total": 11600
+        },
+        {
+          "description": "Door hardware (premium grade 1)",
+          "qty": 4,
+          "unit_cost": 850,
+          "total": 3400
+        },
+        {
+          "description": "Weatherstripping & thresholds (heavy-duty)",
+          "qty": 6,
+          "unit_cost": 450,
+          "total": 2700
+        }
+      ],
+      "inclusions": [
+        "Impact-rated aluminum storefront",
+        "Heavy-duty steel doors & frames (14ga)",
+        "Impact-rated windows",
+        "Premium Grade 1 hardware",
+        "Heavy-duty weatherstripping"
+      ],
+      "exclusions": [
+        "Permits",
+        "Rough opening framing",
+        "Glass glazing (subcontracted)"
+      ],
+      "allowances": [],
+      "timeline_weeks": 5,
+      "warranty_years": 3,
+      "transport_cost": 2200.0,
+      "tax_rate": 0.06,
+      "true_cost": 57532.0,
+      "captive_warnings": [],
+      "anomaly_score": 0.1,
+      "anomaly_reasons": [
+        "Price 15% above average \u2014 impact-rated premium upgrades"
+      ],
+      "uploaded_at": "2026-07-29T04:58:39Z",
+      "parsed_by": "seed-data"
+    },
+    {
+      "id": "bid-004",
+      "project": "Peterson Restaurant",
+      "trade": "Div 03 - Concrete",
+      "contractor": "Keystone Concrete",
+      "contractor_location": "Arlington, VA 22201",
+      "base_price": 185000.0,
+      "line_items": [
+        {
+          "description": "Foundation slabs",
+          "qty": 1,
+          "unit_cost": 95000,
+          "total": 95000
+        },
+        {
+          "description": "Retaining walls",
+          "qty": 1,
+          "unit_cost": 45000,
+          "total": 45000
+        },
+        {
+          "description": "Flatwork sidewalks",
+          "qty": 1,
+          "unit_cost": 28000,
+          "total": 28000
+        },
+        {
+          "description": "Curb & gutter",
+          "qty": 1,
+          "unit_cost": 17000,
+          "total": 17000
+        }
+      ],
+      "inclusions": [
+        "Foundation slabs",
+        "Retaining walls",
+        "Flatwork sidewalks",
+        "Curb & gutter"
+      ],
+      "exclusions": [
+        "Reinforcing steel",
+        "Concrete pumping",
+        "Permits"
+      ],
+      "allowances": [],
+      "timeline_weeks": 6,
+      "warranty_years": 2,
+      "transport_cost": 1350.0,
+      "tax_rate": 0.06,
+      "true_cost": 197450.0,
+      "captive_warnings": [],
+      "anomaly_score": 0.0,
+      "anomaly_reasons": [],
+      "uploaded_at": "2026-07-29T05:01:08Z",
+      "parsed_by": "seed-data"
+    },
+    {
+      "id": "bid-005",
+      "project": "Peterson Restaurant",
+      "trade": "Div 03 - Concrete",
+      "contractor": "Mason & Sons Concrete",
+      "contractor_location": "Bethesda, MD 20814",
+      "base_price": 142000.0,
+      "line_items": [
+        {
+          "description": "Foundation slabs only",
+          "qty": 1,
+          "unit_cost": 142000,
+          "total": 142000
+        }
+      ],
+      "inclusions": [
+        "Foundation slabs"
+      ],
+      "exclusions": [
+        "Retaining walls",
+        "Flatwork sidewalks",
+        "Curb & gutter",
+        "Reinforcing steel",
+        "Concrete pumping",
+        "Permits"
+      ],
+      "allowances": [],
+      "timeline_weeks": 4,
+      "warranty_years": 1,
+      "transport_cost": 1800.0,
+      "tax_rate": 0.06,
+      "true_cost": 152320.0,
+      "captive_warnings": [],
+      "anomaly_score": 0.85,
+      "anomaly_reasons": [
+        "Missing 4 scope items vs other bids",
+        "Excludes key item: steel reinforcement"
+      ],
+      "uploaded_at": "2026-07-29T05:01:08Z",
+      "parsed_by": "seed-data"
+    },
+    {
+      "id": "bid-006",
+      "project": "Peterson Restaurant",
+      "trade": "Div 03 - Concrete",
+      "contractor": "Potomac Concrete Co",
+      "contractor_location": "Alexandria, VA 22314",
+      "base_price": 210000.0,
+      "line_items": [
+        {
+          "description": "Foundation slabs",
+          "qty": 1,
+          "unit_cost": 110000,
+          "total": 110000
+        },
+        {
+          "description": "Retaining walls",
+          "qty": 1,
+          "unit_cost": 50000,
+          "total": 50000
+        },
+        {
+          "description": "Flatwork sidewalks",
+          "qty": 1,
+          "unit_cost": 30000,
+          "total": 30000
+        },
+        {
+          "description": "Curb & gutter",
+          "qty": 1,
+          "unit_cost": 20000,
+          "total": 20000
+        }
+      ],
+      "inclusions": [
+        "Foundation slabs",
+        "Retaining walls",
+        "Flatwork sidewalks",
+        "Curb & gutter",
+        "Reinforcing steel",
+        "Concrete pumping"
+      ],
+      "exclusions": [
+        "Permits"
+      ],
+      "allowances": [
+        {
+          "item": "Reinforcing steel",
+          "amount": 12000,
+          "not_to_exceed": true
+        }
+      ],
+      "timeline_weeks": 7,
+      "warranty_years": 2,
+      "transport_cost": 1100.0,
+      "tax_rate": 0.06,
+      "true_cost": 223700.0,
+      "captive_warnings": [],
+      "anomaly_score": 0.0,
+      "anomaly_reasons": [],
+      "uploaded_at": "2026-07-29T05:01:08Z",
+      "parsed_by": "seed-data"
+    },
+    {
+      "id": "bid-007",
+      "project": "Peterson Restaurant",
+      "trade": "Div 08 - Openings (Windows, Doors)",
+      "contractor": "All-Weather Windows & Doors",
+      "contractor_location": "Reston, VA 20190",
+      "base_price": 98000.0,
+      "line_items": [
+        {
+          "description": "Aluminum storefront",
+          "qty": 1,
+          "unit_cost": 45000,
+          "total": 45000
+        },
+        {
+          "description": "Hollow metal doors",
+          "qty": 12,
+          "unit_cost": 2800,
+          "total": 33600
+        },
+        {
+          "description": "Glass curtain wall",
+          "qty": 1,
+          "unit_cost": 19400,
+          "total": 19400
+        }
+      ],
+      "inclusions": [
+        "Aluminum storefront",
+        "Hollow metal doors (12)",
+        "Glass curtain wall",
+        "Hardware"
+      ],
+      "exclusions": [
+        "Storefront doors",
+        "Permits",
+        "Warranty"
+      ],
+      "allowances": [],
+      "timeline_weeks": 5,
+      "warranty_years": 1,
+      "transport_cost": 900.0,
+      "tax_rate": 0.06,
+      "true_cost": 104780.0,
+      "captive_warnings": [],
+      "anomaly_score": 0.0,
+      "anomaly_reasons": [],
+      "uploaded_at": "2026-07-29T05:01:08Z",
+      "parsed_by": "seed-data"
+    },
+    {
+      "id": "bid-008",
+      "project": "Peterson Restaurant",
+      "trade": "Div 08 - Openings (Windows, Doors)",
+      "contractor": "DMV Door & Window",
+      "contractor_location": "Springfield, VA 22150",
+      "base_price": 76000.0,
+      "line_items": [
+        {
+          "description": "Aluminum storefront only",
+          "qty": 1,
+          "unit_cost": 76000,
+          "total": 76000
+        }
+      ],
+      "inclusions": [
+        "Aluminum storefront"
+      ],
+      "exclusions": [
+        "Hollow metal doors",
+        "Glass curtain wall",
+        "Hardware",
+        "Permits",
+        "Warranty"
+      ],
+      "allowances": [],
+      "timeline_weeks": 3,
+      "warranty_years": 0,
+      "transport_cost": 750.0,
+      "tax_rate": 0.06,
+      "true_cost": 81310.0,
+      "captive_warnings": [],
+      "anomaly_score": 0.9,
+      "anomaly_reasons": [
+        "Missing 4 scope items vs other bids",
+        "Excludes key item: warranty",
+        "Price 22% below average"
+      ],
+      "uploaded_at": "2026-07-29T05:01:08Z",
+      "parsed_by": "seed-data"
+    },
+    {
+      "id": "bid-009",
+      "project": "Peterson Restaurant",
+      "trade": "Div 08 - Openings (Windows, Doors)",
+      "contractor": "National Glass & Metal",
+      "contractor_location": "Baltimore, MD 21201",
+      "base_price": 115000.0,
+      "line_items": [
+        {
+          "description": "Aluminum storefront",
+          "qty": 1,
+          "unit_cost": 55000,
+          "total": 55000
+        },
+        {
+          "description": "Hollow metal doors",
+          "qty": 12,
+          "unit_cost": 3000,
+          "total": 36000
+        },
+        {
+          "description": "Glass curtain wall",
+          "qty": 1,
+          "unit_cost": 24000,
+          "total": 24000
+        }
+      ],
+      "inclusions": [
+        "Aluminum storefront",
+        "Hollow metal doors (12)",
+        "Glass curtain wall",
+        "Hardware",
+        "Permits",
+        "Warranty"
+      ],
+      "exclusions": [],
+      "allowances": [
+        {
+          "item": "Hardware",
+          "amount": 4000,
+          "not_to_exceed": true
+        }
+      ],
+      "timeline_weeks": 6,
+      "warranty_years": 3,
+      "transport_cost": 1600.0,
+      "tax_rate": 0.06,
+      "true_cost": 123500.0,
+      "captive_warnings": [],
+      "anomaly_score": 0.0,
+      "anomaly_reasons": [],
+      "uploaded_at": "2026-07-29T05:01:08Z",
+      "parsed_by": "seed-data"
+    }
+  ],
+  "bid_requests": []
+}

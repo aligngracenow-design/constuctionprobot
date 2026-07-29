@@ -6,8 +6,13 @@ import { Textarea } from "@/components/ui/textarea";
 import { Progress } from "@/components/ui/progress";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
-import { ArrowRight, ArrowLeft, Check, Sparkles, Save, LayoutDashboard } from "lucide-react";
+import { ArrowRight, ArrowLeft, Check, Sparkles, Save, LayoutDashboard, Mail, FileText, Brain, Key, ShieldCheck, GitCompare } from "lucide-react";
 import CEODashboard from "./pages/CEODashboard";
+import ProposalEngine from "./pages/ProposalEngine";
+import CompanyIntelligence from "./pages/CompanyIntelligence";
+import IntegrationsSettings from "./pages/IntegrationsSettings";
+import AccountabilityDashboard from "./pages/AccountabilityDashboard";
+import BidComparison from "./pages/BidComparison";
 
 /* ═══════════════════════════════════════════════════════════════
    STAGES & QUESTIONS — 7 stages, 34 questions
@@ -176,7 +181,7 @@ const AGENT_CATALOG = [
    APP
    ═══════════════════════════════════════════════════════════════ */
 export default function App() {
-  const [page, setPage] = useState<"hero" | "wizard" | "results" | "dashboard">("hero");
+  const [page, setPage] = useState<"hero" | "wizard" | "results" | "dashboard" | "proposals" | "intelligence" | "settings" | "accountability" | "bids">("hero");
   const [answers, setAnswers] = useState<Record<string, string>>({});
   const [savedId, setSavedId] = useState<string | null>(null);
 
@@ -188,8 +193,13 @@ export default function App() {
 
   return (
     <div className="min-h-screen bg-background">
-      {page === "hero" && <HeroPage onStart={() => setPage("wizard")} onDashboard={() => setPage("dashboard")} />}
-      {page === "dashboard" && <CEODashboard />}
+      {page === "hero" && <HeroPage onStart={() => setPage("wizard")} onDashboard={() => setPage("dashboard")} onProposals={() => setPage("proposals")} onIntelligence={() => setPage("intelligence")} onSettings={() => setPage("settings")} onAccountability={() => setPage("accountability")} onBids={() => setPage("bids")} />}
+      {page === "dashboard" && <CEODashboard onBack={() => setPage("hero")} onAccountability={() => setPage("accountability")} onBidCompare={() => setPage("bids")} />}
+      {page === "proposals" && <ProposalEngine onBack={() => setPage("hero")} onBidCompare={() => setPage("bids")} />}
+      {page === "intelligence" && <CompanyIntelligence onBack={() => setPage("hero")} />}
+      {page === "settings" && <IntegrationsSettings onBack={() => setPage("hero")} />}
+      {page === "accountability" && <AccountabilityDashboard onBack={() => setPage("hero")} />}
+      {page === "bids" && <BidComparison onBack={() => setPage("hero")} />}
       {page === "wizard" && <BlueprintWizard onComplete={handleComplete} />}
       {page === "results" && <BlueprintResults answers={answers} savedId={savedId} setSavedId={setSavedId} onRestart={() => { setAnswers({}); setPage("hero"); }} />}
     </div>
@@ -199,7 +209,7 @@ export default function App() {
 /* ═══════════════════════════════════════════════════════════════
    HERO PAGE
    ═══════════════════════════════════════════════════════════════ */
-function HeroPage({ onStart, onDashboard }: { onStart: () => void; onDashboard: () => void }) {
+function HeroPage({ onStart, onDashboard, onProposals, onIntelligence, onSettings, onAccountability, onBids }: { onStart: () => void; onDashboard: () => void; onProposals: () => void; onIntelligence: () => void; onSettings: () => void; onAccountability: () => void; onBids: () => void }) {
   return (
     <div className="relative min-h-screen flex flex-col items-center justify-center px-4">
       {/* Background glow */}
@@ -231,6 +241,26 @@ function HeroPage({ onStart, onDashboard }: { onStart: () => void; onDashboard: 
           <Button size="lg" variant="outline" className="text-lg px-8 py-6 border-zinc-700 hover:border-emerald-500/50 hover:text-emerald-400" onClick={onDashboard}>
             <LayoutDashboard className="mr-2 w-5 h-5" />
             CEO Brief
+          </Button>
+          <Button size="lg" variant="outline" className="text-lg px-8 py-6 border-zinc-700 hover:border-indigo-500/50 hover:text-indigo-400" onClick={onProposals}>
+            <FileText className="mr-2 w-5 h-5" />
+            Proposal Engine
+          </Button>
+          <Button size="lg" variant="outline" className="text-lg px-8 py-6 border-zinc-700 hover:border-violet-500/50 hover:text-violet-400" onClick={onIntelligence}>
+            <Brain className="mr-2 w-5 h-5" />
+            Company Intelligence
+          </Button>
+          <Button size="lg" variant="outline" className="text-lg px-8 py-6 border-zinc-700 hover:border-emerald-500/30 hover:text-emerald-400" onClick={onSettings}>
+            <Key className="mr-2 w-5 h-5" />
+            Integrations
+          </Button>
+          <Button size="lg" variant="outline" className="text-lg px-8 py-6 border-zinc-700 hover:border-amber-500/50 hover:text-amber-400" onClick={onAccountability}>
+            <ShieldCheck className="mr-2 w-5 h-5" />
+            Accountability
+          </Button>
+          <Button size="lg" variant="outline" className="text-lg px-8 py-6 border-zinc-700 hover:border-emerald-500/50 hover:text-emerald-400" onClick={onBids}>
+            <GitCompare className="mr-2 w-5 h-5" />
+            Bid Compare
           </Button>
         </div>
 
@@ -409,6 +439,8 @@ function BlueprintResults({ answers, savedId, setSavedId, onRestart }: {
   const scores = computeScores(answers);
   const companyName = answers["profile_company_name"] || "Your Company";
   const [saving, setSaving] = useState(false);
+  const [emailing, setEmailing] = useState(false);
+  const [emailed, setEmailed] = useState(false);
 
   const agents = AGENT_CATALOG.filter(a => roi.categories.some(c => c.key === a.role && c.savings > 1000))
     .sort((a, b) => {
@@ -434,6 +466,30 @@ function BlueprintResults({ answers, savedId, setSavedId, onRestart }: {
       if (d.ok) setSavedId(d.id);
     } catch (e) { /* ignore */ }
     setSaving(false);
+  };
+
+  const handleEmail = async () => {
+    setEmailing(true);
+    try {
+      const topCategories = roi.categories
+        .sort((a, b) => b.savings - a.savings)
+        .slice(0, 5)
+        .map(c => ({ label: c.label, savings: Math.round(c.savings) }));
+      const r = await fetch("/api/blueprint/email", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          company_name: companyName,
+          total_savings: roi.total_savings,
+          contact_email: answers["profile_contact_email"] || "contact@probot.work",
+          top_categories: topCategories,
+          agents: agents.map(a => ({ name: a.name, price: a.price, desc: a.desc })),
+        }),
+      });
+      const d = await r.json();
+      if (d.ok) setEmailed(true);
+    } catch (e) { /* ignore */ }
+    setEmailing(false);
   };
 
   const SectionTitle = ({ emoji, children }: { emoji: string; children: React.ReactNode }) => (
@@ -566,10 +622,16 @@ function BlueprintResults({ answers, savedId, setSavedId, onRestart }: {
 
       {/* Save + CTA */}
       <div className="text-center space-y-4">
-        <Button onClick={handleSave} disabled={saving || !!savedId} className="bg-gradient-to-r from-emerald-500 to-emerald-600 hover:from-emerald-400 hover:to-emerald-500 text-emerald-950" size="lg">
-          <Save className="w-4 h-4 mr-2" />
-          {savedId ? `✓ Saved · ${savedId}` : saving ? "Saving..." : "Save Blueprint"}
-        </Button>
+        <div className="flex flex-col sm:flex-row gap-3 justify-center">
+          <Button onClick={handleSave} disabled={saving || !!savedId} className="bg-gradient-to-r from-emerald-500 to-emerald-600 hover:from-emerald-400 hover:to-emerald-500 text-emerald-950" size="lg">
+            <Save className="w-4 h-4 mr-2" />
+            {savedId ? `✓ Saved · ${savedId}` : saving ? "Saving..." : "Save Blueprint"}
+          </Button>
+          <Button onClick={handleEmail} disabled={emailing || emailed} variant="outline" className="border-indigo-500/50 hover:border-indigo-400 hover:text-indigo-400" size="lg">
+            <Mail className="w-4 h-4 mr-2" />
+            {emailed ? "✓ Emailed" : emailing ? "Sending..." : "Email Results"}
+          </Button>
+        </div>
         {savedId && (
           <p className="text-xs text-muted-foreground font-mono">
             Shareable: {window.location.origin}/blueprint.html?id={savedId}

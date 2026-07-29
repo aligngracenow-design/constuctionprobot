@@ -1,0 +1,62 @@
+[
+  {
+    "id": "exec-sponsor",
+    "label": "Executive Sponsor",
+    "level": 1,
+    "teamMember": "Graham Morris"
+  },
+  {
+    "id": "construction-mgr",
+    "label": "Construction Manager",
+    "level": 2,
+    "teamMember": "Paul Morris"
+  },
+  {
+    "id": "project-mgr",
+    "label": "Project Manager",
+    "level": 2,
+    "teamMember": "Ryan Williams"
+  },
+  {
+    "id": "assistant-pm",
+    "label": "Assistant PM",
+    "level": 3,
+    "teamMember": ""
+  },
+  {
+    "id": "superintendent",
+    "label": "Superintendent",
+    "level": 3,
+    "teamMember": "Sam Ricks"
+  },
+  {
+    "id": "safety-officer",
+    "label": "Safety Officer",
+    "level": 4,
+    "teamMember": ""
+  },
+  {
+    "id": "accounting",
+    "label": "Accounting",
+    "level": 4,
+    "teamMember": ""
+  },
+  {
+    "id": "estimator",
+    "label": "Estimator",
+    "level": 4,
+    "teamMember": "Jim"
+  },
+  {
+    "id": "design-coord",
+    "label": "Design Coordinator",
+    "level": 4,
+    "teamMember": ""
+  },
+  {
+    "id": "foreman",
+    "label": "Foreman",
+    "level": 5,
+    "teamMember": ""
+  }
+]

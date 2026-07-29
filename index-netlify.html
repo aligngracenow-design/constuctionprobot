@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AgentForce.works — Hire AI Employees | AWS for AI Labor</title>
+<meta name="description" content="On-demand AI employees for your business. 22 pre-trained agents ready to answer phones, capture leads, book appointments, manage reviews — 24/7. Audit → Match → Deploy in 20 minutes.">
+<meta name="author" content="AgentForce.works">
+<meta name="theme-color" content="#03050a">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://agentforce.works/">
+<meta property="og:title" content="AgentForce.works — Hire AI Employees">
+<meta property="og:description" content="22 pre-trained AI agents ready to work. Audit your business, get matched, deploy in 20 minutes. Starting $549/mo.">
+<meta property="og:url" content="https://agentforce.works/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="AgentForce.works">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="AgentForce.works — Hire AI Employees">
+<meta name="twitter:description" content="22 pre-trained AI agents ready to work. Audit your business, get matched, deploy in 20 minutes.">
+<style>
+  :root{
+    --bg:#03050a; --surface:rgba(8,14,28,0.92); --surface2:rgba(10,18,36,0.95);
+    --text:#d8e4f0; --text2:#4a5a6a; --text3:#2a3a4a;
+    --accent:#00b4ff; --green:#00ff9d; --red:#ff3b5c; --amber:#ffb000;
+    --border:rgba(0,180,255,0.08); --mono:'SF Mono',ui-monospace,Menlo,Consolas,monospace;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;line-height:1.6;overflow-x:hidden}
+  .wrap{max-width:1100px;margin:0 auto;padding:0 24px}
+  .hero{padding:80px 0 60px;text-align:center;position:relative;overflow:hidden}
+  .hero::before{content:'';position:absolute;top:-50%;left:50%;transform:translateX(-50%);width:800px;height:800px;background:radial-gradient(circle,rgba(0,180,255,0.08),transparent 70%);pointer-events:none}
+  .badge{display:inline-block;padding:6px 16px;border:1px solid var(--accent);border-radius:20px;font-size:11px;letter-spacing:0.1em;text-transform:uppercase;color:var(--accent);margin-bottom:24px;font-family:var(--mono)}
+  h1{font-size:clamp(36px,6vw,64px);font-weight:900;line-height:1.05;letter-spacing:-0.02em;margin-bottom:16px}
+  h1 .grad{background:linear-gradient(90deg,var(--accent),var(--green));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+  .sub{font-size:18px;color:var(--text2);max-width:600px;margin:0 auto 32px}
+  .cta-row{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-bottom:48px}
+  .btn{padding:14px 28px;border-radius:8px;font-size:14px;font-weight:700;cursor:pointer;border:1px solid var(--border);background:var(--surface);color:var(--text);transition:all 0.2s;font-family:var(--mono);text-decoration:none;display:inline-block}
+  .btn:hover{border-color:var(--accent);transform:translateY(-2px)}
+  .btn.green{background:linear-gradient(90deg,var(--accent),var(--green));color:#03050a;border:none}
+  .btn.green:hover{box-shadow:0 8px 30px rgba(0,255,157,0.3)}
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:60px}
+  .stat{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:24px;text-align:center}
+  .stat .num{font-size:32px;font-weight:900;color:var(--green);font-family:var(--mono)}
+  .stat .lbl{font-size:11px;color:var(--text2);text-transform:uppercase;letter-spacing:0.1em;margin-top:4px}
+  .section{padding:60px 0;border-top:1px solid var(--border)}
+  .section h2{font-size:32px;font-weight:900;margin-bottom:8px}
+  .section .lead{color:var(--text2);margin-bottom:32px;font-size:15px}
+  .audit-box{background:var(--surface);border:1px solid var(--accent);border-radius:12px;padding:32px;max-width:560px;margin:0 auto}
+  .audit-box label{display:block;font-size:11px;text-transform:uppercase;letter-spacing:0.1em;color:var(--text2);margin-bottom:6px;margin-top:16px}
+  .audit-box select,.audit-box input{width:100%;padding:12px;background:var(--bg);border:1px solid var(--border);border-radius:6px;color:var(--text);font-size:14px;font-family:var(--mono)}
+  .needs{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+  .needs label{font-size:12px;cursor:pointer;display:flex;align-items:center;gap:4px;color:var(--text2)}
+  #audit-results{margin-top:20px}
+  .match{display:flex;align-items:center;gap:12px;background:var(--bg);padding:12px;border-radius:8px;margin-bottom:8px}
+  .match .em{font-size:24px}
+  .match .nm{font-weight:700;font-size:13px}
+  .match .rl{font-size:10px;color:var(--text2)}
+  .match .pr{margin-left:auto;color:var(--accent);font-family:var(--mono);font-size:12px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px}
+  .card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:20px;transition:all 0.2s;cursor:default}
+  .card:hover{border-color:var(--accent);transform:translateY(-3px)}
+  .card .em{font-size:32px;margin-bottom:8px}
+  .card .nm{font-weight:700;font-size:15px}
+  .card .ct{font-size:10px;color:var(--accent);text-transform:uppercase;letter-spacing:0.1em}
+  .card .rl{font-size:12px;color:var(--text2);margin-top:6px}
+  .card .pr{font-size:13px;color:var(--green);font-family:var(--mono);margin-top:8px}
+  .mc-promo{background:linear-gradient(135deg,rgba(0,180,255,0.08),rgba(0,255,157,0.04));border:1px solid var(--accent);border-radius:12px;padding:40px;text-align:center}
+  .mc-promo h3{font-size:24px;font-weight:900;margin-bottom:8px}
+  .mc-promo p{color:var(--text2);margin-bottom:24px;max-width:500px;margin-left:auto;margin-right:auto}
+  footer{padding:40px 0;border-top:1px solid var(--border);text-align:center;color:var(--text3);font-size:12px}
+  .err{color:var(--red);font-size:12px;margin-top:8px}
+  @media(max-width:768px){.stats{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<section class="hero">
+  <div class="wrap">
+    <div class="badge">⚡ AWS for AI Labor</div>
+    <h1>Hire AI Employees.<br><span class="grad">Not Interns.</span></h1>
+    <p class="sub">22 pre-trained AI agents ready to answer phones, capture leads, book appointments, and manage your business 24/7. Audit → Match → Deploy in 20 minutes.</p>
+    <div class="cta-row">
+      <a href="#audit" class="btn green" onclick="document.getElementById('audit').scrollIntoView({behavior:'smooth'})">🚀 Get Free AI Audit</a>
+      <a href="#mission-control" class="btn">🎛️ Mission Control</a>
+    </div>
+    <div class="stats">
+      <div class="stat"><div class="num">22</div><div class="lbl">AI Agents</div></div>
+      <div class="stat"><div class="num">24/7</div><div class="lbl">Always On</div></div>
+      <div class="stat"><div class="num">20min</div><div class="lbl">To Deploy</div></div>
+      <div class="stat"><div class="num">$549</div><div class="lbl">Starting/mo</div></div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="audit">
+  <div class="wrap">
+    <h2 style="text-align:center">Free AI Audit</h2>
+    <p class="lead" style="text-align:center">Tell us about your business. We'll match you with the perfect AI agent stack in seconds.</p>
+    <div class="audit-box">
+      <label>Industry</label>
+      <select id="audit-industry">
+        <option value="">Select industry...</option>
+        <option value="construction">Construction</option>
+        <option value="medical">Medical / Dental</option>
+        <option value="realestate">Real Estate</option>
+        <option value="legal">Legal</option>
+        <option value="restaurant">Restaurant</option>
+        <option value="general">General / Other</option>
+      </select>
+      <label>What do you need help with?</label>
+      <div class="needs">
+        <label><input type="checkbox" class="audit-need" value="sales"> Sales/Leads</label>
+        <label><input type="checkbox" class="audit-need" value="ops"> Operations</label>
+        <label><input type="checkbox" class="audit-need" value="content"> Content</label>
+        <label><input type="checkbox" class="audit-need" value="support"> Support</label>
+        <label><input type="checkbox" class="audit-need" value="appointment"> Scheduling</label>
+        <label><input type="checkbox" class="audit-need" value="review"> Reviews</label>
+      </div>
+      <button class="btn green" style="margin-top:20px;width:100%" onclick="runAudit()">🔍 Run Free Audit</button>
+      <div id="audit-results"></div>
+      <div id="audit-err" class="err"></div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <h2>The Workforce</h2>
+    <p class="lead">22 AI agents. One platform. Infinite scale.</p>
+    <div class="grid" id="agent-grid">
+      <div style="color:var(--text2);padding:20px">Loading agents...</div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="mission-control">
+  <div class="wrap">
+    <div class="mc-promo">
+      <h3>🎛️ Mission Control — Our Flagship Business</h3>
+      <p>Mission Control is the AI operations brain behind AgentForce.works. It's where all deployed agents live, report activity, and get orchestrated across your business in real time. Think of it as the JARVIS that runs your AI workforce.</p>
+      <a href="https://murvis.fun/" class="btn green" target="_blank" rel="noopener">🔓 Enter Mission Control</a>
+      <p style="font-size:10px;margin-top:12px;color:var(--text3)">Access code: WeBuildDifferent · Live mission control for your AI employees</p>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <p>AgentForce.works — AWS for AI Labor · Powered by MURVIS Command Center</p>
+    <p style="margin-top:8px">contact@agentforce.works · Green Touch Builders (construction OS)</p>
+  </div>
+</footer>
+
+<script>
+// ════════════════════════════════════════════════
+// LIVE DATA FROM MURVIS FACTORY
+// Uses SAME-ORIGIN /api/* (proxied via Netlify -> Hostinger)
+// No hardcoded tunnel. Permanent by design.
+// ════════════════════════════════════════════════
+const API = ''; // empty = same-origin (/api/... proxied by Netlify)
+
+async function api(path, opts){
+  const r = await fetch(API + path, opts);
+  if(!r.ok) throw new Error('api '+r.status);
+  return await r.json();
+}
+
+async function loadAgents(){
+  try{
+    const d = await api('/api/templates');
+    const grid = document.getElementById('agent-grid');
+    if(!d.templates) throw new Error('no templates');
+    grid.innerHTML = d.templates.map(function(t){
+      return '<div class="card">'+
+        '<div class="em">'+t.emoji+'</div>'+
+        '<div class="nm">'+t.name+'</div>'+
+        '<div class="ct">'+t.category+'</div>'+
+        '<div class="rl">'+(t.role||'')+'</div>'+
+        '<div class="pr">$'+t.price+'/mo</div>'+
+      '</div>';
+    }).join('');
+  }catch(e){
+    document.getElementById('agent-grid').innerHTML = '<div style="color:var(--text2)">Agents loading... (connecting to factory)</div>';
+  }
+}
+
+async function runAudit(){
+  const industry = document.getElementById('audit-industry').value.trim();
+  const needs = Array.from(document.querySelectorAll('.audit-need:checked')).map(c=>c.value);
+  const err = document.getElementById('audit-err');
+  const box = document.getElementById('audit-results');
+  err.textContent='';
+  if(!industry && !needs.length){err.textContent='Select an industry or need first.';return;}
+  box.innerHTML = '<div style="font-size:12px;color:var(--accent)">⚡ Analyzing your business...</div>';
+  try{
+    const d = await api('/api/audit',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({industry:industry,needs:needs})});
+    if(d.error){box.innerHTML='<div class="err">'+d.error+'</div>';return;}
+    let html = '<div style="font-size:12px;color:var(--green);margin-bottom:10px">✅ AI Readiness: '+d.audit_score+'/100 · '+d.agent_count+' agents · $'+d.monthly_total+'/mo</div>';
+    html += d.matches.map(function(m){
+      return '<div class="match"><span class="em">'+m.emoji+'</span>'+
+        '<div style="flex:1"><div class="nm">'+m.name+'</div><div class="rl">'+(m.role||'')+'</div></div>'+
+        '<div class="pr">$'+m.price+'</div></div>';
+    }).join('');
+    html += '<a href="https://murvis.fun/" target="_blank" rel="noopener" class="btn green" style="margin-top:12px;width:100%;text-align:center">🚀 Deploy in Mission Control</a>';
+    box.innerHTML = html;
+  }catch(e){
+    box.innerHTML = '<div class="err">Connection error — factory may be offline.</div>';
+  }
+}
+
+loadAgents();
+</script>
+</body>
+</html>

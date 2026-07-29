@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Green Touch — Construction OS + AI Workforce | We Build Different</title>
+<meta name="description" content="Green Touch: the all-in-one platform for builders. Construction OS to run the job, AI Workforce to staff it, Mission Control to command it. We Build Different.">
+<meta name="theme-color" content="#0a0f0a">
+<meta name="robots" content="index, follow">
+<meta property="og:title" content="Green Touch — We Build Different">
+<meta property="og:description" content="One platform for construction + AI labor. Audit, deploy, and command AI employees that run your business 24/7.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#070b07; --bg2:#0a120a; --surface:#0f180f; --surface2:#142014; --surface3:#1b2a1b;
+  --border:#1f301f; --border2:#2a402a;
+  --text:#e9f2e9; --text2:#9fb39f; --text3:#5e725e;
+  --green:#22c55e; --green2:#16a34a; --green3:#0a3d1f; --greenGlow:rgba(34,197,94,.25);
+  --amber:#f59e0b; --blue:#3b82f6; --purple:#8b5cf6; --red:#ef4444;
+  --radius:16px; --radius-sm:10px; --radius-xs:7px;
+  --font:'Inter',system-ui,sans-serif; --mono:'JetBrains Mono',monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{font-family:var(--font);background:var(--bg);color:var(--text);line-height:1.6;overflow-x:hidden}
+body{background:radial-gradient(ellipse 70% 50% at 50% -10%, #0d1f10 0%, var(--bg) 55%)}
+a{color:inherit;text-decoration:none}
+.container{max-width:1120px;margin:0 auto;padding:0 24px}
+.mono{font-family:var(--mono)}
+
+/* NAV */
+nav{position:sticky;top:0;z-index:50;backdrop-filter:blur(14px);background:rgba(7,11,7,.82);border-bottom:1px solid var(--border)}
+.nav-inner{display:flex;align-items:center;justify-content:space-between;height:64px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:19px;letter-spacing:-.5px}
+.brand .dot{width:11px;height:11px;border-radius:50%;background:var(--green);box-shadow:0 0 14px var(--greenGlow)}
+.brand small{color:var(--text3);font-weight:600;font-size:11px;letter-spacing:1px;text-transform:uppercase}
+.nav-links{display:flex;gap:6px;align-items:center}
+.nav-links a{padding:8px 14px;border-radius:var(--radius-sm);color:var(--text2);font-size:14px;font-weight:600;transition:.18s}
+.nav-links a:hover{color:var(--text);background:var(--surface2)}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:11px 20px;border-radius:var(--radius-sm);font-weight:700;font-size:14px;cursor:pointer;transition:.18s;border:1px solid transparent}
+.btn-green{background:var(--green);color:#04130a;box-shadow:0 6px 24px var(--greenGlow)}
+.btn-green:hover{background:#2ee06e;transform:translateY(-1px)}
+.btn-ghost{background:var(--surface2);color:var(--text);border-color:var(--border2)}
+.btn-ghost:hover{background:var(--surface3)}
+.menu-btn{display:none;background:none;border:0;color:var(--text);font-size:24px;cursor:pointer}
+
+/* HERO */
+.hero{padding:90px 0 60px;text-align:center;position:relative}
+.badge{display:inline-flex;align-items:center;gap:8px;padding:6px 14px;border:1px solid var(--border2);border-radius:99px;background:var(--surface);font-size:13px;color:var(--text2);margin-bottom:26px}
+.badge .pulse{width:8px;height:8px;border-radius:50%;background:var(--green);animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 var(--greenGlow)}50%{box-shadow:0 0 0 7px transparent}}
+.hero h1{font-size:clamp(38px,6vw,68px);font-weight:900;line-height:1.02;letter-spacing:-2px;margin-bottom:20px}
+.hero h1 .grad{background:linear-gradient(100deg,var(--green),#7dffb0);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{font-size:clamp(16px,2.2vw,20px);color:var(--text2);max-width:640px;margin:0 auto 34px}
+.hero-cta{display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
+.hero-stats{display:flex;gap:38px;justify-content:center;margin-top:54px;flex-wrap:wrap}
+.stat{text-align:center}
+.stat .n{font-size:30px;font-weight:800;color:var(--green);font-family:var(--mono)}
+.stat .l{font-size:12px;color:var(--text3);text-transform:uppercase;letter-spacing:1px;margin-top:2px}
+
+/* SECTION */
+.section{padding:72px 0;border-top:1px solid var(--border)}
+.sec-head{text-align:center;margin-bottom:46px}
+.sec-head .kicker{color:var(--green);font-weight:700;font-size:13px;letter-spacing:2px;text-transform:uppercase}
+.sec-head h2{font-size:clamp(28px,4vw,42px);font-weight:800;letter-spacing:-1px;margin:10px 0 12px}
+.sec-head p{color:var(--text2);max-width:620px;margin:0 auto;font-size:16px}
+
+/* PILLARS */
+.pillars{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.pillar{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:28px;transition:.2s;position:relative;overflow:hidden}
+.pillar:hover{border-color:var(--border2);transform:translateY(-3px);box-shadow:0 18px 50px rgba(0,0,0,.4)}
+.pillar .ic{width:48px;height:48px;border-radius:12px;display:grid;place-items:center;font-size:24px;margin-bottom:18px;border:1px solid var(--border2)}
+.pillar h3{font-size:20px;font-weight:800;margin-bottom:8px}
+.pillar .tag{font-size:12px;color:var(--text3);font-family:var(--mono);margin-bottom:12px}
+.pillar p{color:var(--text2);font-size:14.5px;margin-bottom:18px}
+.pillar ul{list-style:none;display:flex;flex-direction:column;gap:9px;margin-bottom:22px}
+.pillar li{display:flex;gap:9px;font-size:13.5px;color:var(--text2)}
+.pillar li::before{content:"▸";color:var(--green);font-weight:700}
+.pillar .go{margin-top:auto;display:inline-flex;align-items:center;gap:6px;color:var(--green);font-weight:700;font-size:14px}
+.pillar .go:hover{color:#7dffb0}
+.p-c1{background:linear-gradient(135deg,#0e1b0e,#0a140a)}
+.p-c2{background:linear-gradient(135deg,#0e1a18,#0a1412)}
+.p-c3{background:linear-gradient(135deg,#14101e,#0e0a18)}
+
+/* MISSION CONTROL EMBED */
+.mc-wrap{background:var(--surface);border:1px solid var(--border2);border-radius:var(--radius);overflow:hidden;margin-top:10px}
+.mc-bar{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;border-bottom:1px solid var(--border);background:var(--surface2)}
+.mc-bar .l{display:flex;align-items:center;gap:10px;font-weight:700}
+.mc-bar .live{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--green);font-family:var(--mono)}
+.mc-bar .live .pulse{width:7px;height:7px;border-radius:50%;background:var(--green);animation:pulse 2s infinite}
+.mc-frame{width:100%;height:640px;border:0;background:#05080a;display:block}
+.mc-fallback{padding:30px;text-align:center;color:var(--text2)}
+
+/* AUDIT / CTA */
+.cta{background:linear-gradient(135deg,var(--green3),#04130a);border:1px solid var(--border2);border-radius:var(--radius);padding:50px;text-align:center;margin-top:10px}
+.cta h2{font-size:clamp(26px,4vw,38px);font-weight:800;letter-spacing:-1px;margin-bottom:12px}
+.cta p{color:var(--text2);max-width:560px;margin:0 auto 26px}
+
+/* FOOTER */
+footer{border-top:1px solid var(--border);padding:40px 0;color:var(--text3);font-size:14px}
+.foot-inner{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:16px}
+.foot-links{display:flex;gap:20px;flex-wrap:wrap}
+.foot-links a:hover{color:var(--text)}
+
+@media(max-width:860px){
+  .pillars{grid-template-columns:1fr}
+  .nav-links{display:none}
+  .nav-links.open{display:flex;position:absolute;top:64px;left:0;right:0;flex-direction:column;background:var(--surface);border-bottom:1px solid var(--border);padding:14px}
+  .menu-btn{display:block}
+  .mc-frame{height:520px}
+}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="container nav-inner">
+    <div class="brand"><span class="dot"></span>Green&nbsp;Touch <small>We Build Different</small></div>
+    <div class="nav-links" id="navlinks">
+      <a href="#home">Home</a>
+      <a href="#construction">Construction OS</a>
+      <a href="#workforce">AI Workforce</a>
+      <a href="#mission">Mission Control</a>
+      <a href="#audit" class="btn btn-green" style="margin-left:6px">Free Audit</a>
+    </div>
+    <button class="menu-btn" id="menuBtn">☰</button>
+  </div>
+</nav>
+
+<header class="hero" id="home">
+  <div class="container">
+    <div class="badge"><span class="pulse"></span> One platform · Construction + AI labor</div>
+    <h1>Run the job.<br><span class="grad">Staff it with AI.</span><br>Command it all.</h1>
+    <p>Green Touch is the all-in-one platform for builders. A Construction OS to run the work, an AI Workforce to staff it, and Mission Control to command every agent — in one place.</p>
+    <div class="hero-cta">
+      <a href="#audit" class="btn btn-green">Get Free AI Audit →</a>
+      <a href="#mission" class="btn btn-ghost">Enter Mission Control</a>
+    </div>
+    <div class="hero-stats">
+      <div class="stat"><div class="n">22</div><div class="l">AI Agent Types</div></div>
+      <div class="stat"><div class="n">24/7</div><div class="l">Autonomous Ops</div></div>
+      <div class="stat"><div class="n">20min</div><div class="l">Audit → Deploy</div></div>
+      <div class="stat"><div class="n">1</div><div class="l">Unified Platform</div></div>
+    </div>
+  </div>
+</header>
+
+<section class="section" id="pillars-sec">
+  <div class="container">
+    <div class="sec-head">
+      <div class="kicker">Three engines, one platform</div>
+      <h2>Everything your business needs to operate</h2>
+      <p>Stop stitching together five tools. Green Touch merges the field and the frontier.</p>
+    </div>
+    <div class="pillars">
+      <div class="pillar p-c1">
+        <div class="ic">🏗️</div>
+        <h3>Construction OS</h3>
+        <div class="tag">// green-touch-builders</div>
+        <p>The operating system for the job site — projects, meetings, RFIs, daily reports, safety, and scheduling.</p>
+        <ul>
+          <li>Meeting minutes + action items auto-captured</li>
+          <li>RFIs, dailies, and submittals tracked</li>
+          <li>Risk detection + schedule conflict alerts</li>
+          <li>Telegram-native for the field</li>
+        </ul>
+        <a class="go" href="#construction">Explore Construction OS →</a>
+      </div>
+      <div class="pillar p-c2">
+        <div class="ic">🤖</div>
+        <h3>AI Workforce</h3>
+        <div class="tag">// agentforce</div>
+        <p>Hire AI employees that answer phones, capture leads, book jobs, and manage reviews — 24/7, no training required.</p>
+        <ul>
+          <li>22 pre-trained agent roles</li>
+          <li>Audit → Match → Deploy in 20 minutes</li>
+          <li>Real execution: calls, CRM, documents</li>
+          <li>Per-customer isolated memory</li>
+        </ul>
+        <a class="go" href="#workforce">Hire AI Employees →</a>
+      </div>
+      <div class="pillar p-c3">
+        <div class="ic">🛰️</div>
+        <h3>Mission Control</h3>
+        <div class="tag">// command-center</div>
+        <p>The live command center. See every agent, every task, every dollar — and steer the whole operation in real time.</p>
+        <ul>
+          <li>Live agent grid + activity feed</li>
+          <li>Deploy new agents with one click</li>
+          <li>ROI, tasks, and cost tracking</li>
+          <li>Voice + chat command interface</li>
+        </ul>
+        <a class="go" href="#mission">Enter Mission Control →</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="construction">
+  <div class="container">
+    <div class="sec-head">
+      <div class="kicker">Pillar 01 — Construction OS</div>
+      <h2>Run the job from anywhere</h2>
+      <p>Green Touch Builders is now built into the core platform. The job site lives where your team already is.</p>
+    </div>
+    <div class="mc-wrap">
+      <div class="mc-bar">
+        <div class="l">🏗️ Construction OS — AI Readiness Audit</div>
+        <a class="btn btn-ghost" style="padding:7px 14px;font-size:13px" href="/audit.html" target="_blank" rel="noopener">Open full audit ↗</a>
+      </div>
+      <iframe class="mc-frame" src="/audit.html" title="Construction OS Audit" loading="lazy"></iframe>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="workforce">
+  <div class="container">
+    <div class="sec-head">
+      <div class="kicker">Pillar 02 — AI Workforce</div>
+      <h2>Hire AI employees, not software</h2>
+      <p>Formerly AgentForce.works. The same proven agent library, now part of Green Touch. Start with a free readiness audit.</p>
+    </div>
+    <div class="cta">
+      <h2>Find your first AI employee in 5 minutes</h2>
+      <p>Take the AI Readiness Audit. We'll match your business to the agents that close the most revenue — then deploy them the same day.</p>
+      <a class="btn btn-green" href="#audit">Start Free Audit →</a>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="mission">
+  <div class="container">
+    <div class="sec-head">
+      <div class="kicker">Pillar 03 — Mission Control</div>
+      <h2>The live command center</h2>
+      <p>Your entire AI workforce, in real time. This is the actual running Mission Control — not a mockup.</p>
+    </div>
+    <div class="mc-wrap">
+      <div class="mc-bar">
+        <div class="l">🛰️ Mission Control</div>
+        <span class="live"><span class="pulse"></span> LIVE</span>
+      </div>
+      <!-- src is set by JS from the live Factory URL so it always points at the running instance -->
+      <iframe class="mc-frame" id="mcFrame" src="" title="Mission Control" allow="microphone; clipboard-read; clipboard-write"></iframe>
+      <div class="mc-fallback" id="mc-fallback" style="display:none">
+        Mission Control is spinning up. <a class="go" href="#audit">Get notified →</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="audit">
+  <div class="container">
+    <div class="cta">
+      <h2>Get your free AI Readiness Audit</h2>
+      <p>See exactly which AI employees fit your business and what they'd save you. No cost, no pitch — just a clear plan.</p>
+      <a class="btn btn-green" href="mailto:ryan@greentouch.pro?subject=Free%20AI%20Audit">Request My Audit →</a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="container foot-inner">
+    <div class="brand" style="font-size:16px"><span class="dot"></span>Green Touch</div>
+    <div class="foot-links">
+      <a href="#construction">Construction OS</a>
+      <a href="#workforce">AI Workforce</a>
+      <a href="#mission">Mission Control</a>
+      <a href="mailto:ryan@greentouch.pro">ryan@greentouch.pro</a>
+    </div>
+    <div>© <span id="yr"></span> Green Touch — We Build Different.</div>
+  </div>
+</footer>
+
+<!-- Set your live Factory URL here (no code edits needed): -->
+<script src="mc-config.js"></script>
+<script>
+document.getElementById('yr').textContent = new Date().getFullYear();
+// Mobile menu
+const mb=document.getElementById('menuBtn'),nl=document.getElementById('navlinks');
+mb&&mb.addEventListener('click',()=>nl.classList.toggle('open'));
+nl&&nl.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>nl.classList.remove('open')));
+
+// Point Mission Control iframe at the LIVE Factory instance.
+// Preferred: set it in mc-config.js (so you can change without editing this file).
+// Fallback: edit MC_URL below to your running Factory (Hostinger or tunnel URL).
+let MC_URL = '/';
+try { if (window.GREEN_TOUCH_MC_URL) MC_URL = window.GREEN_TOUCH_MC_URL; } catch(e){}
+const frame=document.getElementById('mcFrame');
+const fb=document.getElementById('mc-fallback');
+function loadMC(){
+  frame.src=MC_URL;
+  frame.onerror=()=>{frame.style.display='none';fb.style.display='block';};
+}
+loadMC();
+</script>
+</body>
+</html>

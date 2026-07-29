@@ -1,0 +1,25 @@
+{
+  "captives": [
+    {
+      "name": "Bowers",
+      "division": "Div 15 - Mechanical",
+      "category": "BMS / Controls",
+      "registered_by_default": false,
+      "notes": "First contact wins. GC must register job before any sub calls. Price fixed at source."
+    },
+    {
+      "name": "CaptiveAire",
+      "division": "Div 15 - Mechanical",
+      "category": "Restaurant Hood Systems",
+      "registered_by_default": false,
+      "notes": "First to register gets best price. GC should register before hood sub calls."
+    },
+    {
+      "name": "Trane",
+      "division": "Div 15 - Mechanical",
+      "category": "HVAC Equipment",
+      "registered_by_default": false,
+      "notes": "Pricing can be registered. GC registration locks in best equipment pricing."
+    }
+  ]
+}

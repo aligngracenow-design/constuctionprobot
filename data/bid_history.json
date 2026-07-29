@@ -1,0 +1,28 @@
+{
+  "bids": [
+    {
+      "id": "BID-20260729-1078",
+      "project": "Peterson Restaurant",
+      "trade": "Div 03 - Concrete",
+      "contractor": "Test Sub",
+      "contractor_location": "Test, VA",
+      "base_price": 0.0,
+      "line_items": [],
+      "inclusions": [],
+      "exclusions": [],
+      "allowances": [],
+      "timeline_weeks": 0,
+      "warranty_years": 0,
+      "notes": "test",
+      "transport_cost": 1500.0,
+      "tax_rate": 0.06,
+      "true_cost": 1500.0,
+      "captive_warnings": [],
+      "anomaly_score": 0.0,
+      "anomaly_reasons": [],
+      "uploaded_at": "2026-07-29T04:57:58.106987",
+      "parsed_by": "regex",
+      "created_at": "2026-07-29 04:57"
+    }
+  ]
+}

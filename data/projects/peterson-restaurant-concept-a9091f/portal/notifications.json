@@ -1,0 +1,191 @@
+[
+  {
+    "id": "03c98658fd2d",
+    "user": "Paul Morris",
+    "type": "escalation",
+    "text": "\u2b06\ufe0f Escalated: Schedule message from John Client unanswered for 73h",
+    "read": false,
+    "timestamp": "2026-07-27 12:56",
+    "sourceId": "6a20835fb742bcfa"
+  },
+  {
+    "id": "ae0edcd609c7",
+    "user": "Patrick Kavros",
+    "type": "escalation",
+    "text": "\u2b06\ufe0f Escalated: Budget message from John Client unanswered for 73h",
+    "read": false,
+    "timestamp": "2026-07-27 12:56",
+    "sourceId": "ec7ddde146daaf4b"
+  },
+  {
+    "id": "eade69d96a4b",
+    "user": "Patrick Kavros",
+    "type": "escalation",
+    "text": "\u2b06\ufe0f Escalated: General message from John Client unanswered for 73h",
+    "read": false,
+    "timestamp": "2026-07-27 12:56",
+    "sourceId": "32c38f0ea9bf1bfb"
+  },
+  {
+    "id": "9c9dccd69a56",
+    "user": "Patrick Kavros",
+    "type": "escalation",
+    "text": "\u2b06\ufe0f Escalated: General message from XSS Test unanswered for 71h",
+    "read": false,
+    "timestamp": "2026-07-27 12:56",
+    "sourceId": "8b7ba94df7a32f60"
+  },
+  {
+    "id": "1b32b4d73e35",
+    "user": "Patrick Kavros",
+    "type": "escalation",
+    "text": "\u2b06\ufe0f Escalated: General message from XSS Test unanswered for 71h",
+    "read": false,
+    "timestamp": "2026-07-27 12:56",
+    "sourceId": "c43152f7f2f950ae"
+  },
+  {
+    "id": "bc329da23d88",
+    "user": "Patrick Kavros",
+    "type": "escalation",
+    "text": "\u2b06\ufe0f Escalated: General message from XSS Test unanswered for 71h",
+    "read": false,
+    "timestamp": "2026-07-27 12:56",
+    "sourceId": "5baddebaa5b53507"
+  },
+  {
+    "id": "a29af93a4b7b",
+    "user": "Patrick Kavros",
+    "type": "escalation",
+    "text": "\u2b06\ufe0f Escalated: General message from XSS Test 2 unanswered for 71h",
+    "read": false,
+    "timestamp": "2026-07-27 12:56",
+    "sourceId": "f87b6dc0f477b535"
+  },
+  {
+    "id": "cc0f3436beb7",
+    "user": "Graham Morris",
+    "type": "escalation",
+    "text": "\ud83d\udea8 Safety escalation: John Client message unresolved for 8h",
+    "read": false,
+    "timestamp": "2026-07-24 21:42",
+    "sourceId": "c3d7b369c06dfb6b"
+  },
+  {
+    "id": "4cd87c3bdf72",
+    "user": "Patrick Kavros",
+    "type": "escalation",
+    "text": "\u2b06\ufe0f Escalated: Safety message from John Client unanswered for 8h",
+    "read": false,
+    "timestamp": "2026-07-24 21:42",
+    "sourceId": "c3d7b369c06dfb6b"
+  },
+  {
+    "id": "98806fc37712",
+    "user": "Graham Morris",
+    "type": "escalation",
+    "text": "\ud83d\udea8 Safety escalation: John Client message unresolved for 8h",
+    "read": false,
+    "timestamp": "2026-07-24 21:42",
+    "sourceId": "6a012d634b681311"
+  },
+  {
+    "id": "5362625be280",
+    "user": "Patrick Kavros",
+    "type": "escalation",
+    "text": "\u2b06\ufe0f Escalated: Safety message from John Client unanswered for 8h",
+    "read": false,
+    "timestamp": "2026-07-24 21:42",
+    "sourceId": "6a012d634b681311"
+  },
+  {
+    "id": "0942e3fb7d4e",
+    "user": "Graham Morris",
+    "type": "escalation",
+    "text": "\ud83d\udea8 Safety escalation: John Client message unresolved for 4h",
+    "read": false,
+    "timestamp": "2026-07-24 15:47",
+    "sourceId": "dbe293f566e6b60e"
+  },
+  {
+    "id": "081f169feca6",
+    "user": "Patrick Kavros",
+    "type": "escalation",
+    "text": "\u2b06\ufe0f Escalated: Safety message from John Client unanswered for 4h",
+    "read": false,
+    "timestamp": "2026-07-24 15:47",
+    "sourceId": "dbe293f566e6b60e"
+  },
+  {
+    "id": "94b677ef813b",
+    "user": "Ryan Williams",
+    "type": "message",
+    "text": "\ud83d\udcac New General message from XSS Test 2",
+    "read": false,
+    "timestamp": "2026-07-24 13:22",
+    "sourceId": "f87b6dc0f477b535"
+  },
+  {
+    "id": "c368713cdb2f",
+    "user": "Ryan Williams",
+    "type": "message",
+    "text": "\ud83d\udcac New General message from XSS Test",
+    "read": false,
+    "timestamp": "2026-07-24 13:21",
+    "sourceId": "5baddebaa5b53507"
+  },
+  {
+    "id": "abbbd6bb4f1f",
+    "user": "Ryan Williams",
+    "type": "message",
+    "text": "\ud83d\udcac New General message from XSS Test",
+    "read": false,
+    "timestamp": "2026-07-24 13:21",
+    "sourceId": "c43152f7f2f950ae"
+  },
+  {
+    "id": "03f1adaea04d",
+    "user": "Ryan Williams",
+    "type": "message",
+    "text": "\ud83d\udcac New General message from XSS Test",
+    "read": false,
+    "timestamp": "2026-07-24 13:21",
+    "sourceId": "8b7ba94df7a32f60"
+  },
+  {
+    "id": "29ae890e3d7d",
+    "user": "Ryan Williams",
+    "type": "message",
+    "text": "\ud83d\udcac New Safety message from John Client",
+    "read": false,
+    "timestamp": "2026-07-24 12:47",
+    "sourceId": "6a012d634b681311"
+  },
+  {
+    "id": "316d582ef082",
+    "user": "Ryan Williams",
+    "type": "message",
+    "text": "\ud83d\udcac New Safety message from John Client",
+    "read": false,
+    "timestamp": "2026-07-24 12:44",
+    "sourceId": "c3d7b369c06dfb6b"
+  },
+  {
+    "id": "647d09231755",
+    "user": "Ryan Williams",
+    "type": "message",
+    "text": "\ud83d\udcac New Safety message from John Client",
+    "read": false,
+    "timestamp": "2026-07-24 12:28",
+    "sourceId": "028ebd4d54486f66"
+  },
+  {
+    "id": "9a3165bf0fcb",
+    "user": "Sam Ricks",
+    "type": "message",
+    "text": "\ud83d\udcac New Schedule message from John Client",
+    "read": true,
+    "timestamp": "2026-07-24 12:28",
+    "sourceId": "54973849dfc7fc51"
+  }
+]

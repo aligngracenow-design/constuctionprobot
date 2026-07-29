@@ -1,0 +1,98 @@
+{
+  "2026-07-28_Peterson Restaurant": {
+    "summary": "Meeting analysis for Peterson Restaurant (offline mode \u2014 regex extraction). Found 2 potential action items and 1 decisions.",
+    "action_items": [
+      {
+        "task": "call the plumber back.",
+        "who": "",
+        "deadline": null,
+        "priority": "medium"
+      },
+      {
+        "task": "update the budget in Procore.",
+        "who": "",
+        "deadline": null,
+        "priority": "medium"
+      }
+    ],
+    "decisions": [
+      {
+        "decision": "we're going with the Andersen 400 series windows, not the Pella.",
+        "impact": "",
+        "approved_by": ""
+      }
+    ],
+    "people_mentioned": [
+      "Also",
+      "Andersen",
+      "Approved",
+      "Are",
+      "Budget",
+      "But",
+      "Graham",
+      "Let",
+      "Next",
+      "Noted",
+      "Okay",
+      "Paul",
+      "Pella",
+      "Peterson",
+      "Procore",
+      "Roofers",
+      "Ryan",
+      "Yes"
+    ],
+    "risk_flags": [
+      {
+        "flag": ". Let's flag it. I decided we're going with the Andersen 400 series windows, not the Pella.",
+        "severity": "medium"
+      }
+    ],
+    "next_meeting": null,
+    "project": "Peterson Restaurant",
+    "meeting_date": "2026-07-28",
+    "analyzed_at": "2026-07-28 17:40",
+    "transcript_length": 756,
+    "mode": "offline"
+  },
+  "2026-07-28_EDENS Mixed-Use": {
+    "summary": "Meeting analysis for EDENS Mixed-Use (offline mode \u2014 regex extraction). Found 1 potential action items and 1 decisions.",
+    "action_items": [
+      {
+        "task": "do. Graham: Good. One more thing \u2014 I decided we are raising our retainage to 8% on all new contracts. Paul: Noted. That will impact cash flow projections. Next meeting Monday 9am.",
+        "who": "",
+        "deadline": null,
+        "priority": "medium"
+      }
+    ],
+    "decisions": [
+      {
+        "decision": "we are raising our retainage to 8% on all new contracts. Paul: Noted. That will impact cash flow projections. Next meeting Monday 9am.",
+        "impact": "",
+        "approved_by": ""
+      }
+    ],
+    "people_mentioned": [
+      "Also",
+      "Approved",
+      "Aug",
+      "Good",
+      "Graham",
+      "Lauer",
+      "Next",
+      "Noted",
+      "One",
+      "Paul",
+      "Ryan",
+      "Status",
+      "Yes"
+    ],
+    "risk_flags": [],
+    "next_meeting": null,
+    "project": "EDENS Mixed-Use",
+    "meeting_date": "2026-07-28",
+    "analyzed_at": "2026-07-28 17:43",
+    "transcript_length": 380,
+    "mode": "offline"
+  }
+}

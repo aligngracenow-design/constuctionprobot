@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ConstructionProBot — Visual Pitch Deck</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#060a06;--surface:#0f1a0f;--surface2:#142114;--surface3:#1a2a1a;
+  --border:#1f301f;--border2:#2a402a;
+  --text:#e9f2e9;--text2:#9fb39f;--text3:#5e725e;
+  --green:#22c55e;--green2:#16a34a;--green3:#0a3d1f;--greenGlow:rgba(34,197,94,.25);
+  --amber:#f59e0b;--blue:#3b82f6;--purple:#8b5cf6;--red:#ef4444;--cyan:#0891b2;
+  --font:'Inter',system-ui,sans-serif;--mono:'JetBrains Mono',monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{font-family:var(--font);background:var(--bg);color:var(--text);overflow:hidden;height:100vh}
+.mono{font-family:var(--mono)}
+#deck{width:1920px;height:1080px;position:absolute;top:50%;left:50%;transform:translate(-50%,-50%)}
+.slide{position:absolute;top:0;left:0;width:1920px;height:1080px;display:none;flex-direction:column;padding:80px 100px;background:radial-gradient(ellipse 70% 50% at 50% -10%,#0d1f10 0%,var(--bg) 55%)}
+.slide.active{display:flex;animation:fade .4s ease}
+@keyframes fade{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+.kicker{color:var(--green);font-weight:700;font-size:14px;letter-spacing:2px;text-transform:uppercase;margin-bottom:12px}
+h1{font-size:56px;font-weight:900;letter-spacing:-1.5px;line-height:1.05;margin-bottom:20px}
+h2{font-size:42px;font-weight:800;letter-spacing:-1px;margin-bottom:16px}
+h3{font-size:28px;font-weight:700;margin-bottom:10px}
+p{font-size:22px;color:var(--text2);line-height:1.5;max-width:1400px}
+.sub{font-size:24px;color:var(--text2);margin-bottom:40px;max-width:1400px}
+.badge{display:inline-flex;align-items:center;gap:8px;padding:8px 16px;border:1px solid var(--border2);border-radius:99px;background:var(--surface);font-size:16px;color:var(--text2);margin-bottom:30px}
+.badge .pulse{width:8px;height:8px;border-radius:50%;background:var(--green);animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 var(--greenGlow)}50%{box-shadow:0 0 0 7px transparent}}
+.grid{display:grid;gap:24px}
+.g2{grid-template-columns:1fr 1fr}
+.g3{grid-template-columns:1fr 1fr 1fr}
+.g4{grid-template-columns:1fr 1fr 1fr 1fr}
+.g5{grid-template-columns:1fr 1fr 1fr 1fr 1fr}
+.g6{grid-template-columns:repeat(6,1fr)}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:32px;transition:.2s}
+.card:hover{border-color:var(--border2);transform:translateY(-2px)}
+.card .ic{font-size:40px;margin-bottom:16px}
+.card h3{font-size:24px;margin-bottom:8px}
+.card p{font-size:18px;line-height:1.4}
+.stat{text-align:center}
+.stat .n{font-size:56px;font-weight:900;color:var(--green);font-family:var(--mono)}
+.stat .l{font-size:16px;color:var(--text3);text-transform:uppercase;letter-spacing:1px;margin-top:4px}
+table{width:100%;border-collapse:collapse;font-size:20px}
+th{text-align:left;padding:16px 20px;background:var(--surface2);color:var(--text);font-weight:700;border-bottom:2px solid var(--border2);font-size:18px}
+td{padding:16px 20px;border-bottom:1px solid var(--border);color:var(--text2)}
+tr:hover td{background:var(--surface)}
+.yes{color:var(--green);font-weight:700}
+.no{color:var(--red);font-weight:700}
+.ours{color:var(--green);font-weight:800}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:14px 28px;border-radius:12px;font-weight:700;font-size:20px;cursor:pointer;transition:.2s;border:1px solid transparent;text-decoration:none}
+.btn-green{background:var(--green);color:#04130a;box-shadow:0 8px 32px var(--greenGlow)}
+.btn-green:hover{background:#2ee06e;transform:translateY(-1px)}
+.comparison{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:0;border:1px solid var(--border2);border-radius:16px;overflow:hidden}
+.comparison .ch{padding:20px 24px;background:var(--surface2);font-weight:700;font-size:18px;text-align:center;border-bottom:1px solid var(--border2)}
+.comparison .ch:first-child{text-align:left}
+.comparison .cr{padding:16px 24px;border-bottom:1px solid var(--border);font-size:18px;text-align:center}
+.comparison .cr:first-child{text-align:left;color:var(--text)}
+.comparison .cr:last-child{color:var(--green);font-weight:700}
+.flow{display:flex;align-items:center;gap:20px;flex-wrap:wrap}
+.flow-step{background:var(--surface);border:1px solid var(--border2);border-radius:12px;padding:20px 28px;min-width:180px}
+.flow-step .num{font-size:14px;color:var(--green);font-weight:700;text-transform:uppercase;letter-spacing:1px}
+.flow-step h3{font-size:20px;margin:6px 0 4px}
+.flow-step p{font-size:16px;color:var(--text3)}
+.flow-arrow{color:var(--green);font-size:32px}
+.chat-mock{background:var(--surface);border:1px solid var(--border2);border-radius:20px;padding:24px;max-width:600px;margin:0 auto}
+.chat-msg{padding:14px 20px;border-radius:16px;font-size:18px;margin-bottom:12px;max-width:85%}
+.chat-msg.in{background:var(--surface3);border:1px solid var(--border);border-bottom-left-radius:4px;align-self:flex-start}
+.chat-msg.out{background:var(--green3);border:1px solid var(--green);border-bottom-right-radius:4px;margin-left:auto;color:var(--text)}
+.chat-msg .cmd{font-family:var(--mono);font-size:16px;color:var(--green)}
+.bar-chart{display:flex;align-items:flex-end;gap:40px;height:400px;border-bottom:2px solid var(--border);padding-bottom:0}
+.bar-col{display:flex;flex-direction:column;align-items:center;flex:1}
+.bar{width:80%;background:linear-gradient(180deg,var(--green),var(--green3));border-radius:12px 12px 0 0;transition:.3s;display:flex;align-items:flex-start;justify-content:center;padding-top:12px}
+.bar-val{font-family:var(--mono);font-weight:700;font-size:24px;color:var(--green)}
+.bar-lbl{font-size:16px;color:var(--text3);text-transform:uppercase;letter-spacing:1px;margin-top:12px;text-align:center}
+.cta-box{background:linear-gradient(135deg,var(--green3),#04130a);border:1px solid var(--border2);border-radius:20px;padding:50px;text-align:center}
+.cta-box h2{font-size:48px;margin-bottom:16px}
+.cta-box p{font-size:24px;margin:0 auto 30px}
+.orig-badge{display:inline-flex;align-items:center;gap:6px;padding:6px 14px;background:rgba(34,197,94,.12);border:1px solid var(--green);border-radius:99px;font-size:14px;color:var(--green);font-weight:700}
+.price-card{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:36px;text-align:center;position:relative}
+.price-card.featured{border-color:var(--green);box-shadow:0 0 40px var(--greenGlow)}
+.price-card.featured::before{content:"FOUNDERS RATE";position:absolute;top:-14px;left:50%;transform:translateX(-50%);background:var(--green);color:#04130a;font-size:11px;font-weight:800;padding:4px 14px;border-radius:99px}
+.price-card .tier{font-size:13px;color:var(--text3);text-transform:uppercase;letter-spacing:1px;font-weight:700}
+.price-card .setup{font-size:28px;font-weight:800;color:var(--amber);font-family:var(--mono);margin:8px 0 2px}
+.price-card .setup-l{font-size:13px;color:var(--text3)}
+.price-card .amount{font-size:44px;font-weight:900;color:var(--green);font-family:var(--mono);margin:10px 0}
+.price-card .per{font-size:13px;color:var(--text3)}
+.price-card ul{list-style:none;margin-top:20px;display:flex;flex-direction:column;gap:8px}
+.price-card li{font-size:14px;color:var(--text2);display:flex;gap:8px;text-align:left}
+.price-card li::before{content:"✓";color:var(--green);font-weight:700;flex-shrink:0}
+.nav{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:16px;z-index:100;background:var(--surface);border:1px solid var(--border2);border-radius:99px;padding:10px 24px}
+.nav button{background:none;border:0;color:var(--text);font-size:20px;cursor:pointer;padding:4px 12px;border-radius:8px}
+.nav button:hover{background:var(--surface2)}
+.nav .count{font-family:var(--mono);font-size:16px;color:var(--text2);min-width:60px;text-align:center}
+@media(max-width:1920px){#deck{transform:translate(-50%,-50%) scale(.8)}}
+@media(max-width:1536px){#deck{transform:translate(-50%,-50%) scale(.65)}}
+@media(max-width:1280px){#deck{transform:translate(-50%,-50%) scale(.55)}}
+@media(max-width:768px){#deck{transform:translate(-50%,-50%) scale(.32)}}
+@media(max-width:480px){#deck{transform:translate(-50%,-50%) scale(.22)}}
+</style>
+</head>
+<body>
+
+<div id="deck">
+
+<!-- SLIDE 1: COVER -->
+<section class="slide active" id="s1">
+  <div style="margin:auto;text-align:center">
+    <div class="badge"><span class="pulse"></span> Visionary Tech LLC presents</div>
+    <h1 style="font-size:72px">Construction<span style="color:var(--green)">ProBot</span></h1>
+    <p style="font-size:28px;margin:20px auto 40px">The world's first Telegram-native construction OS.<br>AI estimating. 32-page proposals. Client portals. Sub finder. Voice commands.</p>
+    <div class="grid g4" style="max-width:900px;margin:0 auto">
+      <div class="stat"><div class="n">14,715</div><div class="l">Lines of Code</div></div>
+      <div class="stat"><div class="n">32</div><div class="l">Proposal Pages</div></div>
+      <div class="stat"><div class="n">30+</div><div class="l">Bot Commands</div></div>
+      <div class="stat"><div class="n">$0</div><div class="l">Monthly Cost</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- SLIDE 2: THE PROBLEM -->
+<section class="slide" id="s2">
+  <div class="kicker">The Problem</div>
+  <h1>Construction software is broken.</h1>
+  <p class="sub">Contractors pay $500-2,000/month per user for tools that require weeks of training, don't talk to each other, and still can't generate a proposal.</p>
+  <div class="grid g4" style="margin-top:40px">
+    <div class="card"><div class="stat"><div class="n" style="color:var(--red)">$5K</div></div><p style="text-align:center;margin-top:12px">Per proposal from consultants</p></div>
+    <div class="card"><div class="stat"><div class="n" style="color:var(--red)">$2K</div></div><p style="text-align:center;margin-top:12px">Per user/month for Procore</p></div>
+    <div class="card"><div class="stat"><div class="n" style="color:var(--red)">37%</div></div><p style="text-align:center;margin-top:12px">Of leads missed after hours</p></div>
+    <div class="card"><div class="stat"><div class="n" style="color:var(--red)">8h</div></div><p style="text-align:center;margin-top:12px">To manually assemble a proposal</p></div>
+  </div>
+</section>
+
+<!-- SLIDE 3: THE SOLUTION FLOW -->
+<section class="slide" id="s3">
+  <div class="kicker">The Solution</div>
+  <h1>One platform. Five doors. Zero apps to download.</h1>
+  <p class="sub">Every workflow — from lead to closeout — runs through one bot that lives where your team already is: Telegram.</p>
+  <div class="flow" style="margin-top:40px;justify-content:center">
+    <div class="flow-step"><div class="num">Phase 1</div><h3>Qualify</h3><p>AI scores the lead</p></div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-step"><div class="num">Phase 2-4</div><h3>Estimate</h3><p>AI takeoff + CSI</p></div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-step"><div class="num">Phase 5-7</div><h3>Price</h3><p>Vendor + sub bids</p></div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-step"><div class="num">Phase 8-13</div><h3>Cost</h3><p>Full cost summary</p></div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-step"><div class="num">Phase 14</div><h3>Propose</h3><p>32-page doc</p></div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-step"><div class="num">Phase 15-16</div><h3>Submit</h3><p>Review + sign</p></div>
+  </div>
+  <div style="margin-top:40px;text-align:center">
+    <p style="font-size:26px;color:var(--green);font-weight:600">16-phase estimating workflow. All in one tab. All AI-assisted.</p>
+  </div>
+</section>
+
+<!-- SLIDE 4: LIVE TELEGRAM DEMO -->
+<section class="slide" id="s4">
+  <div class="kicker">Live Demo — Telegram</div>
+  <h1>This is how a foreman manages a jobsite.</h1>
+  <div class="grid g2" style="margin-top:30px;align-items:start">
+    <div class="chat-mock">
+      <div style="font-weight:700;font-size:20px;margin-bottom:16px;color:var(--text)">@ConstructionProbot</div>
+      <div class="chat-msg out"><span class="cmd">/findsub plumber Manassas VA</span></div>
+      <div class="chat-msg in">🔍 Found 5 plumbers near Manassas. Use <span class="cmd">/vetsub a1b2 2</span> for BBB report.</div>
+      <div class="chat-msg out"><span class="cmd">/vetsub a1b2 2</span></div>
+      <div class="chat-msg in">📊 ABC Plumbing — BBB: A+ Rated ✅<br>🤖 AI: Strong reviews, licensed, bonded.<br>🎯 Confidence: 🟢 HIGH</div>
+      <div class="chat-msg out"><span class="cmd">/assign Mike frame east wall by Friday</span></div>
+      <div class="chat-msg in">✅ Task assigned to Mike — frame east wall by Friday. He's been notified.</div>
+      <div class="chat-msg out">What's the budget at Peterson?</div>
+      <div class="chat-msg in">🤖 The Peterson project has a budget of $2.1M. GC: $189K. Total: $2.3M.</div>
+    </div>
+    <div style="padding-top:40px">
+      <div class="grid" style="gap:20px">
+        <div class="card"><div class="ic">🔍</div><h3>Sub Finder</h3><p>Google + BBB vetting with AI analysis. Nobody else does this.</p></div>
+        <div class="card"><div class="ic">📋</div><h3>Task Assignment</h3><p>Plain English → structured task. No forms. No app.</p></div>
+        <div class="card"><div class="ic">🤖</div><h3>AI Queries</h3><p>Ask anything. AI reads your project data and answers.</p></div>
+        <div class="card"><div class="ic">🎙️</div><h3>Voice Notes</h3><p>Send a voice note → AI transcribes → suggests command.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SLIDE 5: AI ESTIMATING ENGINE -->
+<section class="slide" id="s5">
+  <div class="kicker">AI Estimating Engine — 16 Phases</div>
+  <h1>From lead to proposal in one tab.</h1>
+  <p class="sub">The entire pre-construction workflow — opportunity qualification through submission — in 11 AI-assisted sub-views.</p>
+  <div class="grid g6" style="margin-top:30px">
+    <div class="card" style="padding:20px"><div class="ic">📋</div><h3 style="font-size:20px">Qualification</h3><p style="font-size:16px">Delivery method, win probability, competitors</p></div>
+    <div class="card" style="padding:20px"><div class="ic">📂</div><h3 style="font-size:20px">Documents</h3><p style="font-size:16px">17-item collection checklist</p></div>
+    <div class="card" style="padding:20px"><div class="ic">📐</div><h3 style="font-size:20px">Takeoff</h3><p style="font-size:16px">23 CSI divisions, 🤖 AI suggests quantities</p></div>
+    <div class="card" style="padding:20px"><div class="ic">💰</div><h3 style="font-size:20px">Vendor Bids</h3><p style="font-size:16px">Quote tracker with comparison</p></div>
+    <div class="card" style="padding:20px"><div class="ic">🏗️</div><h3 style="font-size:20px">Sub Bids</h3><p style="font-size:16px">Side-by-side bid comparison</p></div>
+    <div class="card" style="padding:20px"><div class="ic">👷</div><h3 style="font-size:20px">Labor</h3><p style="font-size:16px">Crew size, hours, union toggle</p></div>
+    <div class="card" style="padding:20px"><div class="ic">🚜</div><h3 style="font-size:20px">Equipment</h3><p style="font-size:16px">Daily rates × days = total</p></div>
+    <div class="card" style="padding:20px"><div class="ic">📋</div><h3 style="font-size:20px">GC</h3><p style="font-size:16px">15-itemized general conditions</p></div>
+    <div class="card" style="padding:20px"><div class="ic">⚠️</div><h3 style="font-size:20px">Risk</h3><p style="font-size:16px">9-risk register, auto-contingency</p></div>
+    <div class="card" style="padding:20px"><div class="ic">📅</div><h3 style="font-size:20px">Schedule</h3><p style="font-size:16px">6-phase milestone timeline</p></div>
+    <div class="card" style="padding:20px"><div class="ic">📊</div><h3 style="font-size:20px">Cost Summary</h3><p style="font-size:16px">CSI rollup, 🤖 AI fills costs, grand total</p></div>
+    <div class="card" style="padding:20px"><div class="ic">✅</div><h3 style="font-size:20px">Review</h3><p style="font-size:16px">10-item checklist, sign-off</p></div>
+  </div>
+</section>
+
+<!-- SLIDE 6: COMPETITION — THE COMPARISON -->
+<section class="slide" id="s6">
+  <div class="kicker">Originality — How We Compare</div>
+  <h1>We don't compete. We make them unnecessary.</h1>
+  <div class="comparison" style="margin-top:30px">
+    <div class="ch">Feature</div>
+    <div class="ch">Procore ($40B)</div>
+    <div class="ch">BuildingConnected</div>
+    <div class="ch" style="color:var(--green)">ConstructionProBot</div>
+
+    <div class="cr">Interface</div>
+    <div class="cr no">Web app + download</div>
+    <div class="cr no">Web app only</div>
+    <div class="cr ours">Telegram (zero download)</div>
+
+    <div class="cr">Setup time</div>
+    <div class="cr no">2-4 weeks</div>
+    <div class="cr no">1-2 weeks</div>
+    <div class="cr ours">5 minutes</div>
+
+    <div class="cr">Pricing model</div>
+    <div class="cr no">$200-500/user/mo</div>
+    <div class="cr no">$100-300/user/mo</div>
+    <div class="cr ours">Flat rate, unlimited users</div>
+
+    <div class="cr">AI estimating</div>
+    <div class="cr no">❌ No</div>
+    <div class="cr no">❌ No</div>
+    <div class="cr ours">✅ 16-phase AI workflow</div>
+
+    <div class="cr">Proposal generation</div>
+    <div class="cr no">❌ No</div>
+    <div class="cr no">Bid management only</div>
+    <div class="cr ours">✅ 32-page, Word/Excel/PDF</div>
+
+    <div class="cr">Sub finder + BBB vetting</div>
+    <div class="cr no">❌ No</div>
+    <div class="cr no">❌ No</div>
+    <div class="cr ours">✅ Google + BBB + AI</div>
+
+    <div class="cr">Voice commands</div>
+    <div class="cr no">❌ No</div>
+    <div class="cr no">❌ No</div>
+    <div class="cr ours">✅ Push-to-talk, AI NLU</div>
+
+    <div class="cr">Auto-escalation</div>
+    <div class="cr no">❌ No</div>
+    <div class="cr no">❌ No</div>
+    <div class="cr ours">✅ 24h/4h safety chain</div>
+
+    <div class="cr">RBAC guardrails</div>
+    <div class="cr no">$$$ add-on</div>
+    <div class="cr no">$$$ add-on</div>
+    <div class="cr ours">✅ 4-tier, built-in</div>
+
+    <div class="cr">Monthly cost to run</div>
+    <div class="cr no">$$$ per user</div>
+    <div class="cr no">$$ per user</div>
+    <div class="cr ours">$0 — open source</div>
+
+    <div class="cr">Offline support</div>
+    <div class="cr no">❌ No</div>
+    <div class="cr no">❌ No</div>
+    <div class="cr ours">✅ Telegram queues offline</div>
+  </div>
+</section>
+
+<!-- SLIDE 7: 6 ORIGINAL INNOVATIONS -->
+<section class="slide" id="s7">
+  <div class="kicker">6 Things Nobody Else Has</div>
+  <h1>What makes us original.</h1>
+  <div class="grid g3" style="margin-top:30px">
+    <div class="card"><div class="ic">💬</div><h3>1. Telegram-First Construction OS</h3><p>No app downloads. No training. If you can text, you can manage a jobsite. Zero learning curve.</p><div class="orig-badge" style="margin-top:12px">NOBODY ELSE DOES THIS</div></div>
+    <div class="card"><div class="ic">🤖</div><h3>2. AI-Powered Estimating</h3><p>Type "18,000 sqft restaurant" → AI fills CSI quantities. Estimator reviews instead of starting from scratch.</p><div class="orig-badge" style="margin-top:12px">NOBODY ELSE DOES THIS</div></div>
+    <div class="card"><div class="ic">🔍</div><h3>3. Sub Finder + BBB Vetting</h3><p>Search Google for subs, run BBB background checks with AI analysis — without leaving Telegram.</p><div class="orig-badge" style="margin-top:12px">NOBODY ELSE DOES THIS</div></div>
+    <div class="card"><div class="ic">🎙️</div><h3>4. Voice Command Layer</h3><p>Push a button, speak, AI understands. "Generate a proposal for Allstate, $3.5M." Hands-free. Gloves-on.</p><div class="orig-badge" style="margin-top:12px">NOBODY ELSE DOES THIS</div></div>
+    <div class="card"><div class="ic">⬆️</div><h3>5. Auto-Escalation Engine</h3><p>Unanswered message escalates up the chain in 24h (4h for safety). Telegram DM to next person. Automatic.</p><div class="orig-badge" style="margin-top:12px">NOBODY ELSE DOES THIS</div></div>
+    <div class="card"><div class="ic">🔒</div><h3>6. Built-In RBAC Guardrails</h3><p>4-tier role system (Owner → Exec → Foreman → Sub). Commands blocked by role. No unauthorized access.</p><div class="orig-badge" style="margin-top:12px">NOBODY ELSE DOES THIS</div></div>
+  </div>
+</section>
+
+<!-- SLIDE 8: PROPOSAL ENGINE SHOWCASE -->
+<section class="slide" id="s8">
+  <div class="kicker">32-Page Proposal Engine</div>
+  <h1>5 minutes. 32 pages. Word + Excel + PDF.</h1>
+  <p class="sub">From project data to client-ready proposal. Real .docx via OfficeCLI. Real .xlsx cost breakdown. One click.</p>
+  <div class="grid g4" style="margin-top:30px">
+    <div class="card"><div class="ic">📄</div><h3>📄 Word Export</h3><p>Real .docx via OfficeCLI — editable, professional, branded</p></div>
+    <div class="card"><div class="ic">📊</div><h3>📊 Excel Export</h3><p>CSI cost breakdown spreadsheet — what estimators actually use</p></div>
+    <div class="card"><div class="ic">⬇</div><h3>⬇ PDF Export</h3><p>Print-ready, client-facing, 32 pages with logo</p></div>
+    <div class="card"><div class="ic">🌿</div><h3>Branded</h3><p>Green Touch Builders logo on cover, letterhead, every page</p></div>
+  </div>
+  <div style="margin-top:30px;text-align:center">
+    <p style="font-size:22px;color:var(--text2)">Cover → Exec Summary → Company → Team → Project Understanding → Scope Matrix → Budget → Schedule → Safety → QC → Comms → Change Orders → Exclusions → Assumptions → Warranty → Terms → Experience → Signature</p>
+  </div>
+</section>
+
+<!-- SLIDE 9: PRICING WITH SETUP FEES -->
+<section class="slide" id="s9">
+  <div class="kicker">Pricing — Setup + Monthly Recurring</div>
+  <h1>Pay for setup. Pay for results. No per-user fees.</h1>
+  <p class="sub">One-time setup covers onboarding, configuration, and first proposals. Monthly covers the platform, maintenance, and AI agents.</p>
+  <div class="grid g4" style="margin-top:30px">
+    <div class="price-card">
+      <div class="tier">Starter</div>
+      <div class="setup">$1,997</div>
+      <div class="setup-l">one-time setup</div>
+      <div class="amount">$997</div>
+      <div class="per">per month · 1 project</div>
+      <ul>
+        <li>Core bot commands + sub finder</li>
+        <li>1 client portal</li>
+        <li>Daily reports</li>
+        <li>Email support</li>
+      </ul>
+    </div>
+    <div class="price-card">
+      <div class="tier">Pro</div>
+      <div class="setup">$4,997</div>
+      <div class="setup-l">one-time setup</div>
+      <div class="amount">$2,497</div>
+      <div class="per">per month · 5 projects</div>
+      <ul>
+        <li>AI estimating engine (16-phase)</li>
+        <li>32-page proposals (Word/Excel/PDF)</li>
+        <li>Voice commands + AI agents</li>
+        <li>Unlimited portals + escalation</li>
+      </ul>
+    </div>
+    <div class="price-card featured">
+      <div class="tier">Green Touch</div>
+      <div class="setup" style="color:var(--green)">$0</div>
+      <div class="setup-l">founders rate — no setup</div>
+      <div class="amount">$2,500</div>
+      <div class="per">per month · locked for life</div>
+      <ul>
+        <li>Everything in Pro</li>
+        <li>First customer rate — never increases</li>
+        <li>Case study + referral partner</li>
+        <li>Priority support</li>
+      </ul>
+    </div>
+    <div class="price-card">
+      <div class="tier">Enterprise</div>
+      <div class="setup">$9,997</div>
+      <div class="setup-l">one-time setup</div>
+      <div class="amount">$4,997</div>
+      <div class="per">per month · unlimited</div>
+      <ul>
+        <li>Everything in Pro + white-label</li>
+        <li>22 AI agents (Mission Control)</li>
+        <li>API access + custom integrations</li>
+        <li>Dedicated onboarding + phone support</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- SLIDE 10: REVENUE PROJECTION -->
+<section class="slide" id="s10">
+  <div class="kicker">Revenue Projection</div>
+  <h1>$277K to rebuild. $1M+ by Year 3.</h1>
+  <div class="grid g2" style="margin-top:30px">
+    <div>
+      <h3 style="color:var(--green);margin-bottom:20px">Replacement Cost</h3>
+      <table>
+        <tr><td>Proposal Engine + AI Estimating</td><td class="mono" style="text-align:right;color:var(--green)">$100K</td></tr>
+        <tr><td>Client/Staff Portal + Escalation</td><td class="mono" style="text-align:right;color:var(--green)">$50K</td></tr>
+        <tr><td>Telegram Bot + Sub Finder + RBAC</td><td class="mono" style="text-align:right;color:var(--green)">$35K</td></tr>
+        <tr><td>Mission Control + Voice</td><td class="mono" style="text-align:right;color:var(--green)">$65K</td></tr>
+        <tr><td>Brand + Landing + Pitch Deck</td><td class="mono" style="text-align:right;color:var(--green)">$27K</td></tr>
+        <tr style="border-top:2px solid var(--border2)"><td style="font-weight:800">Total to rebuild</td><td class="mono" style="text-align:right;font-weight:800;color:var(--green)">$277K</td></tr>
+      </table>
+    </div>
+    <div>
+      <h3 style="color:var(--green);margin-bottom:20px">Revenue (Setup + Monthly)</h3>
+      <div class="bar-chart">
+        <div class="bar-col"><div class="bar" style="height:16%"><div class="bar-val">$163K</div></div><div class="bar-lbl">Year 1<br>6 clients</div></div>
+        <div class="bar-col"><div class="bar" style="height:38%"><div class="bar-val">$519K</div></div><div class="bar-lbl">Year 2<br>15 clients</div></div>
+        <div class="bar-col"><div class="bar" style="height:72%"><div class="bar-val">$1.0M</div></div><div class="bar-lbl">Year 3<br>28 clients</div></div>
+        <div class="bar-col"><div class="bar" style="height:100%"><div class="bar-val">$1.5M</div></div><div class="bar-lbl">Year 4<br>50 clients</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SLIDE 11: THE ASK -->
+<section class="slide" id="s11">
+  <div style="margin:auto;width:100%">
+    <div class="kicker" style="text-align:center">The Ask</div>
+    <div class="cta-box">
+      <h2>Green Touch = First Customer. Founders Rate.</h2>
+      <p>$0 setup. $2,500/month. Unlimited everything. Locked for life.</p>
+      <div class="grid g4" style="margin-top:30px;max-width:1200px;margin-left:auto;margin-right:auto">
+        <div class="stat"><div class="n">$0</div><div class="l">Setup fee — waived</div></div>
+        <div class="stat"><div class="n">$2,500</div><div class="l">Per month — locked forever</div></div>
+        <div class="stat"><div class="n">Unlimited</div><div class="l">Proposals + portals + agents</div></div>
+        <div class="stat"><div class="n">24/7</div><div class="l">Maintenance + support</div></div>
+      </div>
+      <p style="margin-top:24px;font-size:20px;color:var(--text3)">Other GCs: $1,997-$9,997 setup + $997-$4,997/month. Green Touch pays $0 setup because you were first.</p>
+    </div>
+  </div>
+</section>
+
+<!-- SLIDE 12: CLOSE -->
+<section class="slide" id="s12">
+  <div style="margin:auto;text-align:center">
+    <h1 style="font-size:64px">We don't just build buildings.<br><span style="color:var(--green)">We build the software that runs them.</span></h1>
+    <div class="grid g3" style="margin-top:50px;max-width:900px;margin-left:auto;margin-right:auto">
+      <div class="stat"><div class="n" style="font-size:32px">🏗️</div><div class="l">ConstructionProBot.com</div></div>
+      <div class="stat"><div class="n" style="font-size:32px">🤖</div><div class="l">@ConstructionProbot</div></div>
+      <div class="stat"><div class="n" style="font-size:32px">📧</div><div class="l">ryan@greentouch.pro</div></div>
+    </div>
+    <p style="margin-top:40px;font-size:20px;color:var(--text3)">© Visionary Tech LLC — We Build Different.</p>
+  </div>
+</section>
+
+</div>
+
+<div class="nav">
+  <button onclick="prev()">←</button>
+  <span class="count" id="count">1 / 12</span>
+  <button onclick="next()">→</button>
+</div>
+
+<script>
+let current=1;const total=12;
+function show(n){
+  document.querySelectorAll('.slide').forEach(s=>s.classList.remove('active'));
+  document.getElementById('s'+n).classList.add('active');
+  document.getElementById('count').textContent=n+' / '+total;
+  current=n;
+  try{localStorage.setItem('cpb_deck2',n)}catch(e){}
+}
+function next(){if(current<total)show(current+1)}
+function prev(){if(current>1)show(current-1)}
+document.addEventListener('keydown',e=>{
+  if(e.key==='ArrowRight'||e.key===' '||e.key==='PageDown'){e.preventDefault();next()}
+  if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();prev()}
+  if(e.key==='Home')show(1);
+  if(e.key==='End')show(total);
+  if(e.key>='1'&&e.key<='9'){const n=parseInt(e.key);if(n<=total)show(n)}
+});
+let touchStartX=0;
+document.addEventListener('touchstart',e=>{touchStartX=e.touches[0].clientX});
+document.addEventListener('touchend',e=>{
+  const diff=touchStartX-e.changedTouches[0].clientX;
+  if(Math.abs(diff)>50){if(diff>0)next();else prev()}
+});
+try{const saved=parseInt(localStorage.getItem('cpb_deck2'))||1;show(saved)}catch(e){show(1)}
+</script>
+</body>
+</html>

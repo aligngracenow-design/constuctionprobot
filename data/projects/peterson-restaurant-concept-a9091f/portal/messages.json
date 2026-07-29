@@ -1,0 +1,124 @@
+[
+  {
+    "id": "f87b6dc0f477b535",
+    "from": "XSS Test 2",
+    "category": "General",
+    "text": "alert(\"xss\")",
+    "routedTo": "Ryan Williams",
+    "timestamp": "2026-07-24 13:22",
+    "escalated": true,
+    "escalatedAt": "2026-07-27 12:56"
+  },
+  {
+    "id": "5baddebaa5b53507",
+    "from": "XSS Test",
+    "category": "General",
+    "text": "alert(\"xss\")",
+    "routedTo": "Ryan Williams",
+    "timestamp": "2026-07-24 13:21",
+    "escalated": true,
+    "escalatedAt": "2026-07-27 12:56"
+  },
+  {
+    "id": "c43152f7f2f950ae",
+    "from": "XSS Test",
+    "category": "General",
+    "text": "alert(\"xss\")",
+    "routedTo": "Ryan Williams",
+    "timestamp": "2026-07-24 13:21",
+    "escalated": true,
+    "escalatedAt": "2026-07-27 12:56"
+  },
+  {
+    "id": "8b7ba94df7a32f60",
+    "from": "XSS Test",
+    "category": "General",
+    "text": "alert(\"xss\")",
+    "routedTo": "Ryan Williams",
+    "timestamp": "2026-07-24 13:21",
+    "escalated": true,
+    "escalatedAt": "2026-07-27 12:56"
+  },
+  {
+    "id": "6a012d634b681311",
+    "from": "John Client",
+    "category": "Safety",
+    "text": "Test notification - safety fence inspection needed",
+    "routedTo": "Ryan Williams",
+    "timestamp": "2026-07-24 12:47",
+    "escalated": true,
+    "escalatedAt": "2026-07-24 21:42"
+  },
+  {
+    "id": "c3d7b369c06dfb6b",
+    "from": "John Client",
+    "category": "Safety",
+    "text": "Test notification - is the site safety fence inspected?",
+    "routedTo": "Ryan Williams",
+    "timestamp": "2026-07-24 12:44",
+    "escalated": true,
+    "escalatedAt": "2026-07-24 21:42"
+  },
+  {
+    "id": "028ebd4d54486f66",
+    "from": "John Client",
+    "category": "Safety",
+    "text": "Is site safety fence up?",
+    "routedTo": "Ryan Williams",
+    "timestamp": "2026-07-24 12:28",
+    "resolved": true,
+    "resolvedBy": "Sam Ricks",
+    "resolvedAt": "2026-07-24 12:28"
+  },
+  {
+    "id": "54973849dfc7fc51",
+    "from": "John Client",
+    "category": "Schedule",
+    "text": "When does framing crew start?",
+    "routedTo": "Sam Ricks",
+    "timestamp": "2026-07-24 12:28",
+    "resolved": true,
+    "resolvedBy": "Sam Ricks",
+    "resolvedAt": "2026-07-24 12:29"
+  },
+  {
+    "id": "32c38f0ea9bf1bfb",
+    "from": "John Client",
+    "category": "General",
+    "text": "What are the working hours on site?",
+    "routedTo": "Ryan Williams",
+    "timestamp": "2026-07-24 11:48",
+    "escalated": true,
+    "escalatedAt": "2026-07-27 12:56"
+  },
+  {
+    "id": "dbe293f566e6b60e",
+    "from": "John Client",
+    "category": "Safety",
+    "text": "Is the site fenced?",
+    "routedTo": "Ryan Williams",
+    "timestamp": "2026-07-24 11:47",
+    "escalated": true,
+    "escalatedAt": "2026-07-24 15:47"
+  },
+  {
+    "id": "ec7ddde146daaf4b",
+    "from": "John Client",
+    "category": "Budget",
+    "text": "Can we review the line items?",
+    "routedTo": "Ryan Williams",
+    "timestamp": "2026-07-24 11:47",
+    "escalated": true,
+    "escalatedAt": "2026-07-27 12:56"
+  },
+  {
+    "id": "6a20835fb742bcfa",
+    "from": "John Client",
+    "category": "Schedule",
+    "text": "When does electrical start?",
+    "routedTo": "Sam Ricks",
+    "timestamp": "2026-07-24 11:47",
+    "escalated": true,
+    "escalatedAt": "2026-07-27 12:56"
+  }
+]

@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Green Touch Builders — Digital Twin Architecture</title>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'JetBrains Mono', monospace; background: #020617; min-height: 100vh; padding: 2rem; color: white; }
+    .container { max-width: 1400px; margin: 0 auto; }
+    .header { margin-bottom: 2rem; }
+    .header-row { display: flex; align-items: center; gap: 1rem; margin-bottom: 0.5rem; }
+    .pulse-dot { width: 12px; height: 12px; background: #22d3ee; border-radius: 50%; animation: pulse 2s infinite; }
+    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
+    h1 { font-size: 1.5rem; font-weight: 700; letter-spacing: -0.025em; }
+    .subtitle { color: #94a3b8; font-size: 0.875rem; margin-left: 1.75rem; }
+    .diagram-container { background: rgba(15, 23, 42, 0.5); border-radius: 1rem; border: 1px solid #1e293b; padding: 1.5rem; overflow-x: auto; }
+    svg { width: 100%; min-width: 1200px; display: block; }
+    .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1rem; margin-top: 2rem; }
+    .card { background: rgba(15, 23, 42, 0.5); border-radius: 0.75rem; border: 1px solid #1e293b; padding: 1.25rem; }
+    .card-header { display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.75rem; }
+    .card-dot { width: 8px; height: 8px; border-radius: 50%; }
+    .card-dot.cyan { background: #22d3ee; }
+    .card-dot.emerald { background: #34d399; }
+    .card-dot.violet { background: #a78bfa; }
+    .card-dot.amber { background: #fbbf24; }
+    .card-dot.rose { background: #fb7185; }
+    .card-dot.orange { background: #fb923c; }
+    .card h3 { font-size: 0.875rem; font-weight: 600; }
+    .card ul { list-style: none; color: #94a3b8; font-size: 0.75rem; }
+    .card li { margin-bottom: 0.375rem; }
+    .footer { text-align: center; margin-top: 1.5rem; color: #475569; font-size: 0.75rem; }
+    .phase-badge { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 0.65rem; font-weight: 600; margin-left: 8px; }
+    .phase-done { background: #34d399; color: #020617; }
+    .phase-wip { background: #fbbf24; color: #020617; }
+    .phase-planned { background: #3b82f6; color: white; }
+    .legend-item { display: flex; align-items: center; gap: 8px; margin: 4px 0; }
+    .legend-swatch { width: 16px; height: 10px; border-radius: 2px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <div class="header-row">
+        <div class="pulse-dot"></div>
+        <h1>Green Touch Builders — Digital Twin Architecture</h1>
+        <span class="phase-badge phase-done">LIVE</span>
+      </div>
+      <p class="subtitle">ConstructionProBot Platform — What's Built + Full Vision</p>
+    </div>
+
+    <div class="diagram-container">
+      <svg viewBox="0 0 1300 850">
+        <defs>
+          <marker id="arrowhead" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+            <polygon points="0 0, 10 3.5, 0 7" fill="#64748b" />
+          </marker>
+          <marker id="arrowhead-dashed" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+            <polygon points="0 0, 10 3.5, 0 7" fill="#fb7185" />
+          </marker>
+          <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+            <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#1e293b" stroke-width="0.5"/>
+          </pattern>
+        </defs>
+
+        <!-- Background Grid -->
+        <rect width="100%" height="100%" fill="url(#grid)" />
+
+        <!-- ================================================================
+             REGION BOUNDARIES
+             ================================================================= -->
+        <!-- Cloud / Hosted Region -->
+        <rect x="20" y="20" width="1260" height="810" rx="12" fill="rgba(251, 191, 36, 0.03)" stroke="#fbbf24" stroke-width="1" stroke-dasharray="8,4"/>
+        <text x="32" y="38" fill="#fbbf24" font-size="10" font-weight="600">☁️  Cloudflare Tunnel + Hostinger (Production) / Localhost:3100 (Dev)</text>
+
+        <!-- Factory Server Core -->
+        <rect x="40" y="320" width="1220" height="500" rx="12" fill="rgba(6, 78, 59, 0.08)" stroke="#34d399" stroke-width="1.5" stroke-dasharray="8,4"/>
+        <text x="52" y="338" fill="#34d399" font-size="10" font-weight="600">🏭  FACTORY SERVER (Python ThreadingHTTPServer :3100) — Single Process, All APIs</text>
+
+        <!-- ================================================================
+             EXTERNAL LAYER (Top)
+             ================================================================= -->
+        <!-- Telegram -->
+        <rect x="40" y="60" width="140" height="70" rx="6" fill="rgba(136, 19, 55, 0.4)" stroke="#fb7185" stroke-width="1.5"/>
+        <text x="110" y="90" fill="white" font-size="11" font-weight="600" text-anchor="middle">📱 Telegram</text>
+        <text x="110" y="106" fill="#94a3b8" font-size="8" text-anchor="middle">@ConstructionProbot</text>
+        <text x="110" y="120" fill="#94a3b8" font-size="7" text-anchor="middle">92 commands</text>
+
+        <!-- Browser Clients -->
+        <rect x="220" y="60" width="140" height="70" rx="6" fill="rgba(8, 51, 68, 0.4)" stroke="#22d3ee" stroke-width="1.5"/>
+        <text x="290" y="90" fill="white" font-size="11" font-weight="600" text-anchor="middle">🌐 Browser</text>
+        <text x="290" y="106" fill="#94a3b8" font-size="8" text-anchor="middle">Proposal Engine</text>
+        <text x="290" y="115" fill="#94a3b8" font-size="7" text-anchor="middle">Portal (Client/Staff)</text>
+
+        <!-- Voice/Photo Input -->
+        <rect x="400" y="60" width="140" height="70" rx="6" fill="rgba(251, 146, 60, 0.3)" stroke="#fb923c" stroke-width="1.5"/>
+        <text x="470" y="90" fill="white" font-size="11" font-weight="600" text-anchor="middle">🎤 Voice</text>
+        <text x="470" y="106" fill="#94a3b8" font-size="8" text-anchor="middle">Whisper (base)</text>
+        <text x="470" y="115" fill="#94a3b8" font-size="7" text-anchor="middle">Photo AI (Gemini)</text>
+
+        <!-- Google/Perplexity -->
+        <rect x="580" y="60" width="150" height="70" rx="6" fill="rgba(30, 41, 59, 0.5)" stroke="#94a3b8" stroke-width="1.5"/>
+        <text x="655" y="90" fill="white" font-size="11" font-weight="600" text-anchor="middle">🔍 External</text>
+        <text x="655" y="106" fill="#94a3b8" font-size="8" text-anchor="middle">Google + Perplexity</text>
+        <text x="655" y="115" fill="#94a3b8" font-size="7" text-anchor="middle">Sub Finder</text>
+
+        <!-- OpenRouter AI -->
+        <rect x="770" y="60" width="140" height="70" rx="6" fill="rgba(76, 29, 149, 0.4)" stroke="#a78bfa" stroke-width="1.5"/>
+        <text x="840" y="90" fill="white" font-size="11" font-weight="600" text-anchor="middle">🤖 AI</text>
+        <text x="840" y="106" fill="#94a3b8" font-size="8" text-anchor="middle">Gemini 3.5 Flash</text>
+        <text x="840" y="115" fill="#94a3b8" font-size="7" text-anchor="middle">OpenRouter</text>
+
+        <!-- Documenso / Email -->
+        <rect x="950" y="60" width="140" height="70" rx="6" fill="rgba(120, 53, 15, 0.3)" stroke="#fbbf24" stroke-width="1.5"/>
+        <text x="1020" y="90" fill="white" font-size="11" font-weight="600" text-anchor="middle">📧 E-Sign</text>
+        <text x="1020" y="106" fill="#94a3b8" font-size="8" text-anchor="middle">Documenso (Planned)</text>
+        <text x="1020" y="115" fill="#94a3b8" font-size="7" text-anchor="middle">SMTP (Hostinger)</text>
+
+        <!-- ================================================================
+             FACTORY SERVER CORE (Center)
+             ================================================================= -->
+        <!-- API Gateway -->
+        <rect x="60" y="350" width="160" height="80" rx="8" fill="rgba(6, 78, 59, 0.4)" stroke="#34d399" stroke-width="1.5"/>
+        <text x="140" y="380" fill="white" font-size="12" font-weight="600" text-anchor="middle">🌐 API Gateway</text>
+        <text x="140" y="398" fill="#94a3b8" font-size="8" text-anchor="middle">do_GET / do_POST</text>
+        <text x="140" y="408" fill="#34d399" font-size="7" text-anchor="middle">/api/* + Static</text>
+
+        <!-- Auth / RBAC -->
+        <rect x="250" y="350" width="140" height="80" rx="8" fill="rgba(136, 19, 55, 0.4)" stroke="#fb7185" stroke-width="1.5"/>
+        <text x="320" y="380" fill="white" font-size="12" font-weight="600" text-anchor="middle">🔐 Auth/RBAC</text>
+        <text x="320" y="398" fill="#94a3b8" font-size="8" text-anchor="middle">Token-based</text>
+        <text x="320" y="408" fill="#fb7185" font-size="7" text-anchor="middle">4-tier (Owner→Sub)</text>
+
+        <!-- Proposal Engine API -->
+        <rect x="420" y="350" width="160" height="80" rx="8" fill="rgba(8, 51, 68, 0.4)" stroke="#22d3ee" stroke-width="1.5"/>
+        <text x="500" y="375" fill="white" font-size="11" font-weight="600" text-anchor="middle">📄 Proposal Engine</text>
+        <text x="500" y="392" fill="#94a3b8" font-size="8" text-anchor="middle">/api/proposal-data</text>
+        <text x="500" y="402" fill="#22d3ee" font-size="7" text-anchor="middle">32-page + Templates</text>
+
+        <!-- Workspace API -->
+        <rect x="610" y="350" width="140" height="80" rx="8" fill="rgba(8, 51, 68, 0.4)" stroke="#22d3ee" stroke-width="1.5"/>
+        <text x="680" y="375" fill="white" font-size="11" font-weight="600" text-anchor="middle">🏗️ Workspaces</text>
+        <text x="680" y="392" fill="#94a3b8" font-size="8" text-anchor="middle">/api/workspace/*</text>
+        <text x="680" y="402" fill="#22d3ee" font-size="7" text-anchor="middle">Team + Estimate</text>
+
+        <!-- Portal API -->
+        <rect x="780" y="350" width="140" height="80" rx="8" fill="rgba(6, 78, 59, 0.4)" stroke="#34d399" stroke-width="1.5"/>
+        <text x="850" y="375" fill="white" font-size="11" font-weight="600" text-anchor="middle">🤝 Portal</text>
+        <text x="850" y="392" fill="#94a3b8" font-size="8" text-anchor="middle">/api/portal/*</text>
+        <text x="850" y="402" fill="#34d399" font-size="7" text-anchor="middle">Messages + Decisions</text>
+
+        <!-- Ops API -->
+        <rect x="950" y="350" width="140" height="80" rx="8" fill="rgba(251, 146, 60, 0.3)" stroke="#fb923c" stroke-width="1.5"/>
+        <text x="1020" y="375" fill="white" font-size="11" font-weight="600" text-anchor="middle">⚙️ Ops Engine</text>
+        <text x="1020" y="392" fill="#94a3b8" font-size="8" text-anchor="middle">/api/ops</text>
+        <text x="1020" y="402" fill="#fb923c" font-size="7" text-anchor="middle">20 collections</text>
+
+        <!-- Estimating API -->
+        <rect x="1120" y="350" width="120" height="80" rx="8" fill="rgba(251, 146, 60, 0.3)" stroke="#fb923c" stroke-width="1.5"/>
+        <text x="1180" y="375" fill="white" font-size="11" font-weight="600" text-anchor="middle">📐 Estimating</text>
+        <text x="1180" y="392" fill="#94a3b8" font-size="8" text-anchor="middle">/api/estimate</text>
+        <text x="1180" y="402" fill="#fb923c" font-size="7" text-anchor="middle">AI Takeoff</text>
+
+        <!-- ================================================================
+             DATA LAYER (Bottom of Factory)
+             ================================================================= -->
+        <rect x="60" y="460" width="1180" height="350" rx="12" fill="rgba(76, 29, 149, 0.05)" stroke="#a78bfa" stroke-width="1" stroke-dasharray="8,4"/>
+        <text x="72" y="478" fill="#a78bfa" font-size="10" font-weight="600">💾 DATA LAYER (JSON Files — Zero-Dep, Instant Schema, Survives Restarts)</text>
+
+        <!-- proposal-data.json -->
+        <rect x="80" y="495" width="180" height="100" rx="6" fill="rgba(8, 51, 68, 0.4)" stroke="#22d3ee" stroke-width="1.5"/>
+        <text x="170" y="520" fill="white" font-size="10" font-weight="600" text-anchor="middle">📄 proposal-data.json</text>
+        <text x="170" y="536" fill="#94a3b8" font-size="7" text-anchor="middle">Company + Team</text>
+        <text x="170" y="546" fill="#94a3b8" font-size="7" text-anchor="middle">Projects + Proposals</text>
+        <text x="170" y="556" fill="#94a3b8" font-size="7" text-anchor="middle">Experience (0)</text>
+        <text x="170" y="566" fill="#94a3b8" font-size="7" text-anchor="middle">Templates (21)</text>
+
+        <!-- ops.json -->
+        <rect x="280" y="495" width="160" height="100" rx="6" fill="rgba(251, 146, 60, 0.3)" stroke="#fb923c" stroke-width="1.5"/>
+        <text x="360" y="520" fill="white" font-size="10" font-weight="600" text-anchor="middle">⚙️ ops.json</text>
+        <text x="360" y="536" fill="#94a3b8" font-size="7" text-anchor="middle">20 Collections</text>
+        <text x="360" y="546" fill="#94a3b8" font-size="7" text-anchor="middle">punch, rfi, cos</text>
+        <text x="360" y="556" fill="#94a3b8" font-size="7" text-anchor="middle">tasks, crew, incident</text>
+        <text x="360" y="566" fill="#94a3b8" font-size="7" text-anchor="middle">delivery, permit...</text>
+
+        <!-- subs.json -->
+        <rect x="460" y="495" width="140" height="100" rx="6" fill="rgba(30, 41, 59, 0.5)" stroke="#94a3b8" stroke-width="1.5"/>
+        <text x="530" y="520" fill="white" font-size="10" font-weight="600" text-anchor="middle">👷 subs.json</text>
+        <text x="530" y="536" fill="#94a3b8" font-size="7" text-anchor="middle">5 Subs (test)</text>
+        <text x="530" y="546" fill="#94a3b8" font-size="7" text-anchor="middle">Name, Trade, Phone</text>
+        <text x="530" y="556" fill="#94a3b8" font-size="7" text-anchor="middle">Rating (🟢🟡🔴)</text>
+        <text x="530" y="566" fill="#94a3b8" font-size="7" text-anchor="middle">Bot ↔ Server Sync</text>
+
+        <!-- projects/*/ -->
+        <rect x="620" y="495" width="180" height="100" rx="6" fill="rgba(6, 78, 59, 0.4)" stroke="#34d399" stroke-width="1.5"/>
+        <text x="710" y="520" fill="white" font-size="10" font-weight="600" text-anchor="middle">🏗️ projects/*/</text>
+        <text x="710" y="536" fill="#94a3b8" font-size="7" text-anchor="middle">project.json (3)</text>
+        <text x="710" y="546" fill="#94a3b8" font-size="7" text-anchor="middle">team.json (10 ppl)</text>
+        <text x="710" y="556" fill="#94a3b8" font-size="7" text-anchor="middle">portal/ (tokens)</text>
+        <text x="710" y="566" fill="#94a3b8" font-size="7" text-anchor="middle">estimate/ (13 files)</text>
+
+        <!-- bot_roles.json -->
+        <rect x="820" y="495" width="140" height="100" rx="6" fill="rgba(136, 19, 55, 0.4)" stroke="#fb7185" stroke-width="1.5"/>
+        <text x="890" y="520" fill="white" font-size="10" font-weight="600" text-anchor="middle">🔐 bot_roles.json</text>
+        <text x="890" y="536" fill="#94a3b8" font-size="7" text-anchor="middle">Telegram ID → Role</text>
+        <text x="890" y="546" fill="#94a3b8" font-size="7" text-anchor="middle">4-tier RBAC</text>
+        <text x="890" y="556" fill="#94a3b8" font-size="7" text-anchor="middle">Owner bootstrap</text>
+
+        <!-- Graphify / Obsidian -->
+        <rect x="980" y="495" width="180" height="100" rx="6" fill="rgba(76, 29, 149, 0.4)" stroke="#a78bfa" stroke-width="1.5"/>
+        <text x="1070" y="520" fill="white" font-size="10" font-weight="600" text-anchor="middle">🧠 Knowledge Graph</text>
+        <text x="1070" y="536" fill="#94a3b8" font-size="7" text-anchor="middle">graphify-out/ (470 nodes)</text>
+        <text x="1070" y="546" fill="#94a3b8" font-size="7" text-anchor="middle">murvis-brain/ (Obsidian)</text>
+        <text x="1070" y="556" fill="#94a3b8" font-size="7" text-anchor="middle">AI context retrieval</text>
+
+        <!-- OfficeCLI Export -->
+        <rect x="1180" y="495" width="100" height="100" rx="6" fill="rgba(120, 53, 15, 0.3)" stroke="#fbbf24" stroke-width="1.5"/>
+        <text x="1230" y="520" fill="white" font-size="10" font-weight="600" text-anchor="middle">📄 OfficeCLI</text>
+        <text x="1230" y="536" fill="#94a3b8" font-size="7" text-anchor="middle">.docx Export</text>
+        <text x="1230" y="546" fill="#94a3b8" font-size="7" text-anchor="middle">.xlsx Export</text>
+        <text x="1230" y="556" fill="#94a3b8" font-size="7" text-anchor="middle">v1.0.141</text>
+
+        <!-- ================================================================
+             AI AGENTS (Right side - Full Vision)
+             ================================================================= -->
+        <rect x="40" y="160" width="360" height="140" rx="12" fill="rgba(76, 29, 149, 0.08)" stroke="#a78bfa" stroke-width="1.5" stroke-dasharray="4,4"/>
+        <text x="52" y="178" fill="#a78bfa" font-size="10" font-weight="600">🤖 AI AGENT WORKFORCE (Factory Templates — Deployable)</text>
+
+        <rect x="60" y="195" width="320" height="95" rx="6" fill="rgba(76, 29, 149, 0.3)" stroke="#a78bfa" stroke-width="1"/>
+        <text x="80" y="212" fill="white" font-size="9" font-weight="600">🏗️ AI Superintendent</text>
+        <text x="80" y="226" fill="#94a3b8" font-size="7">RFIs, Safety, Daily Reports</text>
+        <text x="80" y="236" fill="#94a3b8" font-size="7">Meetings, Decisions, Memory</text>
+        <text x="80" y="246" fill="#94a3b8" font-size="7">Schedule Conflicts</text>
+        <text x="240" y="212" fill="white" font-size="9" font-weight="600">🛡️ Safety Manager</text>
+        <text x="240" y="226" fill="#94a3b8" font-size="7">Toolbox Talks, OSHA Docs</text>
+        <text x="240" y="236" fill="#94a3b8" font-size="7">Incident Reports</text>
+        <text x="240" y="246" fill="#94a3b8" font-size="7">Training Compliance</text>
+
+        <rect x="60" y="195" width="155" height="95" rx="6" fill="rgba(76, 29, 149, 0.3)" stroke="#a78bfa" stroke-width="1"/>
+        <text x="80" y="212" fill="white" font-size="9" font-weight="600">🏗️ AI Superintendent</text>
+        <text x="80" y="226" fill="#94a3b8" font-size="7">RFIs, Safety, Daily Reports</text>
+        <text x="80" y="236" fill="#94a3b8" font-size="7">Meetings, Decisions, Memory</text>
+        <text x="80" y="246" fill="#94a3b8" font-size="7">Schedule Conflicts</text>
+        <text x="240" y="212" fill="white" font-size="9" font-weight="600">🛡️ Safety Manager</text>
+        <text x="240" y="226" fill="#94a3b8" font-size="7">Toolbox Talks, OSHA Docs</text>
+        <text x="240" y="236" fill="#94a3b8" font-size="7">Incident Reports</text>
+        <text x="240" y="246" fill="#94a3b8" font-size="7">Training Compliance</text>
+
+        <rect x="60" y="195" width="320" height="95" rx="6" fill="rgba(76, 29, 149, 0.3)" stroke="#a78bfa" stroke-width="1"/>
+        <text x="80" y="212" fill="white" font-size="9" font-weight="600">🏗️ AI Superintendent</text>
+        <text x="80" y="226" fill="#94a3b8" font-size="7">RFIs, Safety, Daily Reports</text>
+        <text x="80" y="236" fill="#94a3b8" font-size="7">Meetings, Decisions, Memory</text>
+        <text x="80" y="246" fill="#94a3b8" font-size="7">Schedule Conflicts</text>
+        <text x="240" y="212" fill="white" font-size="9" font-weight="600">🛡️ Safety Manager</text>
+        <text x="240" y="226" fill="#94a3b8" font-size="7">Toolbox Talks, OSHA Docs</text>
+        <text x="240" y="236" fill="#94a3b8" font-size="7">Incident Reports</text>
+        <text x="240" y="246" fill="#94a3b8" font-size="7">Training Compliance</text>
+
+        <!-- More agents -->
+        <rect x="40" y="160" width="360" height="140" rx="12" fill="rgba(76, 29, 149, 0.08)" stroke="#a78bfa" stroke-width="1.5" stroke-dasharray="4,4"/>
+        <text x="52" y="178" fill="#a78bfa" font-size="10" font-weight="600">🤖 AI AGENT WORKFORCE (Factory Templates — Deployable)</text>
+
+        <rect x="60" y="195" width="155" height="95" rx="6" fill="rgba(76, 29, 149, 0.3)" stroke="#a78bfa" stroke-width="1"/>
+        <text x="138" y="212" fill="white" font-size="9" font-weight="600" text-anchor="middle">🏗️ AI Superintendent</text>
+        <text x="138" y="226" fill="#94a3b8" font-size="7" text-anchor="middle">RFIs, Safety, Daily Reports</text>
+        <text x="138" y="236" fill="#94a3b8" font-size="7" text-anchor="middle">Meetings, Decisions, Memory</text>
+        <text x="138" y="246" fill="#94a3b8" font-size="7" text-anchor="middle">Schedule Conflicts</text>
+
+        <rect x="220" y="195" width="155" height="95" rx="6" fill="rgba(76, 29, 149, 0.3)" stroke="#a78bfa" stroke-width="1"/>
+        <text x="298" y="212" fill="white" font-size="9" font-weight="600" text-anchor="middle">🛡️ Safety Manager</text>
+        <text x="298" y="226" fill="#94a3b8" font-size="7" text-anchor="middle">Toolbox Talks, OSHA Docs</text>
+        <text x="298" y="236" fill="#94a3b8" font-size="7" text-anchor="middle">Incident Reports</text>
+        <text x="298" y="246" fill="#94a3b8" font-size="7" text-anchor="middle">Training Compliance</text>
+
+        <rect x="60" y="270" width="155" height="95" rx="6" fill="rgba(76, 29, 149, 0.3)" stroke="#a78bfa" stroke-width="1"/>
+        <text x="138" y="287" fill="white" font-size="9" font-weight="600" text-anchor="middle">📋 Permit/Inspection</text>
+        <text x="138" y="301" fill="#94a3b8" font-size="7" text-anchor="middle">Track Permits, Schedule</text>
+        <text x="138" y="311" fill="#94a3b8" font-size="7" text-anchor="middle">Inspections, CO</text>
+        <text x="138" y="321" fill="#94a3b8" font-size="7" text-anchor="middle">Deadline Alerts</text>
+
+        <rect x="220" y="270" width="155" height="95" rx="6" fill="rgba(76, 29, 149, 0.3)" stroke="#a78bfa" stroke-width="1"/>
+        <text x="298" y="287" fill="white" font-size="9" font-weight="600" text-anchor="middle">📦 Procurement</text>
+        <text x="298" y="301" fill="#94a3b8" font-size="7" text-anchor="middle">Vendor Comparison</text>
+        <text x="298" y="311" fill="#94a3b8" font-size="7" text-anchor="middle">Delivery Tracking</text>
+        <text x="298" y="321" fill="#94a3b8" font-size="7" text-anchor="middle">Inventory Alerts</text>
+
+        <rect x="60" y="345" width="155" height="95" rx="6" fill="rgba(76, 29, 149, 0.3)" stroke="#a78bfa" stroke-width="1"/>
+        <text x="138" y="362" fill="white" font-size="9" font-weight="600" text-anchor="middle">💰 CRM/Finance</text>
+        <text x="138" y="376" fill="#94a3b8" font-size="7" text-anchor="middle">Email Parsing</text>
+        <text x="138" y="386" fill="#94a3b8" font-size="7" text-anchor="middle">Contact Updates</text>
+        <text x="138" y="396" fill="#94a3b8" font-size="7" text-anchor="middle">Follow-up Tasks</text>
+
+        <rect x="220" y="345" width="155" height="95" rx="6" fill="rgba(76, 29, 149, 0.3)" stroke="#a78bfa" stroke-width="1"/>
+        <text x="298" y="362" fill="white" font-size="9" font-weight="600" text-anchor="middle">📈 Sales Pipeline</text>
+        <text x="298" y="376" fill="#94a3b8" font-size="7" text-anchor="middle">Lead Scoring</text>
+        <text x="298" y="386" fill="#94a3b8" font-size="7" text-anchor="middle">Multi-channel Nurture</text>
+        <text x="298" y="396" fill="#94a3b8" font-size="7" text-anchor="middle">Weekly Reports</text>
+
+        <rect x="60" y="420" width="155" height="95" rx="6" fill="rgba(76, 29, 149, 0.3)" stroke="#a78bfa" stroke-width="1"/>
+        <text x="138" y="437" fill="white" font-size="9" font-weight="600" text-anchor="middle">🎤 Meeting Notes</text>
+        <text x="138" y="451" fill="#94a3b8" font-size="7" text-anchor="middle">Transcribe + Summary</text>
+        <text x="138" y="461" fill="#94a3b8" font-size="7" text-anchor="middle">Action Items</text>
+        <text x="138" y="471" fill="#94a3b8" font-size="7" text-anchor="middle">Email Attendees</text>
+
+        <rect x="220" y="420" width="155" height="95" rx="6" fill="rgba(76, 29, 149, 0.3)" stroke="#a78bfa" stroke-width="1"/>
+        <text x="298" y="437" fill="white" font-size="9" font-weight="600" text-anchor="middle">🌐 Website Agent</text>
+        <text x="298" y="451" fill="#94a3b8" font-size="7" text-anchor="middle">Engage Visitors</text>
+        <text x="298" y="461" fill="#94a3b8" font-size="7" text-anchor="middle">Capture Leads</text>
+        <text x="298" y="471" fill="#94a3b8" font-size="7" text-anchor="middle">Sync CRM</text>
+
+        <!-- ================================================================
+             ARROWS - Data Flows
+             ================================================================= -->
+        <!-- Telegram → API Gateway -->
+        <line x1="110" y1="130" x2="140" y2="350" stroke="#fb7185" stroke-width="1.5" marker-end="url(#arrowhead-dashed)" stroke-dasharray="5,5"/>
+        <text x="140" y="240" fill="#fb7185" font-size="7">Webhook / Polling</text>
+
+        <!-- Browser → API Gateway -->
+        <line x1="290" y1="130" x2="250" y2="350" stroke="#22d3ee" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+        <text x="280" y="240" fill="#22d3ee" font-size="7">HTTPS</text>
+
+        <!-- Voice → API Gateway -->
+        <line x1="470" y1="130" x2="420" y2="350" stroke="#fb923c" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+        <text x="460" y="240" fill="#fb923c" font-size="7">STT → NLU</text>
+
+        <!-- External → API Gateway -->
+        <path d="M 655 130 L 655 200 Q 655 220 680 220 L 800 220 Q 820 220 820 260 L 820 350" fill="none" stroke="#94a3b8" stroke-width="1.5" marker-end="url(#arrowhead)" stroke-dasharray="5,5"/>
+        <text x="730" y="210" fill="#94a3b8" font-size="7">Sub Search API</text>
+
+        <!-- AI → API Gateway -->
+        <line x1="840" y1="130" x2="780" y2="350" stroke="#a78bfa" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+        <text x="820" y="240" fill="#a78bfa" font-size="7">NLU / Analysis</text>
+
+        <!-- API Gateway → All Services -->
+        <line x1="140" y1="430" x2="140" y2="460" stroke="#34d399" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+        <line x1="320" y1="430" x2="360" y2="460" stroke="#34d399" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+        <line x1="500" y1="430" x2="500" y2="460" stroke="#34d399" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+        <line x1="680" y1="430" x2="680" y2="460" stroke="#34d399" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+        <line x1="850" y1="430" x2="850" y2="460" stroke="#34d399" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+        <line x1="1020" y1="430" x2="1020" y2="460" stroke="#34d399" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+        <line x1="1180" y1="430" x2="1180" y2="460" stroke="#34d399" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+
+        <!-- Services → Data Layer -->
+        <line x1="170" y1="595" x2="170" y2="495" stroke="#22d3ee" stroke-width="1" marker-end="url(#arrowhead)" stroke-dasharray="3,3"/>
+        <line x1="360" y1="595" x2="360" y2="495" stroke="#fb923c" stroke-width="1" marker-end="url(#arrowhead)" stroke-dasharray="3,3"/>
+        <line x1="530" y1="595" x2="530" y2="495" stroke="#94a3b8" stroke-width="1" marker-end="url(#arrowhead)" stroke-dasharray="3,3"/>
+        <line x1="710" y1="595" x2="710" y2="495" stroke="#34d399" stroke-width="1" marker-end="url(#arrowhead)" stroke-dasharray="3,3"/>
+        <line x1="890" y1="595" x2="890" y2="495" stroke="#fb7185" stroke-width="1" marker-end="url(#arrowhead)" stroke-dasharray="3,3"/>
+        <line x1="1070" y1="595" x2="1070" y2="495" stroke="#a78bfa" stroke-width="1" marker-end="url(#arrowhead)" stroke-dasharray="3,3"/>
+        <line x1="1230" y1="595" x2="1230" y2="495" stroke="#fbbf24" stroke-width="1" marker-end="url(#arrowhead)" stroke-dasharray="3,3"/>
+
+        <!-- Bot → Ops API (direct) -->
+        <path d="M 110 130 L 110 180 Q 110 200 200 200 L 1020 200 Q 1040 200 1040 240 L 1040 350" fill="none" stroke="#fb923c" stroke-width="1" stroke-dasharray="4,4" marker-end="url(#arrowhead)"/>
+        <text x="550" y="190" fill="#fb923c" font-size="6">Bot → /api/ops (punch, RFI, tasks...)</text>
+
+        <!-- ================================================================
+             LEGEND
+             ================================================================= -->
+        <text x="1020" y="70" fill="white" font-size="10" font-weight="600">Legend</text>
+
+        <rect x="1020" y="82" width="16" height="10" rx="2" fill="rgba(8, 51, 68, 0.4)" stroke="#22d3ee" stroke-width="1"/>
+        <text x="1042" y="90" fill="#94a3b8" font-size="7">Frontend / Portal</text>
+
+        <rect x="1020" y="98" width="16" height="10" rx="2" fill="rgba(6, 78, 59, 0.4)" stroke="#34d399" stroke-width="1"/>
+        <text x="1042" y="106" fill="#94a3b8" font-size="7">Backend / API / Workspace</text>
+
+        <rect x="1020" y="114" width="16" height="10" rx="2" fill="rgba(120, 53, 15, 0.3)" stroke="#fbbf24" stroke-width="1"/>
+        <text x="1042" y="122" fill="#94a3b8" font-size="7">Cloud / Hosted / Export</text>
+
+        <rect x="1020" y="130" width="16" height="10" rx="2" fill="rgba(76, 29, 149, 0.4)" stroke="#a78bfa" stroke-width="1"/>
+        <text x="1042" y="138" fill="#94a3b8" font-size="7">Data / Knowledge / AI</text>
+
+        <rect x="1020" y="146" width="16" height="10" rx="2" fill="rgba(136, 19, 55, 0.4)" stroke="#fb7185" stroke-width="1"/>
+        <text x="1042" y="154" fill="#94a3b8" font-size="7">Security / Auth / RBAC</text>
+
+        <rect x="1020" y="162" width="16" height="10" rx="2" fill="rgba(251, 146, 60, 0.3)" stroke="#fb923c" stroke-width="1"/>
+        <text x="1042" y="170" fill="#94a3b8" font-size="7">Ops / Estimating / Voice</text>
+
+        <rect x="1020" y="178" width="16" height="10" rx="2" fill="rgba(30, 41, 59, 0.5)" stroke="#94a3b8" stroke-width="1"/>
+        <text x="1042" y="186" fill="#94a3b8" font-size="7">External APIs</text>
+
+        <line x1="1020" y1="200" x2="1036" y2="200" stroke="#fb7185" stroke-width="1" stroke-dasharray="5,5" marker-end="url(#arrowhead-dashed)"/>
+        <text x="1042" y="203" fill="#94a3b8" font-size="7">Async / Webhook Flow</text>
+
+        <rect x="1020" y="212" width="16" height="10" rx="2" fill="transparent" stroke="#a78bfa" stroke-width="1" stroke-dasharray="4,4"/>
+        <text x="1042" y="218" fill="#94a3b8" font-size="7">Planned / Not Deployed</text>
+
+      </svg>
+    </div>
+
+    <!-- Info Cards -->
+    <div class="cards">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-dot emerald"></div>
+          <h3>✅ WHAT'S LIVE NOW (Phase 1-5 Done)</h3>
+        </div>
+        <ul>
+          <li>• Proposal Engine: 32-page builder, 21 templates, team bios, experience matching</li>
+          <li>• Estimating Engine: 11 sub-views, 23 CSI divisions, AI Takeoff, OfficeCLI .docx/.xlsx export</li>
+          <li>• Client/Staff Portal: Token auth, messages, decisions, photos, escalation (24h/4h safety)</li>
+          <li>• RBAC: 4-tier (Owner/Exec/Foreman/Sub), persisted, bootstrap owner</li>
+          <li>• Telegram Bot: 92 commands, Whisper voice, Photo AI, Sub Finder (Google+BBB+AI)</li>
+          <li>• Construction Ops: 20 collections (punch, RFI, tasks, crew, incidents, permits, etc.)</li>
+          <li>• Data Layer: JSON files (proposal-data, ops, subs, projects, bot_roles) — zero-dep</li>
+          <li>• Knowledge: Graphify (470 nodes), Obsidian vault, AI context retrieval</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-dot amber"></div>
+          <h3>🔄 WHAT'S MISSING FOR GRAHAM (Go-Live This Week)</h3>
+        </div>
+        <ul>
+          <li>• Real sub directory: 50+ vetted subs (currently 5 test)</li>
+          <li>• Active projects: 3+ real jobs (currently 3 duplicate test projects)</li>
+          <li>• Experience library: 10+ past wins (Vida Fitness, Capitol City, Pleasant Pops...)</li>
+          <li>• Contract templates: Their real insurance, warranty, change order clauses</li>
+          <li>• Client contacts: Peterson, Wells Fargo, EDENS, Troon, VIDA, etc.</li>
+          <li>• Invite real team: Graham, Paul, Patrick, Ryan, Marty as staff portals</li>
+          <li>• Hostinger deploy: Stable URL, SSL, no tunnel</li>
+          <li>• Admin auth: Login for proposal-engine.html / portal.html</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-dot violet"></div>
+          <h3>🚀 FULL VISION (ProBot.works Multi-Industry OS)</h3>
+        </div>
+        <ul>
+          <li>• <b>8 AI Agents Deployed:</b> Superintendent, Safety, Permits, Procurement, CRM, Sales, Meetings, Website</li>
+          <li>• <b>ProBot.works Platform:</b> Same engine, different verticals — RestaurantProBot, EstateProBot, MedicalProBot</li>
+          <li>• <b>Audit Funnel:</b> probot.works → 2-min AI audit → Custom deployment plan → Deploy in 24h</li>
+          <li>• <b>Pricing:</b> Starter $1,997+$997/mo • Pro $4,997+$2,497/mo • Enterprise $9,997+$4,997/mo</li>
+          <li>• <b>Green Touch:</b> $0 setup + $2,500/mo founders rate locked forever (first customer)</li>
+          <li>• <b>Documenso:</b> E-signature on proposals, automated workflow</li>
+          <li>• <b>Mobile Apps:</b> PWA wrapper for portal + proposal engine</li>
+          <li>• <b>White-label:</b> Other GCs deploy their own branded instance</li>
+        </ul>
+      </div>
+    </div>
+
+    <p class="footer">
+      Green Touch Builders Digital Twin • ConstructionProBot Platform • Visionary Tech LLC
+      <br>Live: https://cassette-collins-moon-portfolio.trycloudflare.com/proposal-engine.html
+    </p>
+  </div>
+</body>
+</html>

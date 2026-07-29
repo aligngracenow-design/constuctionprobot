@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MURVIS COMMAND — Mission Control</title>
+<style>
+:root {
+  --bg:#010308; --surface:rgba(4,10,22,0.92); --surface2:rgba(6,14,30,0.95);
+  --border:rgba(0,180,255,0.06); --accent:#00b4ff; --accent2:#0077cc;
+  --glow:rgba(0,180,255,0.2); --amber:#ff9500; --amber-glow:rgba(255,149,0,0.15);
+  --green:#00ff9d; --red:#ff2d55; --purple:#bf5af2; --text:#d8e4f0; --text2:#4a5a6a; --text3:#2a3a4a;
+  --mono:'JetBrains Mono','Fira Code',monospace; --sans:'Inter',system-ui,sans-serif;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);font-family:var(--sans);color:var(--text)}
+body{display:grid;grid-template-rows:48px 1fr 0px;grid-template-columns:220px 1fr;gap:1px;background:var(--border)}
+
+body::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:9999;
+  background:repeating-linear-gradient(0deg,transparent 0,transparent 2px,rgba(0,180,255,0.015) 2px,rgba(0,180,255,0.015) 4px);
+  mix-blend-mode:overlay}
+body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:9998;
+  background:
+    linear-gradient(135deg,var(--accent) 0%,transparent 8px) 0 0/40px 40px no-repeat,
+    linear-gradient(225deg,var(--accent) 0%,transparent 8px) 100% 0/40px 40px no-repeat,
+    linear-gradient(45deg,var(--accent) 0%,transparent 8px) 0 100%/40px 40px no-repeat,
+    linear-gradient(315deg,var(--accent) 0%,transparent 8px) 100% 100%/40px 40px no-repeat;
+  opacity:0.15}
+
+/* TOP BAR */
+#topbar{grid-row:1;grid-column:1/3;background:var(--surface);display:flex;align-items:center;padding:0 16px;gap:14px}
+.topbar-logo{font-size:14px;font-weight:900;letter-spacing:0.15em;
+  background:linear-gradient(135deg,#00b4ff,#00ff9d,#00b4ff);background-size:200% auto;
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;animation:shimmer 3s linear infinite;
+  filter:drop-shadow(0 0 8px rgba(0,180,255,0.3))}
+@keyframes shimmer{to{background-position:200% center}}
+.topbar-sep{width:1px;height:20px;background:var(--border)}
+.topbar-item{font-size:10px;font-family:var(--mono);color:var(--text2);letter-spacing:0.05em}
+.topbar-item strong{color:var(--accent)}
+.topbar-spacer{flex:1}
+.topbar-stat{font-size:10px;font-family:var(--mono);color:var(--text2);display:flex;align-items:center;gap:4px}
+.topbar-stat .dot{width:5px;height:5px;border-radius:50%;background:var(--green);box-shadow:0 0 4px var(--green)}
+.topbar-stat .val{color:var(--text);font-weight:600}
+
+/* SIDEBAR */
+#sidebar{grid-row:2;grid-column:1;background:var(--surface);overflow-y:auto;padding:8px 0}
+#sidebar::-webkit-scrollbar{width:2px}#sidebar::-webkit-scrollbar-thumb{background:var(--accent)}
+.nav-item{display:flex;align-items:center;gap:10px;padding:10px 14px;font-size:12px;color:var(--text2);
+  cursor:pointer;transition:all 0.2s;border-left:2px solid transparent;letter-spacing:0.02em}
+.nav-item:hover{background:rgba(0,180,255,0.03);color:var(--text)}
+.nav-item.active{background:rgba(0,180,255,0.06);color:var(--accent);border-left-color:var(--accent)}
+.nav-item .icon{font-size:14px;width:18px;text-align:center}
+.nav-section{font-size:8px;text-transform:uppercase;letter-spacing:0.2em;color:var(--text3);padding:14px 14px 6px}
+
+/* MAIN CONTENT */
+#main{grid-row:2;grid-column:2;overflow-y:auto;position:relative}
+#main::-webkit-scrollbar{width:3px}#main::-webkit-scrollbar-thumb{background:var(--accent)}
+.view{display:none;padding:24px;max-width:1400px;margin:0 auto}
+.view.active{display:block;animation:fadeIn 0.3s}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.view-title{font-size:22px;font-weight:700;letter-spacing:-0.01em;margin-bottom:4px}
+.view-sub{font-size:11px;color:var(--text2);margin-bottom:20px;letter-spacing:0.02em}
+
+/* KPI CARDS */
+.kpi-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px;margin-bottom:24px}
+.kpi-card{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:16px;position:relative;overflow:hidden;transition:all 0.2s}
+.kpi-card:hover{border-color:var(--accent);box-shadow:0 0 12px var(--glow)}
+.kpi-card::before{content:'';position:absolute;left:0;top:0;width:2px;height:100%;background:var(--accent);opacity:0.5}
+.kpi-label{font-size:9px;text-transform:uppercase;letter-spacing:0.15em;color:var(--text2);margin-bottom:6px}
+.kpi-value{font-size:28px;font-weight:700;font-family:var(--mono);color:var(--text)}
+.kpi-value.green{color:var(--green)} .kpi-value.amber{color:var(--amber)} .kpi-value.accent{color:var(--accent)}
+.kpi-sub{font-size:9px;color:var(--text3);margin-top:2px}
+
+/* BUSINESS CARDS */
+.biz-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:14px;margin-bottom:24px}
+.biz-card{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:16px;transition:all 0.2s;cursor:pointer;position:relative;overflow:hidden}
+.biz-card:hover{border-color:var(--accent);box-shadow:0 0 16px var(--glow);transform:translateY(-2px)}
+.biz-card.internal::before{content:'';position:absolute;left:0;top:0;width:2px;height:100%;background:var(--purple);opacity:0.4}
+.biz-card.customer::before{content:'';position:absolute;left:0;top:0;width:2px;height:100%;background:var(--green);opacity:0.4}
+.biz-header{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.biz-emoji{font-size:22px}
+.biz-name{font-size:14px;font-weight:600;flex:1}
+.biz-status{font-size:8px;text-transform:uppercase;letter-spacing:0.1em;padding:2px 8px;border-radius:8px}
+.biz-status.live{background:rgba(0,255,157,0.1);color:var(--green)}
+.biz-status.development{background:rgba(255,149,0,0.1);color:var(--amber)}
+.biz-status.built{background:rgba(0,180,255,0.1);color:var(--accent)}
+.biz-desc{font-size:11px;color:var(--text2);margin-bottom:10px;line-height:1.5}
+.biz-stats{display:flex;gap:16px;font-size:10px;font-family:var(--mono);color:var(--text2)}
+.biz-stats strong{color:var(--text)}
+.biz-agents{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px}
+.agent-chip{font-size:9px;padding:2px 6px;background:rgba(0,180,255,0.05);border:1px solid var(--border);border-radius:3px}
+
+/* AGENT TABLE */
+.agent-table{width:100%;border-collapse:collapse;font-size:12px}
+.agent-table th{text-align:left;padding:10px 12px;font-size:9px;text-transform:uppercase;letter-spacing:0.1em;color:var(--text2);
+  border-bottom:1px solid var(--border);font-weight:500}
+.agent-table td{padding:10px 12px;border-bottom:1px solid rgba(255,255,255,0.02)}
+.agent-table tr:hover td{background:rgba(0,180,255,0.02)}
+.agent-status-dot{display:inline-block;width:6px;height:6px;border-radius:50%;margin-right:6px}
+.agent-status-dot.online{background:var(--green);box-shadow:0 0 4px var(--green)}
+.agent-status-dot.working{background:var(--amber);box-shadow:0 0 4px var(--amber);animation:wblink 0.8s infinite}
+.agent-status-dot.idle{background:var(--text3)}
+.agent-status-dot.failed{background:var(--red)}
+@keyframes wblink{0%,100%{opacity:1}50%{opacity:0.2}}
+
+/* MISSIONS */
+.mission-list{display:flex;flex-direction:column;gap:8px}
+.mission-card{background:var(--surface);border:1px solid var(--border);border-radius:6px;padding:12px;display:flex;align-items:center;gap:12px}
+.mission-card.pending{border-left:2px solid var(--amber)}
+.mission-card.completed{border-left:2px solid var(--green);opacity:0.6}
+.mission-priority{font-size:8px;text-transform:uppercase;letter-spacing:0.1em;padding:2px 6px;border-radius:3px}
+.mission-priority.high{background:rgba(255,45,85,0.1);color:var(--red)}
+.mission-priority.medium{background:rgba(255,149,0,0.1);color:var(--amber)}
+.mission-priority.low{background:rgba(0,180,255,0.1);color:var(--accent)}
+.mission-title{font-size:12px;font-weight:500;flex:1}
+.mission-meta{font-size:9px;color:var(--text3);font-family:var(--mono)}
+.btn{background:rgba(0,180,255,0.04);border:1px solid var(--border);color:var(--accent);padding:6px 14px;
+  border-radius:4px;cursor:pointer;font-size:10px;font-family:var(--mono);transition:all 0.2s;text-transform:uppercase;letter-spacing:0.05em}
+.btn:hover{background:rgba(0,180,255,0.1);border-color:var(--accent);box-shadow:0 0 8px var(--glow)}
+.btn.green{color:var(--green);border-color:rgba(0,255,157,0.1)}
+.btn.green:hover{background:rgba(0,255,157,0.06);border-color:var(--green)}
+
+/* ACTIVITY FEED */
+.activity-feed{display:flex;flex-direction:column;gap:3px;max-height:400px;overflow-y:auto}
+.activity-item{font-size:10px;padding:6px 12px;border-radius:4px;color:var(--text2);display:flex;align-items:center;gap:8px}
+.activity-item .time{font-size:8px;color:var(--text3);font-family:var(--mono);min-width:50px}
+.activity-item .label{font-size:8px;text-transform:uppercase;letter-spacing:0.1em;font-weight:600;min-width:60px}
+.activity-item.factory .label{color:var(--green)} .activity-item.mission .label{color:var(--amber)}
+.activity-item.execute .label{color:var(--accent)} .activity-item.system .label{color:var(--text2)}
+
+/* MURVIS CHAT — overlay at bottom */
+#chat-overlay{position:fixed;bottom:0;left:220px;right:0;height:300px;background:var(--surface2);
+  border-top:1px solid var(--accent);z-index:100;transform:translateY(100%);transition:transform 0.3s;display:flex;flex-direction:column}
+#chat-overlay.show{transform:translateY(0)}
+.chat-header{display:flex;align-items:center;gap:10px;padding:8px 16px;border-bottom:1px solid var(--border)}
+.chat-header .title{font-size:11px;font-weight:600;color:var(--accent);letter-spacing:0.1em;text-transform:uppercase}
+.chat-header .model{font-size:8px;font-family:var(--mono);color:var(--text2);margin-left:auto}
+.chat-header .close{font-size:16px;color:var(--text2);cursor:pointer;background:none;border:none;padding:0 4px}
+.chat-header .close:hover{color:var(--red)}
+.chat-body{flex:1;overflow-y:auto;padding:12px 16px}
+.chat-body::-webkit-scrollbar{width:2px}.chat-body::-webkit-scrollbar-thumb{background:var(--accent)}
+.chat-msg{font-size:12px;line-height:1.6;margin-bottom:8px;padding:8px 12px;border-radius:6px;animation:fadeIn 0.2s}
+.chat-msg.user{background:rgba(0,180,255,0.05);border-left:2px solid var(--accent)}
+.chat-msg.murvis{background:rgba(0,255,157,0.03);border-left:2px solid var(--green)}
+.chat-msg .role{font-size:8px;text-transform:uppercase;letter-spacing:0.1em;color:var(--text2);margin-bottom:2px}
+.chat-msg.murvis .role{color:var(--green)}
+.chat-msg.user .role{color:var(--accent)}
+.chat-input-bar{display:flex;align-items:center;padding:8px 16px;gap:8px;border-top:1px solid var(--border)}
+.chat-prompt{color:var(--accent);font-family:var(--mono);font-size:14px;font-weight:700}
+.chat-input{flex:1;background:transparent;border:none;color:var(--text);font-family:var(--mono);font-size:13px;outline:none;caret-color:var(--accent)}
+.chat-input::placeholder{color:var(--text3);opacity:0.4}
+
+/* VOICE BUTTON — floating */
+#voice-fab{position:fixed;bottom:20px;right:20px;width:52px;height:52px;border-radius:50%;
+  background:var(--surface2);border:1px solid var(--accent);display:flex;align-items:center;justify-content:center;
+  cursor:pointer;z-index:200;transition:all 0.3s;box-shadow:0 0 20px rgba(0,180,255,0.15)}
+#voice-fab:hover{box-shadow:0 0 30px var(--glow);transform:scale(1.05)}
+#voice-fab.listening{border-color:var(--green);box-shadow:0 0 30px var(--green);animation:vpulse 1s infinite}
+@keyframes vpulse{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
+#voice-fab .mic{font-size:20px}
+#voice-fab .ring{position:absolute;inset:-6px;border:1px solid var(--border);border-radius:50%;opacity:0.3}
+#voice-fab .ring2{position:absolute;inset:-12px;border:1px solid var(--border);border-radius:50%;opacity:0.1}
+.voice-status{position:fixed;bottom:80px;right:20px;font-size:9px;font-family:var(--mono);color:var(--text2);
+  text-transform:uppercase;letter-spacing:0.1em;z-index:200;text-align:right}
+
+/* LOGIN */
+#login{position:fixed;inset:0;background:var(--bg);z-index:2000;display:flex;align-items:center;justify-content:center;flex-direction:column}
+#login::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at center,var(--glow),transparent 70%);opacity:0.3}
+.login-box{text-align:center;z-index:1}
+.login-label{font-size:8px;text-transform:uppercase;letter-spacing:0.5em;color:var(--accent);margin-bottom:5px;opacity:0.5}
+.login-title{font-size:42px;font-weight:900;letter-spacing:0.1em;margin-bottom:3px;
+  background:linear-gradient(135deg,#00b4ff,#00ff9d,#00b4ff);background-size:200% auto;
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;animation:shimmer 3s linear infinite;
+  filter:drop-shadow(0 0 20px var(--glow))}
+.login-sub{font-size:11px;color:var(--text2);margin-bottom:24px;letter-spacing:0.05em}
+.login-input{background:var(--surface);border:1px solid var(--border);color:var(--text);padding:10px 16px;
+  border-radius:6px;width:240px;text-align:center;font-family:var(--mono);font-size:13px;outline:none;transition:all 0.2s}
+.login-input:focus{border-color:var(--accent);box-shadow:0 0 12px var(--glow)}
+.login-btn{background:var(--accent);color:#000;border:none;padding:8px 24px;border-radius:6px;font-size:12px;
+  font-weight:700;cursor:pointer;margin-top:10px;transition:all 0.2s;text-transform:uppercase;letter-spacing:0.1em}
+.login-btn:hover{box-shadow:0 0 16px var(--glow);transform:translateY(-1px)}
+.login-err{color:var(--red);font-size:10px;margin-top:8px;min-height:14px}
+
+/* TOAST */
+#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--surface2);
+  border:1px solid var(--accent);padding:8px 20px;border-radius:14px;font-size:11px;z-index:500;
+  opacity:0;transition:opacity 0.3s;pointer-events:none;box-shadow:0 0 12px var(--glow)}
+#toast.show{opacity:1}
+
+/* FACTORY MODAL */
+#factory-modal{position:fixed;inset:0;background:rgba(0,0,0,0.8);z-index:3000;display:none;align-items:center;justify-content:center;backdrop-filter:blur(8px)}
+#factory-modal.show{display:flex}
+.factory-box{background:var(--surface2);border:1px solid var(--accent);border-radius:8px;padding:24px;width:500px;max-width:90%;max-height:80vh;overflow-y:auto}
+.factory-box h2{font-size:18px;font-weight:900;letter-spacing:0.1em;margin-bottom:4px;color:var(--accent)}
+.factory-box .sub{font-size:10px;color:var(--text2);margin-bottom:16px;letter-spacing:0.05em}
+.fsec{margin-bottom:14px}
+.fsec label{font-size:9px;text-transform:uppercase;letter-spacing:0.1em;color:var(--text2);display:block;margin-bottom:4px}
+.fsec input{width:100%;background:var(--surface);border:1px solid var(--border);color:var(--text);padding:8px 12px;border-radius:4px;font-size:12px;outline:none}
+.fsec input:focus{border-color:var(--accent);box-shadow:0 0 8px var(--glow)}
+.fgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;max-height:200px;overflow-y:auto}
+.ftpl{display:flex;align-items:center;gap:6px;padding:8px;background:var(--surface);border:1px solid var(--border);border-radius:4px;cursor:pointer;transition:all 0.2s}
+.ftpl:hover{border-color:var(--accent);background:rgba(0,180,255,0.05)}
+.ftpl.selected{border-color:var(--green);background:rgba(0,255,157,0.05)}
+.ftpl .em{font-size:16px}
+.ftpl .nm{font-size:11px;font-weight:500}
+.ftpl .pr{font-size:8px;color:var(--text2);font-family:var(--mono)}
+.fbtn{width:100%;padding:10px;background:var(--green);color:#000;border:none;border-radius:4px;font-size:12px;font-weight:700;cursor:pointer;text-transform:uppercase;letter-spacing:0.1em;margin-top:8px}
+.fbtn:hover{box-shadow:0 0 16px rgba(0,255,157,0.4);transform:translateY(-1px)}
+.fbtn:disabled{opacity:0.5;cursor:not-allowed}
+.fclose{float:right;font-size:20px;color:var(--text2);cursor:pointer;background:none;border:none}
+.fclose:hover{color:var(--red)}
+
+/* CANVAS */
+.bg-canvas{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:0;opacity:0.3}
+
+@media(max-width:1024px){body{grid-template-columns:180px 1fr}}
+@media(max-width:768px){body{grid-template-columns:1fr;grid-template-rows:48px auto 1fr}#sidebar{display:none}}
+
+/* MODALS & DRAWERS */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.8);z-index:3000;display:none;align-items:center;justify-content:center;backdrop-filter:blur(8px)}
+.modal-overlay.show{display:flex}
+.modal-box{background:var(--surface2);border:1px solid var(--accent);border-radius:8px;padding:24px;max-width:90%;max-height:85vh;overflow-y:auto}
+.drawer{position:fixed;top:0;right:0;width:420px;max-width:90vw;height:100%;background:var(--surface2);border-left:1px solid var(--accent);z-index:3000;transform:translateX(100%);transition:transform 0.3s;display:flex;flex-direction:column;box-shadow:-10px 0 30px rgba(0,0,0,0.5)}
+.drawer.show{transform:translateX(0)}
+.drawer-header{display:flex;align-items:center;padding:16px 20px;border-bottom:1px solid var(--border)}
+.drawer-header .title{font-size:12px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:var(--accent)}
+.drawer-header .close{margin-left:auto;font-size:20px;color:var(--text2);background:none;border:none;cursor:pointer}
+.drawer-header .close:hover{color:var(--red)}
+.drawer-body{flex:1;overflow-y:auto;padding:20px}
+.orch-agent.selected{border-color:var(--green)!important;background:rgba(0,255,157,0.05)}
+
+/* SIDEBAR: Orchestrator + Integrations nav items */
+.nav-item.orchestrate{color:var(--amber);border-left-color:var(--amber)}
+.nav-item.theme-btn{color:var(--purple)}
+</style>
+</head>
+<body>
+
+<canvas class="bg-canvas" id="bg-canvas"></canvas>
+
+<!-- LOGIN -->
+<div id="login">
+  <div class="login-box">
+    <div class="login-label">AGENTFORCE</div>
+    <div class="login-title">MURVIS</div>
+    <div class="login-sub">// Mission Control v3.0</div>
+    <input type="password" class="login-input" id="login-pass" placeholder="Access Code" onkeydown="if(event.key==='Enter')doLogin()">
+    <br><button class="login-btn" onclick="doLogin()">Authorize</button>
+    <div class="login-err" id="login-err"></div>
+  </div>
+</div>
+
+<!-- TOP BAR -->
+<div id="topbar">
+  <div class="topbar-logo">MURVIS</div>
+  <div class="topbar-sep"></div>
+  <div class="topbar-item">AGENTS: <strong id="tb-agents">0</strong></div>
+  <div class="topbar-sep"></div>
+  <div class="topbar-item">REVENUE: <strong id="tb-revenue">$0</strong></div>
+  <div class="topbar-spacer"></div>
+  <div class="topbar-stat"><div class="dot"></div><span>ONLINE</span></div>
+  <div class="topbar-sep"></div>
+  <div class="topbar-stat"><span>UPTIME:</span><span class="val" id="tb-uptime">0h</span></div>
+</div>
+
+<!-- SIDEBAR -->
+<div id="sidebar">
+  <div class="nav-item active" onclick="switchView('dashboard')"><span class="icon">📊</span> Dashboard</div>
+  <div class="nav-item" onclick="switchView('businesses')"><span class="icon">🏢</span> Businesses</div>
+  <div class="nav-item" onclick="switchView('agents')"><span class="icon">🤖</span> Agents</div>
+  <div class="nav-item" onclick="switchView('missions')"><span class="icon">📋</span> Missions</div>
+  <div class="nav-item" onclick="switchView('empire')"><span class="icon">🌍</span> Empire</div>
+  <div class="nav-item" onclick="switchView('graph')"><span class="icon">🕸️</span> Network</div>
+  <div class="nav-section">GOVERNANCE</div>
+  <div class="nav-item" onclick="switchView('ideas')"><span class="icon">💡</span> Ideas</div>
+  <div class="nav-item" onclick="switchView('approvals')"><span class="icon">🔒</span> Approvals</div>
+  <div class="nav-section">INTELLIGENCE</div>
+  <div class="nav-item" onclick="switchView('brain')"><span class="icon">🧠</span> Brain</div>
+  <div class="nav-item" onclick="switchView('graphify')"><span class="icon">🕸️</span> Code Graph</div>
+  <div class="nav-section">ACTIONS</div>
+  <div class="nav-item" onclick="openFactory()"><span class="icon">⚙️</span> Deploy Agent</div>
+  <div class="nav-item orchestrate" onclick="openOrchestrator()"><span class="icon">⚡</span> Orchestrator</div>
+  <div class="nav-item" onclick="switchView('integrations')"><span class="icon">🔗</span> Integrations</div>
+  <a class="nav-item" href="/upload" target="_blank" rel="noopener" style="text-decoration:none;color:inherit"><span class="icon">📤</span> Upload Files</a>
+  <div class="nav-item" onclick="toggleChat()"><span class="icon">💬</span> Chat</div>
+  <div class="nav-item" onclick="toggleVoice()"><span class="icon">🎤</span> Voice</div>
+  <div class="nav-item theme-btn" onclick="cycleTheme()"><span class="icon">🎨</span> Theme</div>
+</div>
+
+<!-- MAIN -->
+<div id="main">
+  <!-- DASHBOARD VIEW -->
+  <div class="view active" id="view-dashboard">
+    <div class="view-title">Mission Control</div>
+    <div class="view-sub">All systems. All agents. All businesses. One view.</div>
+    <div class="kpi-grid" id="kpi-grid"></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+      <div>
+        <div style="font-size:11px;font-weight:600;letter-spacing:0.1em;text-transform:uppercase;color:var(--text2);margin-bottom:10px">Recent Activity</div>
+        <div class="activity-feed" id="activity-feed"></div>
+      </div>
+      <div>
+        <div style="font-size:11px;font-weight:600;letter-spacing:0.1em;text-transform:uppercase;color:var(--text2);margin-bottom:10px">Top Businesses</div>
+        <div id="top-businesses"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- BUSINESSES VIEW -->
+  <div class="view" id="view-businesses">
+    <div class="view-title">Businesses</div>
+    <div class="view-sub">Every business — customer and internal — with agents, revenue, and status.</div>
+    <div class="biz-grid" id="biz-grid"></div>
+  </div>
+
+  <!-- AGENTS VIEW -->
+  <div class="view" id="view-agents">
+    <div class="view-title">Deployed Agents</div>
+    <div class="view-sub">Every baby MURVIS — deployed, online, working.</div>
+    <table class="agent-table" id="agent-table">
+      <thead><tr><th>Agent</th><th>Customer</th><th>Status</th><th>Current Task</th><th>Tasks</th><th>Cost</th><th>Actions</th></tr></thead>
+      <tbody id="agent-tbody"></tbody>
+    </table>
+  </div>
+
+  <!-- MISSIONS VIEW -->
+  <div class="view" id="view-missions">
+    <div class="view-title">Missions</div>
+    <div class="view-sub">Work queued for your agents. Assign, track, complete.</div>
+    <div style="margin-bottom:16px"><button class="btn green" onclick="showCreateMission()">+ New Mission</button></div>
+    <div class="mission-list" id="mission-list"></div>
+  </div>
+
+  <!-- EMPIRE VIEW -->
+  <div class="view" id="view-empire">
+    <div class="view-title">Business Empire</div>
+    <div class="view-sub">All of Ryan's projects — live status, file counts, and health.</div>
+    <div class="biz-grid" id="empire-grid"></div>
+  </div>
+
+  <!-- NETWORK GRAPH VIEW -->
+  <div class="view" id="view-graph">
+    <div class="view-title">Agent Network</div>
+    <div class="view-sub">Live force-directed graph — MURVIS connects to businesses, businesses connect to agents. No competitor has this.</div>
+    <div style="position:relative;width:100%;height:500px;background:var(--surface);border:1px solid var(--border);border-radius:8px;overflow:hidden">
+      <canvas id="graph-canvas" style="width:100%;height:100%"></canvas>
+      <div id="graph-info" style="position:absolute;top:12px;right:12px;font-size:10px;font-family:var(--mono);color:var(--text2);background:var(--surface2);padding:8px 12px;border-radius:4px;border:1px solid var(--border);min-width:120px"></div>
+    </div>
+  </div>
+
+  <!-- IDEAS VIEW -->
+  <div class="view" id="view-ideas">
+    <div class="view-title">Ideas</div>
+    <div class="view-sub">Your agents drop ideas here for review. Approve to convert into missions.</div>
+    <div style="margin-bottom:16px"><button class="btn green" onclick="showCreateIdea()">+ Submit Idea</button></div>
+    <div class="biz-grid" id="ideas-grid"></div>
+  </div>
+
+  <!-- APPROVALS VIEW -->
+  <div class="view" id="view-approvals">
+    <div class="view-title">Approvals</div>
+    <div class="view-sub">Human-in-the-loop governance. Sensitive agent actions require your approval.</div>
+    <div class="mission-list" id="approvals-list"></div>
+  </div>
+
+  <!-- BRAIN VIEW -->
+  <div class="view" id="view-brain">
+    <div class="view-title">Brain</div>
+    <div class="view-sub">Obsidian knowledge vault — persistent memory across all sessions.</div>
+    <div style="display:grid;grid-template-columns:320px 1fr;gap:16px;margin-top:16px">
+      <div style="background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:12px;overflow-y:auto;max-height:600px">
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:12px">
+          <input type="text" id="brain-search" placeholder="Search brain..." style="flex:1;background:var(--bg);border:1px solid var(--border);border-radius:4px;padding:8px;color:var(--text);font-size:11px;font-family:var(--mono)">
+          <button class="btn" onclick="refreshBrain()">Refresh</button>
+        </div>
+        <div id="brain-list" style="font-size:11px"></div>
+      </div>
+      <div style="background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:16px;overflow-y:auto;max-height:600px">
+        <div style="font-size:10px;text-transform:uppercase;letter-spacing:0.1em;color:var(--text2);margin-bottom:12px" id="brain-page-title">Select a page</div>
+        <div id="brain-content" style="font-size:11px;line-height:1.6;white-space:pre-wrap;color:var(--text2)"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- GRAPHIFY CODE GRAPH VIEW -->
+  <div class="view" id="view-graphify">
+    <div class="view-title">Code Graph</div>
+    <div class="view-sub">Graphify knowledge graph — query your actual codebase structure, not documentation.</div>
+    <div style="display:grid;grid-template-columns:320px 1fr;gap:16px;margin-top:16px">
+      <div style="background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:12px;overflow-y:auto;max-height:600px">
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:12px">
+          <input type="text" id="graphify-search" placeholder="Search code graph (function, class, file)..." style="flex:1;background:var(--bg);border:1px solid var(--border);border-radius:4px;padding:8px;color:var(--text);font-size:11px;font-family:var(--mono)">
+          <button class="btn" onclick="refreshGraphify()">Update</button>
+        </div>
+        <div id="graphify-results" style="font-size:11px"></div>
+        <div style="margin-top:16px;padding-top:12px;border-top:1px solid var(--border)">
+          <div style="font-size:10px;text-transform:uppercase;letter-spacing:0.1em;color:var(--text2);margin-bottom:8px">Ask Graphify</div>
+          <textarea id="graphify-question" placeholder="e.g. explain FactoryHandler" style="width:100%;background:var(--bg);border:1px solid var(--border);border-radius:4px;padding:8px;color:var(--text);font-size:11px;font-family:var(--mono);min-height:60px;resize:vertical"></textarea>
+          <button class="btn green" style="margin-top:8px;width:100%" onclick="askGraphify()">Query Graphify</button>
+          <div id="graphify-answer" style="margin-top:12px;font-size:10px;white-space:pre-wrap;color:var(--text2);max-height:300px;overflow-y:auto"></div>
+        </div>
+      </div>
+      <div style="background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:16px;overflow-y:auto;max-height:600px">
+        <div style="font-size:10px;text-transform:uppercase;letter-spacing:0.1em;color:var(--text2);margin-bottom:12px">Graph Visualization</div>
+        <canvas id="graphify-canvas" style="width:100%;height:400px"></canvas>
+        <div style="margin-top:8px;font-size:10px;color:var(--text2)" id="graphify-info">Click a node to explore</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- INTEGRATIONS VIEW -->
+<div class="view" id="view-integrations">
+  <div class="view-title">Integrations</div>
+  <div class="view-sub">Connected services powering your empire. <span id="integrations-count" style="color:var(--green)"></span></div>
+  <div class="biz-grid" id="integrations-grid"></div>
+</div>
+
+<!-- CHAT OVERLAY -->
+<div id="chat-overlay">
+  <div class="chat-header">
+    <span class="title">MURVIS</span>
+    <span class="model" id="chat-model">tencent/hy3:free</span>
+    <button class="close" onclick="toggleChat()">&times;</button>
+  </div>
+  <div class="chat-body" id="chat-body"></div>
+  <div class="chat-input-bar">
+    <span class="chat-prompt">&gt;</span>
+    <input type="text" class="chat-input" id="chat-input" placeholder="Type a command or message..." autocomplete="off" onkeydown="if(event.key==='Enter')sendMsg()">
+  </div>
+</div>
+
+<!-- VOICE FAB -->
+<div id="voice-fab" onclick="toggleVoice()">
+  <div class="ring"></div><div class="ring2"></div>
+  <span class="mic">🎤</span>
+</div>
+<div class="voice-status" id="voice-status"></div>
+
+<!-- TOAST -->
+<div id="toast"></div>
+
+<!-- FACTORY MODAL -->
+<div id="factory-modal">
+  <div class="factory-box">
+    <button class="fclose" onclick="closeFactory()">&times;</button>
+    <h2>AGENT FACTORY</h2>
+    <div class="sub">// Deploy a baby MURVIS — AI Employee for your customer</div>
+
+    <div style="border:1px solid var(--border);border-radius:8px;padding:12px;margin-bottom:16px;background:rgba(0,180,255,0.03)">
+      <div style="font-size:11px;font-weight:700;color:var(--green);letter-spacing:0.1em;margin-bottom:8px">⚡ FREE AI AUDIT → MATCH → DEPLOY</div>
+      <div class="fsec" style="margin-bottom:8px"><label>Industry</label>
+        <select id="audit-industry" style="width:100%;background:var(--bg);border:1px solid var(--border);border-radius:4px;padding:8px;color:var(--text);font-size:12px;font-family:var(--mono)">
+          <option value="">Select industry...</option>
+          <option value="construction">Construction</option>
+          <option value="medical">Medical / Dental</option>
+          <option value="realestate">Real Estate</option>
+          <option value="legal">Legal</option>
+          <option value="restaurant">Restaurant</option>
+          <option value="general">General / Other</option>
+        </select>
+      </div>
+      <div style="font-size:10px;color:var(--text2);margin-bottom:4px">What do you need help with?</div>
+      <div style="display:flex;flex-wrap:wrap;gap:6px">
+        <label style="font-size:10px;cursor:pointer"><input type="checkbox" class="audit-need" value="sales"> Sales/Leads</label>
+        <label style="font-size:10px;cursor:pointer"><input type="checkbox" class="audit-need" value="ops"> Operations</label>
+        <label style="font-size:10px;cursor:pointer"><input type="checkbox" class="audit-need" value="content"> Content</label>
+        <label style="font-size:10px;cursor:pointer"><input type="checkbox" class="audit-need" value="support"> Support</label>
+        <label style="font-size:10px;cursor:pointer"><input type="checkbox" class="audit-need" value="appointment"> Scheduling</label>
+        <label style="font-size:10px;cursor:pointer"><input type="checkbox" class="audit-need" value="review"> Reviews</label>
+      </div>
+      <button class="btn green" style="margin-top:10px;width:100%" onclick="runAudit()">🔍 Run Free Audit</button>
+      <div id="audit-results" style="margin-top:10px"></div>
+    </div>
+
+    <div class="fsec"><label>Customer / Company Name</label><input type="text" id="fac-customer" placeholder="e.g. Acme Construction"></div>
+    <div class="fsec"><label>Custom Agent Name (optional)</label><input type="text" id="fac-custom-name" placeholder="e.g. Sarah, JARVIS, Assistant"></div>
+    <div class="fsec"><label>Select Agent Type</label><div class="fgrid" id="fac-templates"></div></div>
+    <button class="fbtn" id="fac-create" onclick="createAgent()">Deploy Agent</button>
+  </div>
+</div>
+
+<script src="murvis-command.js"></script>
+</body>
+</html>

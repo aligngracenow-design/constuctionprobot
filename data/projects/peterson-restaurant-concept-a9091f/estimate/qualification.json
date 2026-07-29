@@ -1,0 +1,7 @@
+{
+  "deliveryMethod": "Hard Bid",
+  "decisionMakers": "John Smith|Jane Doe",
+  "fundingStatus": "Secured",
+  "competitors": "ABC Construction|XYZ Builders",
+  "probabilityOfWinning": 75
+}

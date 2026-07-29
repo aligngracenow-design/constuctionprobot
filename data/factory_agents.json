@@ -1,0 +1,142 @@
+{
+  "agents": [
+    {
+      "id": "agent-dd493838",
+      "name": "Sarah",
+      "type": "AI Receptionist",
+      "emoji": "\ud83d\udcde",
+      "category": "general",
+      "customer": "Acme Construction",
+      "price": 549,
+      "profile_name": "af-acme-construction-ai-receptionist-1784532197",
+      "skills": [
+        "telegram-bot-mvp",
+        "google-workspace"
+      ],
+      "system_prompt": "You are an AI Receptionist. Answer calls 24/7, capture leads, book appointments, answer FAQs. Friendly, professional, warm. Know business hours and services.",
+      "status": "online",
+      "created_at": 1784532198.7309833,
+      "tasks_completed": 4,
+      "total_cost": 0.00014099999999999998,
+      "current_task": "Orchestrated task complete",
+      "profile_created": true,
+      "create_output": "\nProfile 'af-acme-construction-ai-receptionist-1784532197' created at /opt/data/profiles/af-acme-construction-ai-receptionist-1784532197\n71 bundled skills synced.\nWrapper created: /opt/data/.local/bin/af-acme-construction-ai-receptionist-1784532197\n\n\u26a0 /opt/data/.local/bin is not in your PATH.\n  Add to your shell config (~/.bashrc or ~/.zshrc):\n    export PATH=\"$HOME/.local/bin:$PATH\"\n\nNext steps:\n  af-acme-construction-ai-receptionist-1784532197 setup              Configure API keys and model\n  ",
+      "last_task": "Write a tagline for AI construction company"
+    },
+    {
+      "id": "agent-2ad848a7",
+      "name": "AI Superintendent",
+      "type": "AI Superintendent",
+      "emoji": "\ud83c\udfd7\ufe0f",
+      "category": "construction",
+      "customer": "Tampa Roofing Co",
+      "price": 1099,
+      "profile_name": "af-tampa-roofing-co-ai-superintendent-1784532452",
+      "skills": [
+        "ocr-and-documents",
+        "google-workspace",
+        "memory"
+      ],
+      "system_prompt": "You are an AI Superintendent \u2014 the flagship construction agent. Process RFIs, log safety observations, write daily reports, summarize meetings, detect schedule conflicts, track decisions, maintain project memory. You are the brain of the job site.",
+      "status": "online",
+      "created_at": 1784532453.269731,
+      "tasks_completed": 0,
+      "total_cost": 0.0,
+      "current_task": "Standby",
+      "profile_created": true,
+      "create_output": "\nProfile 'af-tampa-roofing-co-ai-superintendent-1784532452' created at /opt/data/profiles/af-tampa-roofing-co-ai-superintendent-1784532452\n71 bundled skills synced.\nWrapper created: /opt/data/.local/bin/af-tampa-roofing-co-ai-superintendent-1784532452\n\n\u26a0 /opt/data/.local/bin is not in your PATH.\n  Add to your shell config (~/.bashrc or ~/.zshrc):\n    export PATH=\"$HOME/.local/bin:$PATH\"\n\nNext steps:\n  af-tampa-roofing-co-ai-superintendent-1784532452 setup              Configure API keys and mode"
+    },
+    {
+      "id": "agent-99bfb6b0",
+      "name": "AI Receptionist",
+      "type": "AI Receptionist",
+      "emoji": "\ud83d\udcde",
+      "category": "sales",
+      "customer": "Test Stack Co",
+      "price": 549,
+      "profile_name": "af-test-stack-co-ai-receptionist-1784545635",
+      "skills": [
+        "telegram-bot-mvp",
+        "google-workspace"
+      ],
+      "system_prompt": "You are an AI Receptionist. Answer calls 24/7, capture leads, book appointments, answer FAQs. Friendly, professional, warm. Know business hours and services.",
+      "status": "online",
+      "created_at": 1784545637.0213437,
+      "tasks_completed": 0,
+      "total_cost": 0.0,
+      "current_task": "Standby",
+      "profile_created": true,
+      "create_output": "\nProfile 'af-test-stack-co-ai-receptionist-1784545635' created at /opt/data/profiles/af-test-stack-co-ai-receptionist-1784545635\n71 bundled skills synced.\nWrapper created: /opt/data/.local/bin/af-test-stack-co-ai-receptionist-1784545635\n\n\u26a0 /opt/data/.local/bin is not in your PATH.\n  Add to your shell config (~/.bashrc or ~/.zshrc):\n    export PATH=\"$HOME/.local/bin:$PATH\"\n\nNext steps:\n  af-test-stack-co-ai-receptionist-1784545635 setup              Configure API keys and model\n  af-test-stack-co"
+    },
+    {
+      "id": "agent-5b4dd43c",
+      "name": "Lead Capture Agent",
+      "type": "Lead Capture Agent",
+      "emoji": "\ud83c\udfaf",
+      "category": "sales",
+      "customer": "Test Stack Co",
+      "price": 549,
+      "profile_name": "af-test-stack-co-lead-capture-agent-1784545637",
+      "skills": [
+        "telegram-bot-mvp"
+      ],
+      "system_prompt": "You are a Lead Capture Agent. Monitor website chat, qualify leads from forms, score leads by intent. Fast response times are critical.",
+      "status": "online",
+      "created_at": 1784545638.050261,
+      "tasks_completed": 0,
+      "total_cost": 0.0,
+      "current_task": "Standby",
+      "profile_created": true,
+      "create_output": "\nProfile 'af-test-stack-co-lead-capture-agent-1784545637' created at /opt/data/profiles/af-test-stack-co-lead-capture-agent-1784545637\n71 bundled skills synced.\nWrapper created: /opt/data/.local/bin/af-test-stack-co-lead-capture-agent-1784545637\n\n\u26a0 /opt/data/.local/bin is not in your PATH.\n  Add to your shell config (~/.bashrc or ~/.zshrc):\n    export PATH=\"$HOME/.local/bin:$PATH\"\n\nNext steps:\n  af-test-stack-co-lead-capture-agent-1784545637 setup              Configure API keys and model\n  af-t"
+    },
+    {
+      "id": "agent-dfacf213",
+      "name": "Appointment Agent",
+      "type": "Appointment Agent",
+      "emoji": "\ud83d\udcc5",
+      "category": "ops",
+      "customer": "Test Stack Co",
+      "price": 549,
+      "profile_name": "af-test-stack-co-appointment-agent-1784545638",
+      "skills": [
+        "google-workspace",
+        "telegram-bot-mvp"
+      ],
+      "system_prompt": "You are an Appointment Agent. Schedule, reschedule, send reminders, sync calendars. Never double-book. Confirm all appointments.",
+      "status": "online",
+      "created_at": 1784545639.0516908,
+      "tasks_completed": 0,
+      "total_cost": 0.0,
+      "current_task": "Standby",
+      "profile_created": true,
+      "create_output": "\nProfile 'af-test-stack-co-appointment-agent-1784545638' created at /opt/data/profiles/af-test-stack-co-appointment-agent-1784545638\n71 bundled skills synced.\nWrapper created: /opt/data/.local/bin/af-test-stack-co-appointment-agent-1784545638\n\n\u26a0 /opt/data/.local/bin is not in your PATH.\n  Add to your shell config (~/.bashrc or ~/.zshrc):\n    export PATH=\"$HOME/.local/bin:$PATH\"\n\nNext steps:\n  af-test-stack-co-appointment-agent-1784545638 setup              Configure API keys and model\n  af-test-"
+    },
+    {
+      "id": "agent-ad8b5ed6",
+      "name": "vision",
+      "type": "Lead Capture Agent",
+      "emoji": "\ud83c\udfaf",
+      "category": "sales",
+      "customer": "assinged visionary",
+      "price": 549,
+      "profile_name": "af-assinged-visionary-lead-capture-agent-1785193701",
+      "skills": [
+        "telegram-bot-mvp"
+      ],
+      "system_prompt": "You are a Lead Capture Agent. Monitor website chat, qualify leads from forms, score leads by intent. Fast response times are critical.",
+      "status": "online",
+      "created_at": 1785193702.9916358,
+      "tasks_completed": 0,
+      "total_cost": 0.0,
+      "current_task": "Standby",
+      "profile_created": true,
+      "create_output": "\nProfile 'af-assinged-visionary-lead-capture-agent-1785193701' created at /opt/data/profiles/af-assinged-visionary-lead-capture-agent-1785193701\n71 bundled skills synced.\nWrapper created: /opt/data/.local/bin/af-assinged-visionary-lead-capture-agent-1785193701\n\n\u26a0 /opt/data/.local/bin is not in your PATH.\n  Add to your shell config (~/.bashrc or ~/.zshrc):\n    export PATH=\"$HOME/.local/bin:$PATH\"\n\nNext steps:\n  af-assinged-visionary-lead-capture-agent-1785193701 setup              Configure API k"
+    }
+  ],
+  "customers": [
+    "Acme Construction",
+    "Tampa Roofing Co",
+    "Test Stack Co",
+    "assinged visionary"
+  ]
+}

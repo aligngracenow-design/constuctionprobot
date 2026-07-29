@@ -1,0 +1,22 @@
+version: '3.8'
+
+services:
+  murvis-factory:
+    build: .
+    image: agentforce/murvis-factory:latest
+    container_name: murvis-factory
+    restart: unless-stopped
+    ports:
+      - "3100:3100"
+    environment:
+      - MURVIS_PORT=3100
+      - PYTHONUNBUFFERED=1
+      - MURVIS_DATA_DIR=/app/data
+      - BRAIN_DIR=/app/data/murvis-brain
+      - PROFILES_DIR=/app/data/profiles
+    volumes:
+      # Everything the Factory persists lives here. Back this up!
+      - factory-data:/app/data
+
+volumes:
+  factory-data:
