@@ -73,7 +73,7 @@ export default function ProposalEngine({ onBack, onBidCompare }: { onBack: () =>
       setTemplatesOrder((t.templates || []).map((x: any) => x.page));
       setTeam(tm.team || []);
       setLoading(false);
-    }).catch(() => setLoading(false));
+    }).catch((e) => { console.error('[ProposalEngine] fetchData failed:', e); setLoading(false); });
   };
 
   useEffect(() => { fetchData(); }, []);
@@ -116,6 +116,7 @@ export default function ProposalEngine({ onBack, onBidCompare }: { onBack: () =>
       });
       const d = await r.json();
       if (d.ok) d.preset = p;
+      setPreset(p);
       setGenerated(d);
       const html = buildProposalHTML({selectedProject, projects, templates, team, projectTeamAssign, templatesOrder, overrideGenerated: d, overridePreset: p});
       setProposalHTML(html);
@@ -179,7 +180,7 @@ export default function ProposalEngine({ onBack, onBidCompare }: { onBack: () =>
         if (selectedProject === id) setSelectedProject("");
         fetchData();
       }
-    } catch (e) { /* ignore */ }
+    } catch (e) { console.error('[ProposalEngine] Delete failed:', e); }
   };
 
   // ── Inline status change from pipeline card ──
@@ -192,7 +193,7 @@ export default function ProposalEngine({ onBack, onBidCompare }: { onBack: () =>
       });
       const d = await r.json();
       if (d.ok) fetchData();
-    } catch (e) { /* ignore */ }
+    } catch (e) { console.error('[ProposalEngine] Status change failed:', e); }
   };
 
   // ── Refresh all data ──
@@ -208,8 +209,17 @@ export default function ProposalEngine({ onBack, onBidCompare }: { onBack: () =>
     setEditTplModal(true);
   };
 
-  const handleSaveTemplate = () => {
+  const handleSaveTemplate = async () => {
     if (!editingTemplate) return;
+    try {
+      await fetch("/api/proposals/templates/update", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(editingTemplate),
+      });
+    } catch (e) {
+      console.error("[ProposalEngine] Template save failed:", e);
+    }
     setTemplates(prev => prev.map(t => t.n === editingTemplate.n ? { ...editingTemplate } : t));
     setEditTplModal(false);
     setEditingTemplate(null);
@@ -272,7 +282,8 @@ export default function ProposalEngine({ onBack, onBidCompare }: { onBack: () =>
 
   // ── Download/print/save helpers ──
   const handlePrintPDF = () => {
-    const html = buildProposalHTML({selectedProject, projects, templates, team, projectTeamAssign, templatesOrder, overrideGenerated: generated, overridePreset: preset});
+    const html = (editedHTML && editedHTML !== proposalHTML ? editedHTML : previewRef?.innerHTML)
+      || buildProposalHTML({selectedProject, projects, templates, team, projectTeamAssign, templatesOrder, overrideGenerated: generated, overridePreset: preset});
     const w = window.open("", "_blank");
     if (!w) { alert("Pop-up blocked. Allow pop-ups to download the PDF."); return; }
     w.document.write(html);
@@ -915,9 +926,9 @@ export default function ProposalEngine({ onBack, onBidCompare }: { onBack: () =>
                   </div>
                   <div className="text-sm space-y-1 text-muted-foreground">
                     <p><span className="font-medium text-foreground">Project:</span> {generated.project_name || generated.project?.name || ''}</p>
-                    <p><span className="font-medium text-foreground">Templates:</span> {generated.templates_used} pages</p>
+                    <p><span className="font-medium text-foreground">Templates:</span> {generated.templates_used || generated.sections_count || 0} pages</p>
                     <div className="flex flex-wrap gap-1 mt-2">
-                      {(generated.template_names || generated.preset === "quick" ? ["Cover", "Budget", "Signature"] : generated.template_names)?.map((n: string) => (
+                      {(generated.preset === "quick" ? ["Cover", "Budget", "Signature"] : (generated.template_names || [])).map((n: string) => (
                         <Badge key={n} variant="outline" className="text-[10px] border-emerald-500/30 text-emerald-400">{n}</Badge>
                       ))}
                     </div>

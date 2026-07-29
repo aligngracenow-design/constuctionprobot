@@ -1,7 +1,6 @@
 // ── Constants ──
 
 const CSI = [
-  { code: "01", name: "General Requirements", pct: 0.09 },
   { code: "03", name: "Concrete", pct: 0.11 },
   { code: "04", name: "Masonry", pct: 0.05 },
   { code: "05", name: "Metals", pct: 0.07 },
@@ -115,7 +114,7 @@ export function buildProposalHTML(params: {
     pages = templates.filter((t) => !t.disabled);
   }
 
-  const no = gen?.id || `GTB-2026-0${Math.floor(Math.random() * 40) + 53}`;
+  const no = gen?.id || `GTB-${new Date().getFullYear()}-0${Math.floor(Math.random() * 40) + 53}`;
   const gc = +(proj.budget * 0.09).toFixed(2);
   const total = +(proj.budget + gc).toFixed(2);
   const today = new Date().toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" });
@@ -133,7 +132,7 @@ export function buildProposalHTML(params: {
 
   const letterhead = `<div style="display:flex;align-items:center;gap:16px;margin-bottom:18px">${logoHtml}<div><div style="font-weight:800;font-size:16px;color:#fff">Green Touch Builders</div><div style="font-size:11px;opacity:.85">Class A Contractor · VA · DC · MD · 25+ Years</div></div></div>`;
 
-  const coverLogoHtml = `<img src="${GTB_LOGO_SVG}" alt="Green Touch Builders" style="max-height:60px;width:auto;display:block;margin-bottom:20px">`;
+  const coverLogoHtml = `<img src="${GTB_LOGO_SVG}" alt="Green Touch Builders" style="max-height:60px;width:auto;display:block;margin-left:auto;margin-right:auto;margin-bottom:20px">`;
 
   function pageHTML(t: any): string {
     switch (t.n) {
@@ -157,14 +156,14 @@ export function buildProposalHTML(params: {
       case 2:
         return `<section class="pd-page"><h2 class="pd-h">Our Team</h2>
 <p style="font-size:13px;color:#333;margin-bottom:16px">At Green Touch Builders, our people are our most valuable asset. Every team member brings deep construction expertise, hands-on field experience, and a commitment to delivering projects that exceed expectations. From pre-construction through closeout, our team works as a single, integrated unit — with ownership personally involved at every stage.</p>
-<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:14px">${tm.map((m) => `<div style="text-align:center"><div style="width:80px;height:80px;border-radius:50%;background:#0a5c30;color:#fff;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:800;margin:0 auto 6px">${initials(m.name)}</div><div style="font-weight:700;font-size:12px">${m.name}</div><div style="font-size:10px;color:#444">${m.role}</div><div style="font-size:10px;color:#0a5c30;margin-top:2px">${m.yrs || ""} yrs</div></div>`).join("")}</div>
+<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:14px">${tm.map((m) => `<div style="text-align:center"><div style="width:80px;height:80px;border-radius:50%;background:#0a5c30;color:#fff;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:800;margin:0 auto 6px">${initials(m.name)}</div><div style="font-weight:700;font-size:12px">${m.name}</div><div style="font-size:10px;color:#444">${m.role}</div><div style="font-size:10px;color:#0a5c30;margin-top:2px">${m.yrs ? m.yrs + " yrs" : ""}</div></div>`).join("")}</div>
 <p style="font-size:11px;color:#555;margin-top:14px;font-style:italic">Average team tenure: 15+ years in commercial construction. Class A licensed in VA, DC, and MD. OSHA 30-Hour certified across the organization.</p></section>`;
 
       // ── Page 3: Table of Contents ──
       case 3:
         return `<section class="pd-page"><h2 class="pd-h">Table of Contents</h2>
 <p style="font-size:12px;color:#444;margin-bottom:12px">This proposal is organized into ${pages.length} sections covering every aspect of project delivery — from team qualifications and project understanding to budget, schedule, and legal terms.</p>
-<ol style="margin:4px 0 4px 20px;font-size:13px;column-count:2;column-gap:40px">${pages.map((x, i) => `<li style="margin:6px 0;padding-right:8px"><span style="color:#0a5c30;font-weight:700">${i + 1}.</span> ${x.page}</li>`).join("")}</ol>
+<ol style="margin:4px 0 4px 20px;font-size:13px;column-count:2;column-gap:40px">${orderedPages.map((x, i) => `<li style="margin:6px 0;padding-right:8px"><span style="color:#0a5c30;font-weight:700">${i + 1}.</span> ${x.page}</li>`).join("")}</ol>
 <p style="font-size:11px;color:#555;margin-top:18px;font-style:italic">All sections marked <span style="color:#0a5c30;font-weight:600">required</span> are included in both Full Proposal and Quick Bid formats.</p></section>`;
 
       // ── Page 4: Cover Letter ──
@@ -176,7 +175,7 @@ export function buildProposalHTML(params: {
 <p style="line-height:1.8">We have assembled a dedicated team led by our ownership and pre-construction leadership, and we have structured this proposal to give you a clear, transparent view of scope, cost, schedule, and the risk controls that protect your investment. Our approach is rooted in what we call <b>"earned trust"</b> — every commitment in this document is backed by a track record of delivering for repeat clients including Wells Fargo, EDENS, Troon Golf, and VIDA Fitness.</p>
 <p style="line-height:1.8">Green Touch Builders is uniquely positioned to deliver this project. Our pre-construction process identifies cost-saving opportunities before construction begins. Our field teams specialize in occupied and phased environments where minimizing business disruption is paramount. And our commitment to transparency — real-time dashboards, weekly written minutes, owner-accessible documentation — means you'll never wonder where your project stands.</p>
 <p style="line-height:1.8">We would welcome the opportunity to walk your team through this proposal in person and discuss how Green Touch Builders can make ${proj.name} a success.</p>
-<p style="margin-top:16px">Respectfully,<br><b>${pocName}</b><br>${pocMember?.role || "President & Owner"}, Green Touch Builders</p></section>`;
+<p style="margin-top:16px">Respectfully,<br><b>${pocName}</b><br>${pocMember?.role || "President / Owner"}, Green Touch Builders</p></section>`;
 
       // ── Page 5: Company Overview ──
       case 5:
@@ -270,7 +269,7 @@ export function buildProposalHTML(params: {
         return `<section class="pd-page"><h2 class="pd-h">Team Bios</h2>
 <p style="font-size:12px;color:#333;margin-bottom:14px">The Green Touch Builders team brings an average of 15+ years of commercial construction experience across office, retail, hospitality, fitness, and cultural projects. Every member is Class A licensed and OSHA 30-Hour certified. Detailed biographies follow below.</p>
 ${tm.map((m) => `<div style="border-top:1px solid #e0e0e0;padding:16px 0;page-break-inside:avoid">
-  <div style="font-size:15px;font-weight:700;margin-bottom:2px">${m.name} <span style="font-size:12px;color:#0a5c30;font-weight:600">— ${m.role}</span> <span style="color:#0a5c30;font-size:11px;background:#eafaf0;padding:2px 7px;border-radius:8px;margin-left:4px">${m.yrs || ""} yrs</span></div>
+  <div style="font-size:15px;font-weight:700;margin-bottom:2px">${m.name} <span style="font-size:12px;color:#0a5c30;font-weight:600">— ${m.role}</span> <span style="color:#0a5c30;font-size:11px;background:#eafaf0;padding:2px 7px;border-radius:8px;margin-left:4px">${m.yrs ? m.yrs + " yrs" : ""}</span></div>
   ${m.edu ? `<div style="font-size:11px;color:#444;margin-bottom:4px">🎓 ${m.edu}</div>` : ""}
   <p style="margin:8px 0;line-height:1.7;font-size:12px">${m.bio || "Seasoned construction professional with deep experience delivering complex commercial projects across the DMV. Known for clear communication, proactive problem-solving, and uncompromising commitment to quality and schedule."}</p>
   <div style="display:flex;flex-wrap:wrap;gap:5px;margin:8px 0">${(m.certs || []).concat(m.spec || []).map((c: string) => `<span style="font-size:10px;background:#eafaf0;color:#0a5c30;border:1px solid #bfe9cf;padding:2px 8px;border-radius:10px">${c}</span>`).join("")}</div>
@@ -506,7 +505,7 @@ ${tm.map((m) => `<div style="border-top:1px solid #e0e0e0;padding:16px 0;page-br
   <div style="flex:1;min-width:200px">
     <div style="border-bottom:2px solid #333;height:40px;margin-bottom:6px"></div>
     <div style="font-size:12px;font-weight:600">${COMPANY.name} — ${pocName}</div>
-    <div style="font-size:10px;color:#555;margin-top:2px">${pocMember?.role || "President & Owner"}</div>
+    <div style="font-size:10px;color:#555;margin-top:2px">${pocMember?.role || "President / Owner"}</div>
   </div>
   <div style="flex:1;min-width:200px">
     <div style="border-bottom:2px solid #333;height:40px;margin-bottom:6px"></div>
@@ -526,7 +525,7 @@ ${tm.map((m) => `<div style="border-top:1px solid #e0e0e0;padding:16px 0;page-br
 <div style="display:flex;flex-wrap:wrap;gap:16px;justify-content:center">${tm
           .map(
             (m) =>
-              `<div style="text-align:center;width:130px;page-break-inside:avoid"><div style="width:80px;height:80px;border-radius:50%;background:#0a5c30;color:#fff;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:800;margin:0 auto 8px">${initials(m.name)}</div><div style="font-weight:700;font-size:12px">${m.name}</div><div style="font-size:10px;color:#444;line-height:1.3">${m.role}</div><div style="font-size:10px;color:#0a5c30;margin-top:2px">${m.yrs || ""} yrs exp.</div>${assign?.pocId === m.name ? `<div style="margin-top:4px;color:#f59e0b;font-size:10px;font-weight:700">★ Primary Contact</div>` : ""}</div>`,
+              `<div style="text-align:center;width:130px;page-break-inside:avoid"><div style="width:80px;height:80px;border-radius:50%;background:#0a5c30;color:#fff;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:800;margin:0 auto 8px">${initials(m.name)}</div><div style="font-weight:700;font-size:12px">${m.name}</div><div style="font-size:10px;color:#444;line-height:1.3">${m.role}</div><div style="font-size:10px;color:#0a5c30;margin-top:2px">${m.yrs ? m.yrs + " yrs exp." : ""}</div>${assign?.pocId === m.name ? `<div style="margin-top:4px;color:#f59e0b;font-size:10px;font-weight:700">★ Primary Contact</div>` : ""}</div>`,
           )
           .join("")}</div>
 <div style="margin-top:24px;padding:16px;background:#eafaf0;border:1px solid #bfe9cf;border-radius:8px">
@@ -878,7 +877,7 @@ ${tm.map((m) => `<div style="border-top:1px solid #e0e0e0;padding:16px 0;page-br
 @page{margin:0.75in;size:letter}
 *{margin:0;padding:0;box-sizing:border-box}
 body{font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif;color:#222;background:#fff;line-height:1.6;font-size:12pt;max-width:7in;margin:auto}
-.pd-page{padding:20px 0;page-break-after:always;min-height:100vh}
+.pd-page{padding:20px 0;page-break-after:always;min-height:auto}
 .pd-cover{text-align:center;padding:80px 40px;background:linear-gradient(135deg,#084e26,#0a5c30);color:#fff;min-height:100vh;display:flex;flex-direction:column;justify-content:center;page-break-after:always}
 .pd-cover img{max-height:60px;width:auto;display:block;margin:0 auto 20px}
 .pd-cover-kicker{letter-spacing:6px;font-size:14pt;text-transform:uppercase;color:#66cc91;margin-bottom:30px}
@@ -901,19 +900,6 @@ td,th{padding:8px;border-bottom:1px solid #ddd}
   body{max-width:none;margin:0}
 }
 </style></head><body>
-<div class="pd-cover">
-  ${coverLogoHtml}
-  <div class="pd-cover-kicker">${pset === "quick" ? "QUICK BID" : "CONSTRUCTION PROPOSAL"}</div>
-  <h1 class="pd-cover-title">${proj.name}</h1>
-  <div class="pd-cover-sub">Prepared exclusively for <b>${proj.client}</b></div>
-  <div class="pd-cover-meta">
-    <div><span>Proposal No.</span><b>${no}</b></div>
-    <div><span>Date</span><b>${today}</b></div>
-    <div><span>Project Value</span><b>${money(total)}</b></div>
-    <div><span>Delivery</span><b>${proj.type}</b></div>
-  </div>
-  <div class="pd-cover-foot">${COMPANY.name} · ${COMPANY.license} · ${COMPANY.phone} · ${COMPANY.website}</div>
-</div>
 ${sections}
 <div class="pd-end">— End of Proposal ${no} —</div>
 </body></html>`;

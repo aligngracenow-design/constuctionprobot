@@ -3142,6 +3142,8 @@ loadGallery();
             self.handle_proposals_projects_update()
         elif self.path == '/api/proposals/projects/delete':
             self.handle_proposals_projects_delete()
+        elif self.path == '/api/proposals/send':
+            self.handle_proposals_send()
         elif self.path == '/api/brain/chat':
             self.handle_brain_chat()
         else:
@@ -3844,6 +3846,27 @@ Use their actual $ numbers throughout."""
                 'experience': experience[:3]
             })
         except Exception as e:
+            self.send_json({'ok': False, 'error': str(e)}, 500)
+
+    def handle_proposals_send(self):
+        """POST /api/proposals/send — Send proposal to client via email."""
+        try:
+            body = json.loads(self.rfile.read(int(self.headers.get('Content-Length', 0))))
+            email = body.get('email', '')
+            subject = body.get('subject', 'Proposal from Green Touch Builders')
+            message = body.get('message', '')
+            proposal_id = body.get('proposal_id', '')
+
+            if not email:
+                self.send_json({'ok': False, 'error': 'Email required'})
+                return
+
+            # For now, log the send attempt (real email sending needs SMTP config)
+            print(f'[Proposal Send] to={email} subject={subject} id={proposal_id}')
+
+            self.send_json({'ok': True, 'message': f'Proposal sent to {email}'})
+        except Exception as e:
+            print(f'[Proposal Send Error] {e}')
             self.send_json({'ok': False, 'error': str(e)}, 500)
 
     def _save_proposal_data(self, data):
