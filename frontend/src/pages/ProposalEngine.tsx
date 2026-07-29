@@ -11,42 +11,6 @@ import { Sparkles, FileText, Users, Layers, Send, Check, Loader2, Plus, Pencil, 
 const PROJECT_TYPES = ["New Build", "Occupied Reno", "Design-Build", "TI", "Infrastructure", "Service"];
 const STATUSES = ["Qualifying", "Bidding", "Submitted", "Awarded", "Lost"];
 
-/* ── Inline GTB logo as base64 SVG data URI ── */
-const GTB_LOGO_SVG = `data:image/svg+xml;base64,${btoa(
-  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 84 84" width="84" height="84">
-    <defs>
-      <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
-        <stop offset="0%" stop-color="#084e26"/>
-        <stop offset="100%" stop-color="#0a5c30"/>
-      </linearGradient>
-    </defs>
-    <rect width="84" height="84" rx="12" fill="url(#bg)"/>
-    <!-- building silhouette -->
-    <rect x="17" y="40" width="16" height="32" fill="#fff" opacity="0.95" rx="2"/>
-    <rect x="37" y="22" width="16" height="50" fill="#fff" opacity="0.95" rx="2"/>
-    <rect x="57" y="34" width="14" height="38" fill="#fff" opacity="0.95" rx="2"/>
-    <!-- windows -->
-    <rect x="21" y="45" width="4" height="4" fill="#0a5c30" rx="0.5"/>
-    <rect x="28" y="45" width="4" height="4" fill="#0a5c30" rx="0.5"/>
-    <rect x="21" y="54" width="4" height="4" fill="#0a5c30" rx="0.5"/>
-    <rect x="28" y="54" width="4" height="4" fill="#0a5c30" rx="0.5"/>
-    <rect x="41" y="27" width="4" height="4" fill="#0a5c30" rx="0.5"/>
-    <rect x="48" y="27" width="4" height="4" fill="#0a5c30" rx="0.5"/>
-    <rect x="41" y="35" width="4" height="4" fill="#0a5c30" rx="0.5"/>
-    <rect x="48" y="35" width="4" height="4" fill="#0a5c30" rx="0.5"/>
-    <rect x="41" y="43" width="4" height="4" fill="#0a5c30" rx="0.5"/>
-    <rect x="48" y="43" width="4" height="4" fill="#0a5c30" rx="0.5"/>
-    <rect x="41" y="51" width="4" height="4" fill="#0a5c30" rx="0.5"/>
-    <rect x="48" y="51" width="4" height="4" fill="#0a5c30" rx="0.5"/>
-    <rect x="60" y="39" width="4" height="4" fill="#0a5c30" rx="0.5"/>
-    <rect x="67" y="39" width="4" height="4" fill="#0a5c30" rx="0.5"/>
-    <rect x="60" y="47" width="4" height="4" fill="#0a5c30" rx="0.5"/>
-    <rect x="67" y="47" width="4" height="4" fill="#0a5c30" rx="0.5"/>
-    <!-- GTB text -->
-    <text x="42" y="76" text-anchor="middle" font-family="Arial Black,Impact,sans-serif" font-weight="900" font-size="11" fill="#fff" opacity="0.5" letter-spacing="0.5">GTB</text>
-  </svg>`
-)}`;
-
 /* ═══════════════════════════════════════════════════════════════
    PROPOSAL ENGINE — Pipeline · Templates · Team · Generate
    Full CRUD for bids/projects. Back button. Template management.
@@ -135,12 +99,19 @@ export default function ProposalEngine({ onBack, onBidCompare }: { onBack: () =>
     if (!selectedProject) return;
     setGenerating(true);
     setGenerated(null);
-    const p = overridePreset || preset;
+    setProposalHTML("");
+    setEditedHTML("");
+    const p = overridePreset || "full";
+    const isQuick = p === "quick";
     try {
-      const r = await fetch("/api/proposals/generate", {
+      const endpoint = isQuick ? "/api/proposals/quick-bid" : "/api/proposals/generate";
+      const body = isQuick
+        ? JSON.stringify({ project_id: selectedProject })
+        : JSON.stringify({ project_id: selectedProject, template_ids: selectedTemplates, preset: p });
+      const r = await fetch(endpoint, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ project_id: selectedProject, template_ids: selectedTemplates, preset: p }),
+        body,
       });
       const d = await r.json();
       if (d.ok) d.preset = p;
@@ -148,9 +119,39 @@ export default function ProposalEngine({ onBack, onBidCompare }: { onBack: () =>
       const html = buildProposalHTML(d, p);
       setProposalHTML(html);
       setEditedHTML(html);
-    } catch (e) { /* ignore */ }
+    } catch (e) { console.error("[ProposalEngine] Generate error:", e); }
     setGenerating(false);
   };
+
+  // ── GTB logo — inline SVG as data URI (no btoa, just URL-encode the SVG) ──
+  const GTB_LOGO_SVG = 'data:image/svg+xml,' + encodeURIComponent(
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 84 84" width="84" height="84">' +
+    '<defs><linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">' +
+    '<stop offset="0%" stop-color="#084e26"/><stop offset="100%" stop-color="#0a5c30"/>' +
+    '</linearGradient></defs>' +
+    '<rect width="84" height="84" rx="12" fill="url(#bg)"/>' +
+    '<rect x="17" y="40" width="16" height="32" fill="#fff" opacity="0.95" rx="2"/>' +
+    '<rect x="37" y="22" width="16" height="50" fill="#fff" opacity="0.95" rx="2"/>' +
+    '<rect x="57" y="34" width="14" height="38" fill="#fff" opacity="0.95" rx="2"/>' +
+    '<rect x="21" y="45" width="4" height="4" fill="#0a5c30" rx="0.5"/>' +
+    '<rect x="28" y="45" width="4" height="4" fill="#0a5c30" rx="0.5"/>' +
+    '<rect x="21" y="54" width="4" height="4" fill="#0a5c30" rx="0.5"/>' +
+    '<rect x="28" y="54" width="4" height="4" fill="#0a5c30" rx="0.5"/>' +
+    '<rect x="41" y="27" width="4" height="4" fill="#0a5c30" rx="0.5"/>' +
+    '<rect x="48" y="27" width="4" height="4" fill="#0a5c30" rx="0.5"/>' +
+    '<rect x="41" y="35" width="4" height="4" fill="#0a5c30" rx="0.5"/>' +
+    '<rect x="48" y="35" width="4" height="4" fill="#0a5c30" rx="0.5"/>' +
+    '<rect x="41" y="43" width="4" height="4" fill="#0a5c30" rx="0.5"/>' +
+    '<rect x="48" y="43" width="4" height="4" fill="#0a5c30" rx="0.5"/>' +
+    '<rect x="41" y="51" width="4" height="4" fill="#0a5c30" rx="0.5"/>' +
+    '<rect x="48" y="51" width="4" height="4" fill="#0a5c30" rx="0.5"/>' +
+    '<rect x="60" y="39" width="4" height="4" fill="#0a5c30" rx="0.5"/>' +
+    '<rect x="67" y="39" width="4" height="4" fill="#0a5c30" rx="0.5"/>' +
+    '<rect x="60" y="47" width="4" height="4" fill="#0a5c30" rx="0.5"/>' +
+    '<rect x="67" y="47" width="4" height="4" fill="#0a5c30" rx="0.5"/>' +
+    '<text x="42" y="76" text-anchor="middle" font-family="Arial Black,Impact,sans-serif" font-weight="900" font-size="11" fill="#fff" opacity="0.5" letter-spacing="0.5">GTB</text>' +
+    '</svg>'
+  );
 
   // ── CRUD operations ──
   const openNewBid = () => {
