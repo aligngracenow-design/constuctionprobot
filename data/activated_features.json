@@ -6,24 +6,24 @@
     },
     {
       "id": "bidding",
-      "enabled": false
+      "enabled": true
     },
     {
       "id": "project_mgmt",
-      "enabled": false
+      "enabled": true
     },
     {
       "id": "field_ops",
-      "enabled": false
+      "enabled": true
     },
     {
       "id": "accounting",
-      "enabled": false
+      "enabled": true
     },
     {
       "id": "client_comms",
       "name": "Client Communications Tools",
-      "enabled": false
+      "enabled": true
     },
     {
       "id": "marketing",

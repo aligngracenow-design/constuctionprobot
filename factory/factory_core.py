@@ -10,7 +10,7 @@ from collections import defaultdict
 
 #!/usr/bin/env python3
 """
-MURVIS COMMAND — AgentForce Factory Server
+ProBot Factory Server — AgentForce Factory Server
 The ultimate AI agent orchestration mission control.
 
 - MURVIS: master orchestrator (head, hands, brains)
