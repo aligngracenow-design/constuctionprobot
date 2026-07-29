@@ -114,9 +114,9 @@ def save_integration_keys(keys):
     with open(INTEGRATION_KEYS_FILE, 'w') as f:
         json.dump(keys, f, indent=2)
 
-HTML_FILE = os.path.join(DIR, 'murvis-command.html')
 # React SPA (ProBot frontend) — built via `cd frontend && npx vite build`
 APP_DIR = os.path.join(DIR, 'frontend', 'dist')
+HTML_FILE = os.path.join(APP_DIR, 'index.html')
 # Brain vault: persistent data dir, but fall back to the live box's existing
 # brain/tenants if present (never overwrite or move them).
 _BRAIN_LEGACY = os.path.join(DIR, '..', 'murvis-brain')
