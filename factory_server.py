@@ -3918,7 +3918,7 @@ Use their actual $ numbers throughout."""
                         'Content-Type': 'application/json',
                         'Authorization': f'Bearer {OR_KEY}',
                         'HTTP-Referer': 'https://agentforce.works',
-                        'X-Title': 'MURVIS COMMAND v3.0',
+                        'X-Title': 'ProBot Factory',
                     })
                 with urllib.request.urlopen(req, timeout=30) as r:
                     result = json.loads(r.read())
@@ -3967,7 +3967,7 @@ Use their actual $ numbers throughout."""
                             'Content-Type': 'application/json',
                             'Authorization': f'Bearer {OR_KEY}',
                             'HTTP-Referer': 'https://agentforce.works',
-                            'X-Title': 'MURVIS COMMAND v3.0',
+                            'X-Title': 'ProBot Factory',
                         })
                     
                     with urllib.request.urlopen(req, timeout=60) as r:
@@ -6412,8 +6412,8 @@ if __name__ == '__main__':
 
     print(f"""
 ╔══════════════════════════════════════════════════════════════╗
-║  MURVIS COMMAND v3.0 — AgentForce Factory                   ║
-║  The Ultimate AI Agent Orchestration Mission Control        ║
+║  ProBot Factory — Green Touch Builders Platform              ║
+║  Proposal Engine · Bid Comparison · Sub Management · AI     ║
 ╠══════════════════════════════════════════════════════════════╣
 ║  Port:        {PORT}                                        ║
 ║  Templates:   {len(AGENT_TEMPLATES)} agent types                              ║
