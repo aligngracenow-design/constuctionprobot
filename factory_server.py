@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
-MURVIS COMMAND — AgentForce Factory Server
-The ultimate AI agent orchestration mission control.
+ProBot Factory Server — AgentForce Core
+The ProBot construction management platform server.
 
 - MURVIS: master orchestrator (head, hands, brains)
 - Factory API: 1-click baby MURVIS creation (Hermes profiles)

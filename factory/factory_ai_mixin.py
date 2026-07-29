@@ -53,7 +53,7 @@ class AIMixin:
                         'Content-Type': 'application/json',
                         'Authorization': f'Bearer {OR_KEY}',
                         'HTTP-Referer': 'https://agentforce.works',
-                        'X-Title': 'MURVIS COMMAND v3.0',
+                        'X-Title': 'ProBot Factory',
                     })
                 with urllib.request.urlopen(req, timeout=30) as r:
                     result = json.loads(r.read())
@@ -101,7 +101,7 @@ class AIMixin:
                             'Content-Type': 'application/json',
                             'Authorization': f'Bearer {OR_KEY}',
                             'HTTP-Referer': 'https://agentforce.works',
-                            'X-Title': 'MURVIS COMMAND v3.0',
+                            'X-Title': 'ProBot Factory',
                         })
                     
                     with urllib.request.urlopen(req, timeout=60) as r:
