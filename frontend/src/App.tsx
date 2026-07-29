@@ -226,7 +226,7 @@ function HeroPage({ onStart, onDashboard, onProposals, onIntelligence, onSetting
 
       <div className="relative z-10 text-center max-w-2xl">
         <Badge variant="outline" className="mb-8 px-4 py-2 text-sm border-emerald-500/30 text-emerald-400 bg-emerald-500/5">
-          <Sparkles className="w-4 h-4 mr-2" />
+          <img src="/gtb-logo.jpg" alt="Green Touch Builders" className="w-12 h-8 object-contain mr-2" />
           The ProBot Method™
         </Badge>
 
