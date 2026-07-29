@@ -84,15 +84,37 @@ class SubFinder:
 
     def search(self, trade=None, zip_code=None, radius=50):
         """
-        Filter subs by trade (exact match on 'trade' field) and/or geography.
-        Geography: compare zip code prefixes (first 3 digits) for simple radius.
+        Filter subs by trade (flexible match) and/or geography.
+        Trade matching: compares first N chars where N = min(len(query), len(sub_trade)).
+        So 'Div 15 - Mechanical' matches 'Div 15 - Mechanical/Electrical/Plumbing (MEP)'.
+        Also tries prefix match on 'Div NN'.
         If no zip_code, return all subs for that trade.
         Return list sorted by rating (desc) then zip proximity (asc).
         """
         results = []
+        trade_q = trade.strip().lower() if trade else ''
+        # Extract division prefix (e.g. "Div 15" from any trade string)
+        div_prefix = ''
+        m = re.match(r'(div\s+\d+)', trade_q)
+        if m:
+            div_prefix = m.group(1)
+
         for sub in self.subs:
-            if trade and sub.get('trade') != trade:
-                continue
+            if trade:
+                sub_trade = sub.get('trade', '').lower().strip()
+                # Flexible match: prefix, contains, or first-N chars
+                match = False
+                # Exact division prefix matches (e.g. "div 15" in "div 15 - mechanical/electrical/plumbing (mep)")
+                if div_prefix and sub_trade.startswith(div_prefix):
+                    match = True
+                # Query is a prefix or subset of sub trade
+                elif sub_trade.startswith(trade_q) or trade_q.startswith(sub_trade):
+                    match = True
+                # Contains match (e.g. "mechanical" matches "Div 15 - Mechanical/Electrical/Plumbing (MEP)")
+                elif trade_q in sub_trade or sub_trade in trade_q:
+                    match = True
+                if not match:
+                    continue
             if zip_code and not self._zip_match(sub.get('zip', ''), zip_code, radius):
                 continue
             results.append(sub)
