@@ -6,7 +6,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Progress } from "@/components/ui/progress";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
-import { ArrowRight, ArrowLeft, Check, Sparkles, Save, LayoutDashboard, Mail, FileText, Brain, Key, ShieldCheck, GitCompare, Zap } from "lucide-react";
+import { ArrowRight, ArrowLeft, Check, Sparkles, Save, LayoutDashboard, Mail, FileText, Brain, Key, ShieldCheck, GitCompare, Zap, BookOpen } from "lucide-react";
 import CEODashboard from "./pages/CEODashboard";
 import ProposalEngine from "./pages/ProposalEngine";
 import CompanyIntelligence from "./pages/CompanyIntelligence";
@@ -15,6 +15,7 @@ import AccountabilityDashboard from "./pages/AccountabilityDashboard";
 import BidComparison from "./pages/BidComparison";
 import AgentAutomation from "./pages/AgentAutomation";
 import PlanReader from "./pages/PlanReader";
+import ProBotFlow from "./pages/ProBotFlow";
 
 /* ═══════════════════════════════════════════════════════════════
    STAGES & QUESTIONS — 7 stages, 34 questions
@@ -183,7 +184,7 @@ const AGENT_CATALOG = [
    APP
    ═══════════════════════════════════════════════════════════════ */
 export default function App() {
-  const [page, setPage] = useState<"hero" | "wizard" | "results" | "dashboard" | "proposals" | "intelligence" | "settings" | "accountability" | "bids" | "automation" | "planning">("hero");
+  const [page, setPage] = useState<"hero" | "wizard" | "results" | "dashboard" | "proposals" | "intelligence" | "settings" | "accountability" | "bids" | "automation" | "planning" | "flow">("hero");
   const [answers, setAnswers] = useState<Record<string, string>>({});
   const [savedId, setSavedId] = useState<string | null>(null);
 
@@ -195,7 +196,7 @@ export default function App() {
 
   return (
     <div className="min-h-screen bg-background">
-      {page === "hero" && <HeroPage onStart={() => setPage("wizard")} onDashboard={() => setPage("dashboard")} onProposals={() => setPage("proposals")} onIntelligence={() => setPage("intelligence")} onSettings={() => setPage("settings")} onAccountability={() => setPage("accountability")} onBids={() => setPage("bids")} onAutomation={() => setPage("automation")} onPlanning={() => setPage("planning")} />}
+      {page === "hero" && <HeroPage onStart={() => setPage("wizard")} onDashboard={() => setPage("dashboard")} onProposals={() => setPage("proposals")} onIntelligence={() => setPage("intelligence")} onSettings={() => setPage("settings")} onAccountability={() => setPage("accountability")} onBids={() => setPage("bids")} onAutomation={() => setPage("automation")} onPlanning={() => setPage("planning")} onFlow={() => setPage("flow")} />}
       {page === "dashboard" && <CEODashboard onBack={() => setPage("hero")} onAccountability={() => setPage("accountability")} onBidCompare={() => setPage("bids")} />}
       {page === "proposals" && <ProposalEngine onBack={() => setPage("hero")} onBidCompare={() => setPage("bids")} />}
       {page === "intelligence" && <CompanyIntelligence onBack={() => setPage("hero")} />}
@@ -204,6 +205,7 @@ export default function App() {
       {page === "bids" && <BidComparison onBack={() => setPage("hero")} />}
       {page === "automation" && <AgentAutomation onBack={() => setPage("hero")} />}
       {page === "planning" && <PlanReader onBack={() => setPage("hero")} onProposals={() => setPage("proposals")} />}
+      {page === "flow" && <ProBotFlow onStart={() => setPage("wizard")} onBack={() => setPage("hero")} />}
       {page === "wizard" && <BlueprintWizard onComplete={handleComplete} />}
       {page === "results" && <BlueprintResults answers={answers} savedId={savedId} setSavedId={setSavedId} onRestart={() => { setAnswers({}); setPage("hero"); }} />}
     </div>
@@ -213,7 +215,7 @@ export default function App() {
 /* ═══════════════════════════════════════════════════════════════
    HERO PAGE
    ═══════════════════════════════════════════════════════════════ */
-function HeroPage({ onStart, onDashboard, onProposals, onIntelligence, onSettings, onAccountability, onBids, onAutomation, onPlanning }: { onStart: () => void; onDashboard: () => void; onProposals: () => void; onIntelligence: () => void; onSettings: () => void; onAccountability: () => void; onBids: () => void; onAutomation: () => void; onPlanning: () => void }) {
+function HeroPage({ onStart, onDashboard, onProposals, onIntelligence, onSettings, onAccountability, onBids, onAutomation, onPlanning, onFlow }: { onStart: () => void; onDashboard: () => void; onProposals: () => void; onIntelligence: () => void; onSettings: () => void; onAccountability: () => void; onBids: () => void; onAutomation: () => void; onPlanning: () => void; onFlow: () => void }) {
   return (
     <div className="relative min-h-screen flex flex-col items-center justify-center px-4">
       {/* Background glow — responsive sizing so mobile doesn't overflow */}
@@ -273,6 +275,10 @@ function HeroPage({ onStart, onDashboard, onProposals, onIntelligence, onSetting
           <Button size="default" className="text-sm sm:text-lg px-4 sm:px-8 py-3 sm:py-6 border-zinc-700 hover:border-indigo-500/50 hover:text-indigo-400" variant="outline" onClick={onPlanning}>
             <FileText className="mr-2 w-4 h-4 sm:w-5 sm:h-5" />
             Plan Reader
+          </Button>
+          <Button size="default" className="text-sm sm:text-lg px-4 sm:px-8 py-3 sm:py-6 border-zinc-700 hover:border-emerald-500/50 hover:text-emerald-400" variant="outline" onClick={onFlow}>
+            <BookOpen className="mr-2 w-4 h-4 sm:w-5 sm:h-5" />
+            How It Works
           </Button>
         </div>
 

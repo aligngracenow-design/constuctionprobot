@@ -33,17 +33,29 @@ def _read_tunnel_url():
         pass
     return None
 
+# Determine which bot type is running: 'ai', 'worker', or 'full' (legacy standalone)
+BOT_TYPE = os.environ.get('PROBOT_BOT_TYPE', 'full')
+
 _cfg_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'bot_config.py')
 if os.path.exists(_cfg_path):
     _spec = importlib.util.spec_from_file_location('bot_config', _cfg_path)
     _cfg = importlib.util.module_from_spec(_spec)
     _spec.loader.exec_module(_cfg)
-    TOKEN = _cfg.TOKEN
+    if BOT_TYPE == 'ai':
+        TOKEN = getattr(_cfg, 'AI_TOKEN', '')
+        BOT_USERNAME = getattr(_cfg, 'AI_BOT_USERNAME', 'ProbotAiBot')
+    elif BOT_TYPE == 'worker':
+        TOKEN = getattr(_cfg, 'WORKER_TOKEN', '')
+        BOT_USERNAME = getattr(_cfg, 'WORKER_BOT_USERNAME', 'WorkerProbot')
+    else:
+        TOKEN = _cfg.TOKEN
+        BOT_USERNAME = getattr(_cfg, 'BOT_USERNAME', 'ConstructionProbot')
     FACTORY = getattr(_cfg, 'FACTORY', 'http://localhost:3100')
     TUNNEL = _read_tunnel_url() or getattr(_cfg, 'TUNNEL', '')
     OWNER_ID = getattr(_cfg, 'OWNER_ID', '')
 else:
     TOKEN = os.environ.get('TELEGRAM_BOT_KEY') or os.environ.get('TELEGRAM_BOT_TOKEN', '')
+    BOT_USERNAME = 'ConstructionProbot'
     FACTORY = os.environ.get('FACTORY_URL', 'http://localhost:3100')
     TUNNEL = _read_tunnel_url() or os.environ.get('TUNNEL_URL', '')
     OWNER_ID = os.environ.get('TELEGRAM_ID_NUMBER', '')
@@ -242,6 +254,7 @@ CMD_PERMISSIONS = {
     'today':         ROLE_SUB,
     'messages':      ROLE_SUB,
     'resolve':       ROLE_FOREMAN,  # foreman+ can resolve
+    'flow':          ROLE_SUB,
 }
 
 # In-memory user roles: {telegram_user_id: level}
@@ -2563,13 +2576,41 @@ async def cmd_resolve(update: Update, context: ContextTypes.DEFAULT_TYPE):
     else:
         await update.message.reply_text(f"❌ Could not resolve: {result.get('error','unknown error')}")
 
+# ── /flow ── ProBot Contracting Flow Guide ──
+async def cmd_flow(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    flow_text = (
+        "<b>ProBot Contracting Flow</b>\n\n"
+        "1️⃣ <b>New Lead</b> — /qualify \"project name\"\n"
+        "   Score the lead. ProBot evaluates budget, timeline, fit.\n\n"
+        "2️⃣ <b>Create Bid</b> — Proposal Engine page\n"
+        "   Fill in project details, client, budget, type.\n\n"
+        "3️⃣ <b>Build Proposal</b> — Select templates → Generate\n"
+        "   32-page professional proposal in one click.\n\n"
+        "4️⃣ <b>Send to Client</b> — Email from Generate tab\n"
+        "   Client reviews. You get notified.\n\n"
+        "5️⃣ <b>Award</b> — Mark as Awarded in Pipeline\n"
+        "   Client signs. Project is live.\n\n"
+        "6️⃣ <b>Build</b> — @WorkerProbot field commands\n"
+        "   /a add task · /punch track items · /rfi questions\n"
+        "   /clockin track time · /dailyreport end of day\n\n"
+        "7️⃣ <b>Close Out</b> — Final walkthrough + warranty\n"
+        "   Move to Past Projects. Done.\n\n"
+        "💡 <b>Tip:</b> Use @ProbotAiBot for office work, @WorkerProbot for the field."
+    )
+    if update.message:
+        await update.message.reply_text(flow_text, parse_mode='HTML')
+    elif update.callback_query:
+        await update.callback_query.message.reply_text(flow_text, parse_mode='HTML')
+
 # ═══════════════════════════════════════════════════════════════
 # MAIN
 # ═══════════════════════════════════════════════════════════════
 
 def main():
+    bot_label = BOT_USERNAME if BOT_TYPE != 'full' else 'ConstructionProbot'
     log.info("═══════════════════════════════════════════")
-    log.info("  ConstructionProBot — @ConstructionProbot  ")
+    log.info(f"  {bot_label} — @{bot_label}  ")
+    log.info(f"  Bot type: {BOT_TYPE}                   ")
     log.info("  RBAC: Enabled (4-tier role system)       ")
     log.info("═══════════════════════════════════════════")
     log.info(f"  Factory: {FACTORY}")
@@ -2591,72 +2632,91 @@ def main():
     
     app = Application.builder().token(TOKEN).build()
     
-    # Command handlers
-    app.add_handler(CommandHandler("start", cmd_start))
-    app.add_handler(CommandHandler("help", cmd_help))
-    app.add_handler(CommandHandler("setrole", cmd_setrole))
-    app.add_handler(CommandHandler("myrole", cmd_myrole))
-    app.add_handler(CommandHandler("projects", cmd_projects))
-    app.add_handler(CommandHandler("project", cmd_project))
-    app.add_handler(CommandHandler("addclient", cmd_addclient))
-    app.add_handler(CommandHandler("pipeline", cmd_pipeline))
-    app.add_handler(CommandHandler("proposals", cmd_proposals))
-    app.add_handler(CommandHandler("proposal", cmd_proposal))
-    app.add_handler(CommandHandler("workspaces", cmd_workspaces))
-    app.add_handler(CommandHandler("workspace", cmd_workspace))
-    app.add_handler(CommandHandler("portal", cmd_portal))
-    app.add_handler(CommandHandler("staff", cmd_staff))
-    app.add_handler(CommandHandler("portals", cmd_portals))
-    app.add_handler(CommandHandler("status", cmd_status))
-    app.add_handler(CommandHandler("team", cmd_team))
-    app.add_handler(CommandHandler("budget", cmd_budget))
-    app.add_handler(CommandHandler("experience", cmd_experience))
-    app.add_handler(CommandHandler("ask", cmd_ask))
-    app.add_handler(CommandHandler("voice", cmd_voice_help))
+    command_count = 0
     
-    # Portal bridge commands
-    app.add_handler(CommandHandler("today", cmd_today))
-    app.add_handler(CommandHandler("messages", cmd_messages))
-    app.add_handler(CommandHandler("resolve", cmd_resolve))
+    # ── Command handlers (varies by bot type) ──
+    if BOT_TYPE in ('full', 'ai'):
+        # ── Full / AI Bot: office, AI, exec, read-only ──
+        app.add_handler(CommandHandler("start", cmd_start))
+        app.add_handler(CommandHandler("help", cmd_help))
+        app.add_handler(CommandHandler("setrole", cmd_setrole))
+        app.add_handler(CommandHandler("myrole", cmd_myrole))
+        app.add_handler(CommandHandler("projects", cmd_projects))
+        app.add_handler(CommandHandler("project", cmd_project))
+        app.add_handler(CommandHandler("addclient", cmd_addclient))
+        app.add_handler(CommandHandler("pipeline", cmd_pipeline))
+        app.add_handler(CommandHandler("proposals", cmd_proposals))
+        app.add_handler(CommandHandler("proposal", cmd_proposal))
+        app.add_handler(CommandHandler("workspaces", cmd_workspaces))
+        app.add_handler(CommandHandler("workspace", cmd_workspace))
+        app.add_handler(CommandHandler("portal", cmd_portal))
+        app.add_handler(CommandHandler("staff", cmd_staff))
+        app.add_handler(CommandHandler("portals", cmd_portals))
+        app.add_handler(CommandHandler("status", cmd_status))
+        app.add_handler(CommandHandler("team", cmd_team))
+        app.add_handler(CommandHandler("budget", cmd_budget))
+        app.add_handler(CommandHandler("experience", cmd_experience))
+        app.add_handler(CommandHandler("ask", cmd_ask))
+        app.add_handler(CommandHandler("voice", cmd_voice_help))
+        
+        # Portal bridge commands
+        app.add_handler(CommandHandler("today", cmd_today))
+        app.add_handler(CommandHandler("messages", cmd_messages))
+        app.add_handler(CommandHandler("resolve", cmd_resolve))
+        
+        # Sub Finder commands
+        app.add_handler(CommandHandler("findsub", cmd_findsub))
+        app.add_handler(CommandHandler("vetsub", cmd_vetsub))
+        app.add_handler(CommandHandler("addsub", cmd_addsub_manual))
+        app.add_handler(CommandHandler("subs", cmd_subs))
+        app.add_handler(CommandHandler("whodoes", cmd_whodoes))
+        
+        # ── Exec/Owner + Info/Help commands ──
+        for cmd_name, (handler, min_role) in bot_exec_owner.COMMANDS.items():
+            app.add_handler(CommandHandler(cmd_name, handler))
+        
+        # ── Read-Only list commands (Everyone/Sub+) ──
+        for cmd_name, handler in bot_read_only.READ_ONLY_COMMANDS.items():
+            app.add_handler(CommandHandler(cmd_name, handler))
+        
+        # ── /remind from field ops (useful in office context too) ──
+        remind_entry = bot_field_ops.COMMANDS.get('remind')
+        if remind_entry:
+            app.add_handler(CommandHandler('remind', remind_entry[0]))
+            app.add_handler(CommandHandler('reminder', remind_entry[0]))
+        
+        command_count = 29 + len(bot_exec_owner.COMMANDS) + len(bot_read_only.READ_ONLY_COMMANDS) + 2
+        
+    elif BOT_TYPE == 'worker':
+        # ── Worker Bot: field ops + photo intel + minimal core ──
+        app.add_handler(CommandHandler("myrole", cmd_myrole))
+        app.add_handler(CommandHandler("today", cmd_today))
+        
+        # ── Field Ops commands (Foreman+) ──
+        for cmd_name, (handler, min_role) in bot_field_ops.COMMANDS.items():
+            app.add_handler(CommandHandler(cmd_name, handler))
+        
+        # ── Photo Intelligence commands ──
+        for cmd_name, (handler, min_role) in bot_photo_intel.COMMANDS.items():
+            app.add_handler(CommandHandler(cmd_name, handler))
+        
+        command_count = 2 + len(bot_field_ops.COMMANDS) + len(bot_photo_intel.COMMANDS)
     
-    # Sub Finder commands
-    app.add_handler(CommandHandler("findsub", cmd_findsub))
-    app.add_handler(CommandHandler("vetsub", cmd_vetsub))
-    app.add_handler(CommandHandler("addsub", cmd_addsub_manual))
-    app.add_handler(CommandHandler("subs", cmd_subs))
-    app.add_handler(CommandHandler("whodoes", cmd_whodoes))
-    
-    # ── Field Ops commands (Foreman+) ──
-    for cmd_name, (handler, min_role) in bot_field_ops.COMMANDS.items():
-        app.add_handler(CommandHandler(cmd_name, handler))
-    
-    # ── Read-Only list commands (Everyone/Sub+) ──
-    for cmd_name, handler in bot_read_only.READ_ONLY_COMMANDS.items():
-        app.add_handler(CommandHandler(cmd_name, handler))
-    
-    # ── Exec/Owner + Info/Help commands ──
-    for cmd_name, (handler, min_role) in bot_exec_owner.COMMANDS.items():
-        app.add_handler(CommandHandler(cmd_name, handler))
-    
-    # ── Photo Intelligence commands ──
-    for cmd_name, (handler, min_role) in bot_photo_intel.COMMANDS.items():
-        app.add_handler(CommandHandler(cmd_name, handler))
-    
-    # Voice notes
+    # ── Shared: voice notes, photos, text routing, inline callbacks ──
     app.add_handler(MessageHandler(filters.VOICE, handle_voice))
     app.add_handler(MessageHandler(filters.PHOTO, handle_photo))
     
-    # Plain text (AI routing)
-    app.add_handler(MessageHandler(filters.TEXT & ~filters.COMMAND, handle_text))
+    # Plain text (AI routing) — only for AI/full bot
+    if BOT_TYPE in ('full', 'ai'):
+        app.add_handler(MessageHandler(filters.TEXT & ~filters.COMMAND, handle_text))
     
     # Inline keyboard callbacks
     app.add_handler(CallbackQueryHandler(button_callback))
     
-    log.info("🏗️ Green Touch Platform Bot — MAXED OUT")
+    log.info(f"🏗️ {bot_label} — ProBot Platform")
     log.info(f"   Factory: {FACTORY}")
     log.info(f"   Tunnel: {TUNNEL}")
-    log.info(f"   Commands: 75+ commands (29 core + 17 field ops + 21 read-only + 25 exec/owner)")
-    log.info(f"   AI NLU + voice notes + inline keyboards")
+    log.info(f"   Commands: ~{command_count} registered for bot type '{BOT_TYPE}'")
     app.run_polling(drop_pending_updates=True)
 
 if __name__ == '__main__':
