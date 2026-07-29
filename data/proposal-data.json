@@ -1158,5 +1158,30 @@
         "is_poc": false
       }
     ]
-  }
+  },
+  "contracts": [
+    {
+      "project_id": "p1",
+      "trade": "Div 03 - Concrete",
+      "contractor": "Keystone Concrete",
+      "base_price": 78500,
+      "true_cost": 83210,
+      "scope_items": [
+        "Foundation",
+        "Flatwork",
+        "Retaining walls"
+      ],
+      "inclusions": [
+        "Materials",
+        "Labor",
+        "Equipment"
+      ],
+      "exclusions": [
+        "Permits",
+        "Engineering"
+      ],
+      "status": "awarded",
+      "created_at": "2026-07-29T13:06:40"
+    }
+  ]
 }

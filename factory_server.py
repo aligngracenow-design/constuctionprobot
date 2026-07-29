@@ -2966,6 +2966,12 @@ loadGallery();
             self.handle_captive_register()
         elif self.path == '/api/subs/add':
             self.handle_sub_add()
+        elif self.path == '/api/subs/bulk-import':
+            self.handle_subs_bulk_import()
+        elif self.path == '/api/subs/rate':
+            self.handle_sub_rate()
+        elif self.path == '/api/bids/winning-bid':
+            self.handle_winning_bid_to_proposal()
         elif self.path == '/api/integrations/keys':
             self.handle_integration_keys_save()
         elif self.path == '/api/audit':

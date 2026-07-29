@@ -54,9 +54,25 @@ class SubFinder:
         try:
             with open(self.subs_file, 'r') as f:
                 data = json.load(f)
-            return data.get('subs', [])
+            subs = data.get('subs', [])
+            for sub in subs:
+                self._ensure_performance_fields(sub)
+            return subs
         except (json.JSONDecodeError, IOError):
             return []
+
+    def _ensure_performance_fields(self, sub):
+        """Ensure a sub dict has all the new performance-related fields with defaults."""
+        defaults = {
+            'availability': 'available',
+            'jobs_completed': 0,
+            'on_time_pct': 100,
+            'budget_accuracy_pct': 100,
+            'avg_cost': 0.0,
+        }
+        for key, val in defaults.items():
+            sub.setdefault(key, val)
+        return sub
 
     def _save_subs(self, subs):
         """Write back to sub_directory.json."""
@@ -124,6 +140,11 @@ class SubFinder:
             'id': new_id, 'name': name, 'trade': trade, 'city': city,
             'state': state, 'zip': zip_code, 'phone': phone, 'email': email,
             'rating': rating, 'notes': notes,
+            'availability': 'available',
+            'jobs_completed': 0,
+            'on_time_pct': 100,
+            'budget_accuracy_pct': 100,
+            'avg_cost': 0.0,
         }
         subs = list(self.subs)
         subs.append(sub)
@@ -266,6 +287,237 @@ class SubFinder:
                 found.sort(key=lambda s: -s.get('rating', 0))
                 suggestions[trade_str] = found
         return suggestions
+
+    # ─── Bulk CSV Import ──────────────────────────────────────────────────
+
+    def bulk_import_csv(self, csv_text):
+        """
+        Parse CSV text (columns: name, trade, city, state, zip, phone, email, rating, notes).
+        Each row gets auto-ID sub-XXX. Returns {imported: N, errors: [{row, reason}], ...}.
+        Preserves existing subs — appends new ones, does not overwrite or deduplicate.
+        """
+        import csv
+        import io
+
+        reader = csv.DictReader(io.StringIO(csv_text))
+        result = {'imported': 0, 'errors': []}
+
+        # Find max existing ID number
+        max_num = 0
+        for s in self.subs:
+            m = re.match(r'sub-(\d+)', s.get('id', ''))
+            if m:
+                max_num = max(max_num, int(m.group(1)))
+
+        new_subs = list(self.subs)
+        for row_num, row in enumerate(reader, start=2):  # row 1 = header
+            try:
+                name = (row.get('name') or '').strip()
+                if not name:
+                    result['errors'].append({'row': row_num, 'reason': 'Missing name'})
+                    continue
+
+                trade = (row.get('trade') or '').strip()
+                if not trade:
+                    result['errors'].append({'row': row_num, 'reason': 'Missing trade'})
+                    continue
+
+                max_num += 1
+                new_id = f"sub-{max_num:03d}"
+
+                try:
+                    rating = float((row.get('rating') or '3').strip())
+                except ValueError:
+                    rating = 3.0
+
+                sub = {
+                    'id': new_id,
+                    'name': name,
+                    'trade': trade,
+                    'city': (row.get('city') or '').strip(),
+                    'state': (row.get('state') or '').strip(),
+                    'zip': (row.get('zip') or '').strip(),
+                    'phone': (row.get('phone') or '').strip(),
+                    'email': (row.get('email') or '').strip(),
+                    'rating': rating,
+                    'notes': (row.get('notes') or '').strip(),
+                    'availability': 'available',
+                    'jobs_completed': 0,
+                    'on_time_pct': 100,
+                    'budget_accuracy_pct': 100,
+                    'avg_cost': 0.0,
+                }
+                new_subs.append(sub)
+                result['imported'] += 1
+            except Exception as exc:
+                result['errors'].append({'row': row_num, 'reason': str(exc)})
+
+        self._save_subs(new_subs)
+        return result
+
+    # ─── Sub Performance Tracking ─────────────────────────────────────────
+
+    def update_performance(self, sub_id, jobs_completed, on_time_pct, budget_accuracy_pct, avg_cost):
+        """
+        Update a sub's performance metrics.
+        Validates ranges (on_time_pct, budget_accuracy_pct: 0-100).
+        Returns updated sub dict, or None if sub_id not found.
+        """
+        for sub in self.subs:
+            if sub.get('id') == sub_id:
+                sub['jobs_completed'] = max(0, int(jobs_completed))
+                sub['on_time_pct'] = max(0, min(100, float(on_time_pct)))
+                sub['budget_accuracy_pct'] = max(0, min(100, float(budget_accuracy_pct)))
+                sub['avg_cost'] = max(0.0, float(avg_cost))
+                self._save_subs(self.subs)
+                return sub
+        return None
+
+    # ─── Weighted Score Helper ────────────────────────────────────────────
+
+    @staticmethod
+    def _weighted_score(sub):
+        """Calculate weighted recommendation score for a sub (0-100 scale)."""
+        rating = sub.get('rating', 0)
+        on_time = sub.get('on_time_pct', 100)
+        budget_acc = sub.get('budget_accuracy_pct', 100)
+        avg_cost = float(sub.get('avg_cost', 0))
+        avail = sub.get('availability', 'available')
+
+        avail_score = 1.0 if avail == 'available' else (0.5 if avail == 'committed' else 0.0)
+        cost_factor = 1.0 - (avg_cost / 100000.0)
+        cost_factor = max(0.0, min(1.0, cost_factor))
+
+        score = (
+            rating * 0.3 +
+            (on_time / 100.0) * 0.25 +
+            (budget_acc / 100.0) * 0.2 +
+            cost_factor * 0.15 +
+            avail_score * 0.1
+        ) * 100.0  # Scale to 0-100
+
+        return score, {
+            'rating_score': round(rating * 0.3 * 100.0, 2),
+            'on_time_score': round((on_time / 100.0) * 0.25 * 100.0, 2),
+            'budget_accuracy_score': round((budget_acc / 100.0) * 0.2 * 100.0, 2),
+            'cost_score': round(cost_factor * 0.15 * 100.0, 2),
+            'availability_score': round(avail_score * 0.1 * 100.0, 2),
+        }
+
+    # ─── Availability Search ──────────────────────────────────────────────
+
+    def search_available(self, trade, zip_code=None):
+        """
+        Search for subs by trade where availability='available'.
+        Sorted by weighted score descending.
+        """
+        results = []
+        for sub in self.subs:
+            if sub.get('trade') != trade:
+                continue
+            if sub.get('availability') != 'available':
+                continue
+            if zip_code and not self._zip_match(sub.get('zip', ''), zip_code, radius=50):
+                continue
+            score, _ = self._weighted_score(sub)
+            results.append((score, sub))
+
+        results.sort(key=lambda x: -x[0])
+        return [sub for _, sub in results]
+
+    # ─── Weighted Recommendation ──────────────────────────────────────────
+
+    def recommend_subs(self, project, trade, store=None):
+        """
+        Recommend subs for a given trade, sorted by weighted score.
+        Returns top 5 subs with score breakdowns.
+        """
+        candidates = []
+        for sub in self.subs:
+            if sub.get('trade') != trade:
+                continue
+            score, breakdown = self._weighted_score(sub)
+            candidates.append((score, sub, breakdown))
+
+        candidates.sort(key=lambda x: -x[0])
+        top5 = candidates[:5]
+
+        return [
+            {
+                'id': sub['id'],
+                'name': sub['name'],
+                'trade': sub['trade'],
+                'rating': sub.get('rating', 0),
+                'availability': sub.get('availability', 'available'),
+                'total_score': round(score, 2),
+                'score_breakdown': breakdown,
+            }
+            for score, sub, breakdown in top5
+        ]
+
+    # ─── Get Performance Stats ────────────────────────────────────────────
+
+    def get_performance_stats(self, sub_id):
+        """
+        Return performance statistics for a sub.
+        Returns dict with total_jobs, avg_rating, on_time_rate, budget_accuracy,
+        last_used, trade, cost_trend, or None if sub not found.
+        """
+        for sub in self.subs:
+            if sub.get('id') == sub_id:
+                return {
+                    'total_jobs': sub.get('jobs_completed', 0),
+                    'avg_rating': sub.get('rating', 0),
+                    'on_time_rate': sub.get('on_time_pct', 100),
+                    'budget_accuracy': sub.get('budget_accuracy_pct', 100),
+                    'last_used': None,
+                    'trade': sub.get('trade', ''),
+                    'cost_trend': float(sub.get('avg_cost', 0)),
+                }
+        return None
+
+    # ─── Rate After Job ───────────────────────────────────────────────────
+
+    def rate_after_job(self, sub_id, new_rating, completed_on_time, within_budget):
+        """
+        Update a sub's metrics after a completed job.
+        - Rating: moving average (weight new = 1/(jobs_completed+1) * 0.3 + existing * 0.7)
+        - jobs_completed incremented by 1
+        - on_time_pct: updated rolling average
+        - budget_accuracy_pct: updated rolling average
+        Returns updated sub dict, or None if sub not found.
+        """
+        for sub in self.subs:
+            if sub.get('id') == sub_id:
+                prev_jobs = max(0, int(sub.get('jobs_completed', 0)))
+                prev_rating = float(sub.get('rating', 0))
+                prev_on_time = float(sub.get('on_time_pct', 100))
+                prev_budget = float(sub.get('budget_accuracy_pct', 100))
+
+                # Moving average for rating (weighted 70/30 blend of old avg vs new rating)
+                if prev_jobs > 0:
+                    new_rating_val = prev_rating * 0.7 + float(new_rating) * 0.3
+                else:
+                    new_rating_val = float(new_rating)
+
+                sub['rating'] = round(new_rating_val, 2)
+                sub['jobs_completed'] = prev_jobs + 1
+
+                # Rolling average for on_time_pct
+                on_time_val = 100.0 if completed_on_time else 0.0
+                sub['on_time_pct'] = round(
+                    (prev_on_time * prev_jobs + on_time_val) / (prev_jobs + 1), 1
+                )
+
+                # Rolling average for budget_accuracy_pct
+                budget_val = 100.0 if within_budget else 0.0
+                sub['budget_accuracy_pct'] = round(
+                    (prev_budget * prev_jobs + budget_val) / (prev_jobs + 1), 1
+                )
+
+                self._save_subs(self.subs)
+                return sub
+        return None
 
 
 # ─── CLI Test Block ───────────────────────────────────────────────────────────

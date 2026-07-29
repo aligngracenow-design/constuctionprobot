@@ -6,9 +6,12 @@ import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import {
+  Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription,
+} from "@/components/ui/dialog";
+import {
   ArrowLeft, GitCompare, Upload, CheckCircle2, X, AlertTriangle,
-  TrendingDown, Building2, MapPin, DollarSign, Send, RefreshCw,
-  Check, ShieldCheck, Clock, Download
+  TrendingDown, Building2, MapPin, Send, RefreshCw,
+  Check, ShieldCheck, Clock, Download, FileText, Plus, Star, Users,
 } from "lucide-react";
 
 const CSI_DIVISIONS = [
@@ -32,6 +35,17 @@ const CSI_DIVISIONS = [
 
 const fmtMoney = (n: number) => `$${(n || 0).toLocaleString("en-US", { maximumFractionDigits: 0 })}`;
 
+const StarRating = ({ rating }: { rating: number }) => {
+  const stars = Math.round(rating || 0);
+  return (
+    <span className="flex items-center gap-0.5">
+      {[1, 2, 3, 4, 5].map(s => (
+        <Star key={s} className={`w-3 h-3 ${s <= stars ? "text-amber-400 fill-amber-400" : "text-zinc-600"}`} />
+      ))}
+    </span>
+  );
+};
+
 export default function BidComparison({ onBack }: { onBack: () => void }) {
   const [selectedProject, setSelectedProject] = useState("Peterson Restaurant");
   const [bids, setBids] = useState<any[]>([]);
@@ -39,7 +53,6 @@ export default function BidComparison({ onBack }: { onBack: () => void }) {
   const [csiTracker, setCsiTracker] = useState<any[]>([]);
   const [captives, setCaptives] = useState<any[]>([]);
   const [uploading, setUploading] = useState(false);
-  const [loading, setLoading] = useState(false);
   const [selectedTrade, setSelectedTrade] = useState("Div 15 - Mechanical / Electrical / Plumbing (MEP)");
   const [showContract, setShowContract] = useState(false);
   const [contractData, setContractData] = useState<any>(null);
@@ -52,10 +65,30 @@ export default function BidComparison({ onBack }: { onBack: () => void }) {
   const [uploadForm, setUploadForm] = useState({ trade: "Div 03 - Concrete", contractor: "", contractorLocation: "", rawText: "" });
   const [message, setMessage] = useState("");
 
+  // Sub Directory state
+  const [subDirectory, setSubDirectory] = useState<any[]>([]);
+  const [subDirSearch, setSubDirSearch] = useState("");
+  const [subDirLoading, setSubDirLoading] = useState(false);
+  const [showSubDir, setShowSubDir] = useState(false);
+
+  // Bulk Import state
+  const [showBulkImport, setShowBulkImport] = useState(false);
+  const [csvText, setCsvText] = useState("");
+  const [importResults, setImportResults] = useState<{ ok: boolean; imported: number; errors: any[] } | null>(null);
+  const [importing, setImporting] = useState(false);
+
+  // Proposal state
+  const [showProposalSuccess, setShowProposalSuccess] = useState(false);
+  const [proposalContract, setProposalContract] = useState<any>(null);
+
+  // Recommended Subs state
+  const [recommendedSubs, setRecommendedSubs] = useState<any[]>([]);
+  const [recSubsLoading, setRecSubsLoading] = useState(false);
+  const [showRecommended, setShowRecommended] = useState(false);
+
   const projectEncoded = encodeURIComponent(selectedProject);
 
   const fetchAll = useCallback(async () => {
-    setLoading(true);
     try {
       const [bidsRes, csiRes, capRes, reqRes] = await Promise.all([
         fetch(`/api/bids/${projectEncoded}`).then(r => r.json()),
@@ -68,7 +101,6 @@ export default function BidComparison({ onBack }: { onBack: () => void }) {
       setCaptives(capRes || []);
       setBidRequests(reqRes || []);
     } catch { /* server may be starting */ }
-    setLoading(false);
   }, [projectEncoded]);
 
   const fetchComparison = useCallback(async () => {
@@ -182,6 +214,96 @@ export default function BidComparison({ onBack }: { onBack: () => void }) {
 
   useEffect(() => { if (showSubFinder) fetchCoverage(); }, [showSubFinder, projectEncoded]);
 
+  // --- Sub Directory handlers ---
+  const handleSubDirSearch = async (trade?: string) => {
+    setSubDirLoading(true);
+    try {
+      const res = await fetch(`/api/subs/search?trade=${encodeURIComponent(trade || selectedTrade)}`);
+      const data = await res.json();
+      setSubDirectory(data || []);
+    } catch { setSubDirectory([]); }
+    setSubDirLoading(false);
+  };
+
+  // --- Bulk Import handlers ---
+  const handleBulkImport = async () => {
+    setImporting(true);
+    setImportResults(null);
+    try {
+      const res = await fetch(`/api/subs/bulk-import`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ csv_text: csvText }),
+      });
+      const data = await res.json();
+      setImportResults(data);
+      if (data.ok) {
+        setMessage(`Imported ${data.imported} subs, ${(data.errors || []).length} errors`);
+        handleSubDirSearch();
+      } else {
+        setMessage(`Import failed: ${data.error || "Unknown error"}`);
+      }
+    } catch { setMessage("Bulk import failed — server may be restarting"); }
+    setImporting(false);
+    setTimeout(() => setMessage(""), 6000);
+  };
+
+  // --- Add to Proposal handler ---
+  const handleAddToProposal = async () => {
+    try {
+      const bestBid = bids.find(b => b.contractor === bestDeal && b.trade === selectedTrade);
+      const payload = {
+        project_id: selectedProject,
+        trade: selectedTrade,
+        contractor_name: bestDeal || "",
+        base_price: bestBid?.base_price || 0,
+        true_cost: bestBid?.true_cost || bestBid?.base_price || 0,
+        scope_items: scopeItems,
+        inclusions: bestBid?.inclusions || [],
+        exclusions: bestBid?.exclusions || [],
+      };
+      const res = await fetch(`/api/bids/winning-bid`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      const data = await res.json();
+      setProposalContract(data.contract || data);
+      setShowProposalSuccess(true);
+      setMessage(`✅ Contract added to proposal! ${data.contract?.summary ? `— ${data.contract.summary}` : ""}`);
+    } catch { setMessage("Failed to add to proposal"); }
+    setTimeout(() => setMessage(""), 5000);
+  };
+
+  // --- Recommended Subs handlers ---
+  const handleFetchRecommendedSubs = async () => {
+    setRecSubsLoading(true);
+    try {
+      const res = await fetch(`/api/subs/search?trade=${encodeURIComponent(selectedTrade)}`);
+      const data = await res.json();
+      const sorted = (data || []).sort((a: any, b: any) => (b.rating || 0) - (a.rating || 0));
+      setRecommendedSubs(sorted);
+      setShowRecommended(true);
+    } catch { setRecommendedSubs([]); }
+    setRecSubsLoading(false);
+  };
+
+  const handleSendBidRequestToSub = async (subId: string) => {
+    try {
+      const res = await fetch(`/api/bids/request`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ sub_ids: [subId], project: selectedProject, trade: selectedTrade }),
+      });
+      const data = await res.json();
+      if (data.sent) {
+        setMessage(`Bid request sent to 1 sub!`);
+        fetchAll();
+      }
+    } catch { setMessage("Failed to send bid request"); }
+    setTimeout(() => setMessage(""), 4000);
+  };
+
   // Filter bids for selected trade
   const tradeBids = comparison?.bids || bids.filter(b => b.trade === selectedTrade);
   const bestDeal = comparison?.best_deal;
@@ -196,6 +318,13 @@ export default function BidComparison({ onBack }: { onBack: () => void }) {
     if (status === "partial") return "border-amber-500/30 bg-amber-500/5 text-amber-400";
     return "border-red-500/30 bg-red-500/5 text-red-400";
   };
+
+  // Filter sub directory by search
+  const filteredSubDir = subDirectory.filter(s => {
+    if (!subDirSearch) return true;
+    const q = subDirSearch.toLowerCase();
+    return (s.name || "").toLowerCase().includes(q) || (s.trade || "").toLowerCase().includes(q);
+  });
 
   return (
     <div className="min-h-screen bg-background p-4 sm:p-6 lg:p-8">
@@ -304,7 +433,19 @@ export default function BidComparison({ onBack }: { onBack: () => void }) {
               const anomaly = anomalyFlags.find((a: any) => a.bid === bid.contractor);
               return (
                 <Card key={i} className={`border-zinc-800 ${isBest ? "border-2 border-emerald-500/50" : ""}`}>
-                  {isBest && <div className="bg-emerald-500/10 px-3 py-1"><Badge className="bg-emerald-500 text-emerald-950 font-bold">BEST DEAL</Badge></div>}
+                  {isBest && (
+                    <div className="bg-emerald-500/10 px-3 py-1 flex items-center justify-between">
+                      <Badge className="bg-emerald-500 text-emerald-950 font-bold">BEST DEAL</Badge>
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        className="text-xs text-emerald-400 hover:text-emerald-300 hover:bg-emerald-500/10 h-7 px-2"
+                        onClick={handleAddToProposal}
+                      >
+                        <FileText className="w-3 h-3 mr-1" />Add to Proposal
+                      </Button>
+                    </div>
+                  )}
                   <CardContent className="pt-4">
                     <div className="flex items-start justify-between mb-2">
                       <div>
@@ -474,6 +615,122 @@ export default function BidComparison({ onBack }: { onBack: () => void }) {
         </CardContent>
       </Card>
 
+      {/* Sub Directory Section */}
+      <Card className="mb-6 border-zinc-800">
+        <CardHeader>
+          <CardTitle className="text-sm flex items-center gap-2"><Users className="w-4 h-4 text-blue-400" />Sub Directory</CardTitle>
+          <CardDescription>Browse all subcontractors in the directory — searchable, filterable, bulk import</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <div className="flex items-center gap-3 mb-4">
+            <Button variant="outline" size="sm" onClick={() => { setShowSubDir(!showSubDir); if (!showSubDir) handleSubDirSearch(); }}>
+              {showSubDir ? "Hide" : "Show"} Directory
+            </Button>
+            <Input
+              placeholder="Search by name or trade..."
+              value={subDirSearch}
+              onChange={e => setSubDirSearch(e.target.value)}
+              className="max-w-xs"
+            />
+            <Dialog open={showBulkImport} onOpenChange={(open) => { setShowBulkImport(open); if (!open) { setCsvText(""); setImportResults(null); } }}>
+                <Button variant="outline" size="sm" className="border-indigo-500/30 text-indigo-400 hover:bg-indigo-500/10" onClick={() => setShowBulkImport(true)}>
+                  <Plus className="w-4 h-4 mr-1" />Bulk Import
+                </Button>
+              <DialogContent className="sm:max-w-lg">
+                <DialogHeader>
+                  <DialogTitle>Bulk Import Subs</DialogTitle>
+                  <DialogDescription>
+                    Paste CSV data with columns: name, trade, city, state, zip, phone, email, rating, notes
+                  </DialogDescription>
+                </DialogHeader>
+                <div className="space-y-4">
+                  <Textarea
+                    rows={10}
+                    value={csvText}
+                    onChange={e => setCsvText(e.target.value)}
+                    placeholder={`name,trade,city,state,zip,phone,email,rating,notes\nABC Electric,Div 08 - Openings,New York,NY,10001,212-555-0101,abc@test.com,4.5,Great sub`}
+                    className="font-mono text-xs"
+                  />
+                  <Button
+                    onClick={handleBulkImport}
+                    disabled={importing || !csvText.trim()}
+                    className="bg-indigo-500 hover:bg-indigo-400 text-white"
+                  >
+                    {importing ? <RefreshCw className="w-4 h-4 mr-2 animate-spin" /> : <Upload className="w-4 h-4 mr-2" />}
+                    {importing ? "Importing..." : "Import"}
+                  </Button>
+                  {importResults && (
+                    <div className={`p-3 rounded-lg border text-sm ${importResults.ok ? "border-emerald-500/30 bg-emerald-500/5 text-emerald-400" : "border-red-500/30 bg-red-500/5 text-red-400"}`}>
+                      <p className="font-semibold">
+                        {importResults.ok
+                          ? `✅ ${importResults.imported} sub(s) imported successfully`
+                          : `❌ Import failed`}
+                      </p>
+                      {importResults.errors && importResults.errors.length > 0 && (
+                        <div className="mt-2 text-xs space-y-1 max-h-32 overflow-y-auto">
+                          {importResults.errors.map((e: any, idx: number) => (
+                            <p key={idx}>• {typeof e === "string" ? e : JSON.stringify(e)}</p>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  )}
+                </div>
+              </DialogContent>
+            </Dialog>
+          </div>
+
+          {showSubDir && (
+            <>
+              {subDirLoading ? (
+                <p className="text-xs text-muted-foreground">Loading directory...</p>
+              ) : filteredSubDir.length > 0 ? (
+                <div className="overflow-x-auto">
+                  <table className="w-full text-xs">
+                    <thead>
+                      <tr className="border-b border-zinc-800">
+                        <th className="text-left p-2 text-muted-foreground">Name</th>
+                        <th className="text-left p-2 text-muted-foreground">Trade</th>
+                        <th className="text-left p-2 text-muted-foreground">City</th>
+                        <th className="text-center p-2 text-muted-foreground">Rating</th>
+                        <th className="text-center p-2 text-muted-foreground">Availability</th>
+                        <th className="text-center p-2 text-muted-foreground">Jobs</th>
+                        <th className="text-center p-2 text-muted-foreground">On-Time %</th>
+                        <th className="text-center p-2 text-muted-foreground">Budget Acc.</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {filteredSubDir.map((sub, i) => (
+                        <tr key={i} className="border-b border-zinc-800/50 hover:bg-zinc-800/30">
+                          <td className="p-2 font-semibold">{sub.name || "—"}</td>
+                          <td className="p-2 text-muted-foreground">{sub.trade || "—"}</td>
+                          <td className="p-2 text-muted-foreground">{sub.city || "—"}</td>
+                          <td className="p-2 text-center"><StarRating rating={sub.rating || 0} /></td>
+                          <td className="p-2 text-center">
+                            <Badge className={
+                              sub.availability === "available" ? "bg-emerald-500/20 text-emerald-400" :
+                              sub.availability === "limited" ? "bg-amber-500/20 text-amber-400" :
+                              "bg-red-500/20 text-red-400"
+                            }>
+                              {sub.availability || "unknown"}
+                            </Badge>
+                          </td>
+                          <td className="p-2 text-center">{sub.jobs_completed ?? "—"}</td>
+                          <td className="p-2 text-center">{sub.on_time_pct != null ? `${sub.on_time_pct}%` : "—"}</td>
+                          <td className="p-2 text-center">{sub.budget_accuracy_pct != null ? `${sub.budget_accuracy_pct}%` : "—"}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              ) : (
+                <p className="text-xs text-muted-foreground">No subs found. Click "Show Directory" to load.</p>
+              )}
+            </>
+          )}
+        </CardContent>
+      </Card>
+
       {/* Bid Request Tracking */}
       {bidRequests.length > 0 && (
         <Card className="mb-6 border-zinc-800">
@@ -504,7 +761,7 @@ export default function BidComparison({ onBack }: { onBack: () => void }) {
         </Card>
       )}
 
-      {/* Contract Generation */}
+      {/* Contract Generation — Enhanced Preview */}
       <Card className="mb-6 border-zinc-800">
         <CardHeader><CardTitle className="text-sm flex items-center gap-2"><GitCompare className="w-4 h-4 text-emerald-400" />Contract Generation</CardTitle></CardHeader>
         <CardContent>
@@ -512,34 +769,221 @@ export default function BidComparison({ onBack }: { onBack: () => void }) {
             <GitCompare className="w-4 h-4 mr-2" />Generate Contract
           </Button>
           {showContract && contractData && (
-            <div className="mt-4 p-4 rounded-lg border border-emerald-500/30 bg-emerald-500/5 space-y-3">
-              <div>
-                <p className="text-xs text-muted-foreground">Recommended Award</p>
-                <p className="text-xl font-bold text-emerald-400">{contractData.recommended_award || "N/A"}</p>
+            <div className="mt-4 p-4 rounded-lg border border-emerald-500/30 bg-emerald-500/5 space-y-4">
+              {/* Contract Header */}
+              <div className="border-b border-emerald-500/20 pb-3">
+                <h3 className="text-lg font-bold text-emerald-400 mb-2">📋 Contract Preview</h3>
+                <div className="grid grid-cols-2 gap-2 text-sm">
+                  <div><span className="text-muted-foreground">Project:</span> <span className="font-semibold">{selectedProject}</span></div>
+                  <div><span className="text-muted-foreground">Contractor:</span> <span className="font-semibold">{contractData.recommended_award || "N/A"}</span></div>
+                  <div><span className="text-muted-foreground">Trade:</span> <span className="font-semibold">{selectedTrade}</span></div>
+                  <div><span className="text-muted-foreground">Date:</span> <span className="font-semibold">{new Date().toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" })}</span></div>
+                </div>
               </div>
-              <div>
-                <p className="text-xs text-muted-foreground">NTP Price</p>
-                <p className="text-2xl font-bold text-emerald-400">{fmtMoney(contractData.ntp_price || 0)}</p>
+
+              {/* Price Breakdown */}
+              <div className="border-b border-emerald-500/20 pb-3">
+                <p className="text-xs font-semibold text-emerald-400 mb-2">💰 Price Breakdown</p>
+                <div className="space-y-1 text-sm">
+                  <div className="flex justify-between"><span className="text-muted-foreground">Base Price</span><span>{fmtMoney(contractData.base_price || contractData.ntp_price || 0)}</span></div>
+                  <div className="flex justify-between"><span className="text-muted-foreground">Transport / Freight</span><span>{fmtMoney(contractData.transport_cost || Math.round((contractData.ntp_price || 0) * 0.05))}</span></div>
+                  <div className="flex justify-between"><span className="text-muted-foreground">Tax</span><span>{fmtMoney(contractData.tax || Math.round((contractData.ntp_price || 0) * 0.08))}</span></div>
+                  <div className="flex justify-between border-t border-emerald-500/20 pt-1"><span className="font-semibold">True Cost</span><span className="text-lg font-bold text-emerald-400">{fmtMoney(contractData.ntp_price || 0)}</span></div>
+                </div>
               </div>
+
+              {/* Scope Items Checklist */}
+              {contractData.scope_items?.length > 0 && (
+                <div className="border-b border-emerald-500/20 pb-3">
+                  <p className="text-xs font-semibold text-emerald-400 mb-2">📋 Scope Items</p>
+                  <div className="space-y-1">
+                    {contractData.scope_items.map((item: string, i: number) => (
+                      <div key={i} className="flex items-start gap-2 text-xs">
+                        <CheckCircle2 className="w-3 h-3 text-emerald-400 mt-0.5 shrink-0" />
+                        <span>{item}</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {/* Inclusions */}
+              {contractData.inclusions?.length > 0 && (
+                <div className="border-b border-emerald-500/20 pb-3">
+                  <p className="text-xs font-semibold text-emerald-400 mb-1">✅ Inclusions</p>
+                  <div className="space-y-1">
+                    {contractData.inclusions.map((inc: string, i: number) => (
+                      <div key={i} className="flex items-start gap-1 text-xs text-muted-foreground"><CheckCircle2 className="w-3 h-3 text-emerald-400 mt-0.5 shrink-0" />{inc}</div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {/* Exclusions */}
+              {contractData.exclusions?.length > 0 && (
+                <div className="border-b border-emerald-500/20 pb-3">
+                  <p className="text-xs font-semibold text-red-400 mb-1">❌ Exclusions</p>
+                  <div className="space-y-1">
+                    {contractData.exclusions.map((exc: string, i: number) => (
+                      <div key={i} className="flex items-start gap-1 text-xs text-muted-foreground"><X className="w-3 h-3 text-red-400 mt-0.5 shrink-0" />{exc}</div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {/* GC Buys */}
               {contractData.gc_buys?.length > 0 && (
-                <div>
-                  <p className="text-xs font-semibold">GC Buys (purchase directly to avoid markup):</p>
-                  <ul className="text-xs text-muted-foreground">{contractData.gc_buys.map((g: string, i: number) => <li key={i}>• {g}</li>)}</ul>
+                <div className="border-b border-emerald-500/20 pb-3">
+                  <p className="text-xs font-semibold text-amber-400 mb-1">🏗️ GC Buys (purchase directly to avoid markup)</p>
+                  <ul className="text-xs text-muted-foreground space-y-1">
+                    {contractData.gc_buys.map((g: string, i: number) => <li key={i}>• {g}</li>)}
+                  </ul>
                 </div>
               )}
+
+              {/* Allowances */}
               {contractData.allowances?.length > 0 && (
-                <div>
-                  <p className="text-xs font-semibold">Allowances:</p>
-                  {contractData.allowances.map((a: any, i: number) => <p key={i} className="text-xs text-muted-foreground">• {a.item}: {fmtMoney(a.amount)} {a.not_to_exceed ? "(not-to-exceed)" : ""}</p>)}
+                <div className="border-b border-emerald-500/20 pb-3">
+                  <p className="text-xs font-semibold text-amber-400 mb-1">💰 Allowances</p>
+                  <div className="space-y-1">
+                    {contractData.allowances.map((a: any, i: number) => (
+                      <p key={i} className="text-xs text-muted-foreground">• {a.item || a.name}: {fmtMoney(a.amount)} {a.not_to_exceed ? "(not-to-exceed)" : ""}</p>
+                    ))}
+                  </div>
                 </div>
               )}
-              <Button size="sm" variant="outline" onClick={() => navigator.clipboard.writeText(JSON.stringify(contractData, null, 2))}>
-                Copy JSON
-              </Button>
+
+              {/* Action Buttons */}
+              <div className="flex flex-wrap gap-2 pt-1">
+                <Button
+                  size="sm"
+                  variant="outline"
+                  className="border-emerald-500/30 text-emerald-400 hover:bg-emerald-500/10"
+                  onClick={() => {
+                    const blob = new Blob([JSON.stringify(contractData, null, 2)], { type: "application/json" });
+                    const url = URL.createObjectURL(blob);
+                    const a = document.createElement("a");
+                    a.href = url;
+                    a.download = `contract-${selectedProject.replace(/[^a-zA-Z0-9]/g, "-")}.json`;
+                    a.click();
+                    URL.revokeObjectURL(url);
+                  }}
+                >
+                  <Download className="w-4 h-4 mr-1" />Download Contract (JSON)
+                </Button>
+                <Button
+                  size="sm"
+                  className="bg-emerald-500 hover:bg-emerald-400 text-emerald-950 font-semibold"
+                  onClick={handleAddToProposal}
+                >
+                  <FileText className="w-4 h-4 mr-1" />Add to Proposal
+                </Button>
+              </div>
             </div>
           )}
         </CardContent>
       </Card>
+
+      {/* Proposal Success Toast */}
+      <Dialog open={showProposalSuccess} onOpenChange={setShowProposalSuccess}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2 text-emerald-400">
+              <CheckCircle2 className="w-5 h-5" /> Proposal Added Successfully
+            </DialogTitle>
+          </DialogHeader>
+          {proposalContract && (
+            <div className="space-y-3 text-sm">
+              <div className="p-3 rounded-lg border border-emerald-500/30 bg-emerald-500/5">
+                <p className="font-semibold text-emerald-400">Contract Summary</p>
+                <p className="text-muted-foreground mt-1">{proposalContract.summary || JSON.stringify(proposalContract).slice(0, 200)}</p>
+              </div>
+              {proposalContract.contractor_name && (
+                <div className="grid grid-cols-2 gap-2">
+                  <div><span className="text-muted-foreground">Contractor:</span> <span className="font-semibold">{proposalContract.contractor_name}</span></div>
+                  <div><span className="text-muted-foreground">Trade:</span> <span className="font-semibold">{proposalContract.trade || selectedTrade}</span></div>
+                  <div><span className="text-muted-foreground">Base Price:</span> <span className="font-semibold">{fmtMoney(proposalContract.base_price || 0)}</span></div>
+                  <div><span className="text-muted-foreground">True Cost:</span> <span className="font-semibold text-emerald-400">{fmtMoney(proposalContract.true_cost || 0)}</span></div>
+                </div>
+              )}
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
+
+      {/* Sub Recommendation Panel */}
+      {comparison && tradeBids.length > 0 && (
+        <Card className="mb-6 border-zinc-800">
+          <CardHeader>
+            <CardTitle className="text-sm flex items-center gap-2"><Star className="w-4 h-4 text-amber-400" />Recommended Subs for {selectedTrade}</CardTitle>
+            <CardDescription>Top-rated subcontractors for this trade — sorted by rating and performance</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => { if (!showRecommended) handleFetchRecommendedSubs(); else setShowRecommended(!showRecommended); }}
+              className="mb-3"
+            >
+              {showRecommended ? "Hide" : "Show"} Recommended Subs
+            </Button>
+            {showRecommended && (
+              <>
+                {recSubsLoading ? (
+                  <p className="text-xs text-muted-foreground">Loading recommendations...</p>
+                ) : recommendedSubs.length > 0 ? (
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                    {recommendedSubs.map((sub, i) => (
+                      <div key={i} className="p-3 rounded-lg border border-zinc-800 hover:border-amber-500/30 transition">
+                        <div className="flex items-start justify-between mb-2">
+                          <div>
+                            <p className="font-semibold text-sm">{sub.name}</p>
+                            <p className="text-xs text-muted-foreground">{sub.city}, {sub.state}</p>
+                          </div>
+                          <StarRating rating={sub.rating || 0} />
+                        </div>
+                        <div className="grid grid-cols-3 gap-1 text-xs mb-2">
+                          <div className="text-center">
+                            <p className="text-muted-foreground">Jobs</p>
+                            <p className="font-semibold">{sub.jobs_completed ?? "—"}</p>
+                          </div>
+                          <div className="text-center">
+                            <p className="text-muted-foreground">On-Time</p>
+                            <p className="font-semibold text-emerald-400">{sub.on_time_pct != null ? `${sub.on_time_pct}%` : "—"}</p>
+                          </div>
+                          <div className="text-center">
+                            <p className="text-muted-foreground">Budget</p>
+                            <p className="font-semibold text-emerald-400">{sub.budget_accuracy_pct != null ? `${sub.budget_accuracy_pct}%` : "—"}</p>
+                          </div>
+                        </div>
+                        <div className="flex items-center justify-between">
+                          <Badge className={
+                            sub.availability === "available" ? "bg-emerald-500/20 text-emerald-400" :
+                            sub.availability === "limited" ? "bg-amber-500/20 text-amber-400" :
+                            "bg-red-500/20 text-red-400"
+                          }>
+                            {sub.availability || "unknown"}
+                          </Badge>
+                          <Button
+                            size="sm"
+                            variant="ghost"
+                            className="text-xs text-indigo-400 hover:text-indigo-300"
+                            onClick={() => handleSendBidRequestToSub(sub.id)}
+                          >
+                            <Send className="w-3 h-3 mr-1" />Send Bid Request
+                          </Button>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <p className="text-xs text-muted-foreground">No subs found for this trade.</p>
+                )}
+              </>
+            )}
+          </CardContent>
+        </Card>
+      )}
     </div>
   );
 }
