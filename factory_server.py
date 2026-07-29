@@ -3035,6 +3035,12 @@ loadGallery();
             self.handle_blueprint_email()
         elif self.path == '/api/proposals/generate':
             self.handle_proposals_generate()
+        elif self.path == '/api/proposals/templates/update':
+            self.handle_proposals_templates_update()
+        elif self.path == '/api/proposals/team/assign':
+            self.handle_proposals_team_assign()
+        elif self.path == '/api/proposals/quick-bid':
+            self.handle_proposals_quick_bid()
         elif self.path == '/api/proposals/projects/create':
             self.handle_proposals_projects_create()
         elif self.path == '/api/proposals/projects/update':
@@ -3350,17 +3356,405 @@ Use their actual $ numbers throughout."""
             if not selected:
                 selected = [t for t in data.get('templates', []) if t.get('req')][:10]
             doc_id = 'prop-' + secrets.token_hex(6)
+
+            # Build full proposal content for frontend rendering
+            company = data.get('company', {})
+            team = data.get('team', [])
+            team_assignments = data.get('team_assignments', {})
+            project_assignments = team_assignments.get(project_id, [])
+            experience = data.get('experience', [])
+            csi_divisions = data.get('csiDivisions', [])
+            roles = data.get('roles', [])
+
+            # Build a budget breakdown from the project budget + CSI divisions
+            budget_total = float(project.get('budget', 0)) * 1000000  # Convert to dollars
+            budget_breakdown = []
+            if csi_divisions and budget_total > 0:
+                per_div = budget_total / max(len(csi_divisions), 1)
+                for div in csi_divisions[:20]:
+                    budget_breakdown.append({
+                        'id': div.get('id'),
+                        'number': div.get('number'),
+                        'name': div.get('name'),
+                        'amount': round(per_div, 2),
+                        'pct': round(100.0 / max(len(csi_divisions), 20), 1)
+                    })
+
+            # Build assigned team for this project
+            assigned_team = []
+            for assignment in project_assignments:
+                member_id = assignment.get('member_id', '')
+                # Match by name or index
+                member = None
+                for tm in team:
+                    if tm.get('name', '').lower() == member_id.lower():
+                        member = tm
+                        break
+                if member is None:
+                    try:
+                        idx = int(member_id.replace('member-', '')) - 1
+                        if 0 <= idx < len(team):
+                            member = team[idx]
+                    except (ValueError, IndexError):
+                        pass
+                if member:
+                    assigned_team.append({
+                        'name': member.get('name', ''),
+                        'role': assignment.get('role_on_project', member.get('role', '')),
+                        'is_poc': assignment.get('is_poc', False),
+                        'bio': member.get('bio', ''),
+                        'certs': member.get('certs', [])
+                    })
+
+            # Build schedule info (rough estimate based on project type/sqft)
+            sqft = int(project.get('sqft', 0))
+            budget_m = float(project.get('budget', 0))
+            est_duration_weeks = max(4, int(sqft / 1000) + int(budget_m * 2))
+            schedule = {
+                'estimated_duration_weeks': est_duration_weeks,
+                'phases': [
+                    {'name': 'Pre-Construction', 'weeks': max(2, int(est_duration_weeks * 0.15))},
+                    {'name': 'Site Preparation', 'weeks': max(1, int(est_duration_weeks * 0.1))},
+                    {'name': 'Core Construction', 'weeks': max(4, int(est_duration_weeks * 0.5))},
+                    {'name': 'Finish & Closeout', 'weeks': max(2, int(est_duration_weeks * 0.25))},
+                ]
+            }
+
+            # Build selected template pages with content
+            pages_content = []
+            for t in selected:
+                page_data = {
+                    'n': t.get('n'),
+                    'page': t.get('page'),
+                    'cat': t.get('cat'),
+                    'desc': t.get('desc', ''),
+                    'content': self._generate_page_content(t, project, company, team, experience, assigned_team, budget_breakdown, schedule)
+                }
+                pages_content.append(page_data)
+
             self.send_json({
                 'ok': True,
                 'id': doc_id,
-                'project': project.get('name', project_id),
+                'project': project,
+                'project_name': project.get('name', project_id),
                 'templates_used': len(selected),
                 'template_names': [t.get('page') for t in selected],
-                'pages': len(selected),
-                'generated_at': time.strftime('%Y-%m-%d %H:%M')
+                'pages': pages_content,
+                'pages_count': len(selected),
+                'generated_at': time.strftime('%Y-%m-%d %H:%M'),
+                'company': company,
+                'team': team,
+                'assigned_team': assigned_team,
+                'budget_breakdown': budget_breakdown,
+                'schedule': schedule,
+                'experience': experience[:5]
             })
         except Exception as e:
             self.send_json({'ok': False, 'error': str(e)}, 500)
+
+    def _generate_page_content(self, template, project, company, team, experience, assigned_team, budget_breakdown, schedule):
+        """Generate rendered content for a proposal template page."""
+        page_name = template.get('page', '').lower()
+        category = template.get('cat', '').lower()
+
+        if 'cover' in page_name or 'cover page' in page_name:
+            return {
+                'type': 'cover',
+                'title': f'Proposal for {project.get("name", "")}',
+                'subtitle': f'Prepared by {company.get("name", "")}',
+                'date': time.strftime('%B %d, %Y'),
+                'client': project.get('client', ''),
+                'project_name': project.get('name', ''),
+                'budget': f'${float(project.get("budget", 0)):,.1f}M' if float(project.get('budget', 0)) >= 1 else f'${float(project.get("budget", 0)) * 1000:,.0f}K'
+            }
+        elif 'summary' in page_name or 'executive' in page_name:
+            return {
+                'type': 'executive_summary',
+                'project_name': project.get('name', ''),
+                'client': project.get('client', ''),
+                'project_type': project.get('type', ''),
+                'budget': f'${float(project.get("budget", 0)):,.1f}M' if float(project.get('budget', 0)) >= 1 else f'${float(project.get("budget", 0)) * 1000:,.0f}K',
+                'sqft': project.get('sqft', 0),
+                'duration': f'{schedule.get("estimated_duration_weeks", 0)} weeks',
+                'differentiators': [
+                    f'{company.get("years", "")} years of experience',
+                    f'{company.get("projects_completed", "")} projects completed',
+                    f'Licensed: {company.get("license", "")}',
+                    'Dedicated project team with single-point accountability',
+                    'Proven track record of on-time, on-budget delivery'
+                ]
+            }
+        elif 'budget' in page_name or 'scope' in page_name or 'matrix' in page_name:
+            return {
+                'type': 'budget',
+                'total_budget': f'${float(project.get("budget", 0)):,.1f}M' if float(project.get('budget', 0)) >= 1 else f'${float(project.get("budget", 0)) * 1000:,.0f}K',
+                'breakdown': budget_breakdown
+            }
+        elif 'team' in page_name or 'bio' in page_name or 'organizational' in page_name:
+            return {
+                'type': 'team',
+                'assigned_team': assigned_team if assigned_team else [
+                    {'name': m.get('name', ''), 'role': m.get('role', ''), 'bio': m.get('bio', '')[:150]}
+                    for m in team[:4]
+                ]
+            }
+        elif 'company' in page_name or 'overview' in page_name:
+            return {
+                'type': 'company',
+                'name': company.get('name', ''),
+                'license': company.get('license', ''),
+                'services': company.get('services', []),
+                'clients': company.get('clients', []),
+                'sectors': company.get('sectors', []),
+                'founded': company.get('founded', ''),
+                'projects_completed': company.get('projects_completed', '')
+            }
+        elif 'experience' in page_name or 'project' in page_name.lower() and 'understanding' in page_name:
+            return {
+                'type': 'experience',
+                'projects': experience[:6],
+                'project_understanding': {
+                    'name': project.get('name', ''),
+                    'client': project.get('client', ''),
+                    'type': project.get('type', ''),
+                    'sqft': project.get('sqft', 0),
+                    'notes': project.get('notes', '')
+                }
+            }
+        elif 'schedule' in page_name or 'timeline' in page_name:
+            return {
+                'type': 'schedule',
+                'estimated_duration_weeks': schedule.get('estimated_duration_weeks', 0),
+                'phases': schedule.get('phases', [])
+            }
+        elif 'signature' in page_name or 'acceptance' in page_name:
+            return {
+                'type': 'signature',
+                'title': 'Acceptance & Signature',
+                'company_name': company.get('name', ''),
+                'notice': 'This proposal is valid for 30 days from the date shown above. Acceptance constitutes agreement to the terms and conditions outlined herein.'
+            }
+        elif 'letter' in page_name:
+            return {
+                'type': 'cover_letter',
+                'content': f'Dear {project.get("client", "Valued Client")},\n\nThank you for the opportunity to submit this proposal for the {project.get("name", "")} project. {company.get("name", "")} is committed to delivering exceptional quality, on schedule, and within budget.\n\nWe look forward to partnering with you on this exciting project.\n\nSincerely,\n{company.get("name", "")}'
+            }
+        elif 'contents' in page_name or 'table of' in page_name:
+            return {
+                'type': 'toc',
+                'title': 'Table of Contents'
+            }
+        elif 'approach' in page_name or 'risk' in page_name or 'competence' in page_name:
+            return {
+                'type': 'approach',
+                'section': page_name,
+                'description': f'Our approach for {project.get("name", "")} leverages {company.get("years", "")} years of experience in {project.get("type", "construction")} projects.'
+            }
+        elif 'insurance' in page_name or 'certificate' in page_name:
+            return {
+                'type': 'insurance',
+                'title': 'Certificate of Insurance',
+                'note': f'{company.get("name", "")} carries full general liability, workers compensation, and umbrella coverage. Certificate available upon request.'
+            }
+        else:
+            return {
+                'type': 'generic',
+                'page': template.get('page', ''),
+                'category': template.get('cat', '')
+            }
+
+    def handle_proposals_templates_update(self):
+        """POST /api/proposals/templates/update — Update template title, description, reorder."""
+        try:
+            body = json.loads(self.rfile.read(int(self.headers.get('Content-Length', 0))))
+            data = self._load_proposal_data()
+            templates = data.get('templates', [])
+
+            template_id = body.get('template_id')
+            page = body.get('page')
+            desc = body.get('desc')
+            cat = body.get('cat')
+            n = body.get('n')
+
+            if template_id is not None:
+                # Find by n (template number)
+                idx = next((i for i, t in enumerate(templates) if t.get('n') == template_id), None)
+                if idx is None:
+                    # Try matching by page name
+                    idx = next((i for i, t in enumerate(templates) if t.get('page', '').lower() == str(template_id).lower()), None)
+                if idx is None:
+                    self.send_json({'ok': False, 'error': f'Template {template_id} not found'}, 404)
+                    return
+                if page is not None:
+                    templates[idx]['page'] = page
+                if desc is not None:
+                    templates[idx]['desc'] = desc
+                if cat is not None:
+                    templates[idx]['cat'] = cat
+                if n is not None:
+                    templates[idx]['n'] = n
+                updated = templates[idx]
+            elif page is not None:
+                # Find by page name
+                idx = next((i for i, t in enumerate(templates) if t.get('page', '').lower() == page.lower()), None)
+                if idx is None:
+                    self.send_json({'ok': False, 'error': f'Template page "{page}" not found'}, 404)
+                    return
+                if desc is not None:
+                    templates[idx]['desc'] = desc
+                if cat is not None:
+                    templates[idx]['cat'] = cat
+                if n is not None:
+                    templates[idx]['n'] = n
+                updated = templates[idx]
+            else:
+                self.send_json({'ok': False, 'error': 'Provide template_id or page to update'}, 400)
+                return
+
+            data['templates'] = templates
+            self._save_proposal_data(data)
+            self.send_json({'ok': True, 'template': updated})
+        except Exception as e:
+            self.send_json({'ok': False, 'error': str(e)}, 500)
+
+    def handle_proposals_team_assign(self):
+        """POST /api/proposals/team/assign — Assign team members to a project."""
+        try:
+            body = json.loads(self.rfile.read(int(self.headers.get('Content-Length', 0))))
+            project_id = body.get('project_id')
+            assignments = body.get('assignments', [])
+
+            if not project_id:
+                self.send_json({'ok': False, 'error': 'project_id is required'}, 400)
+                return
+
+            data = self._load_proposal_data()
+
+            # Validate project exists
+            projects = data.get('projects', [])
+            project = next((p for p in projects if p.get('id') == project_id), None)
+            if not project:
+                self.send_json({'ok': False, 'error': f'Project {project_id} not found'}, 404)
+                return
+
+            # Validate each assignment has required fields
+            for a in assignments:
+                if not a.get('member_id'):
+                    self.send_json({'ok': False, 'error': 'Each assignment must have a member_id'}, 400)
+                    return
+
+            # Store in team_assignments
+            team_assignments = data.get('team_assignments', {})
+            team_assignments[project_id] = assignments
+            data['team_assignments'] = team_assignments
+            self._save_proposal_data(data)
+
+            self.send_json({
+                'ok': True,
+                'project_id': project_id,
+                'assignments': assignments,
+                'count': len(assignments)
+            })
+        except Exception as e:
+            self.send_json({'ok': False, 'error': str(e)}, 500)
+
+    def handle_proposals_quick_bid(self):
+        """POST /api/proposals/quick-bid — Quick bid generation (condensed 3-section proposal)."""
+        try:
+            body = json.loads(self.rfile.read(int(self.headers.get('Content-Length', 0))))
+            project_id = body.get('project_id', '')
+            data = self._load_proposal_data()
+            project = next((p for p in data.get('projects', []) if p.get('id') == project_id), None)
+            if not project:
+                self.send_json({'ok': False, 'error': f'Project {project_id} not found'}, 404)
+                return
+
+            doc_id = 'qbid-' + secrets.token_hex(6)
+            company = data.get('company', {})
+            team = data.get('team', [])
+            experience = data.get('experience', [])
+            csi_divisions = data.get('csiDivisions', [])
+
+            # Build budget breakdown
+            budget_total = float(project.get('budget', 0)) * 1000000
+            budget_breakdown = []
+            if csi_divisions and budget_total > 0:
+                per_div = budget_total / max(len(csi_divisions), 1)
+                for div in csi_divisions[:20]:
+                    budget_breakdown.append({
+                        'id': div.get('id'),
+                        'number': div.get('number'),
+                        'name': div.get('name'),
+                        'amount': round(per_div, 2),
+                        'pct': round(100.0 / max(len(csi_divisions), 20), 1)
+                    })
+
+            # Build schedule
+            sqft = int(project.get('sqft', 0))
+            budget_m = float(project.get('budget', 0))
+            est_duration_weeks = max(4, int(sqft / 1000) + int(budget_m * 2))
+
+            # 3 condensed sections: Cover, Budget, Signature
+            sections = [
+                {
+                    'section': 'Cover',
+                    'type': 'cover',
+                    'title': f'Quick Bid — {project.get("name", "")}',
+                    'subtitle': f'Prepared by {company.get("name", "")}',
+                    'date': time.strftime('%B %d, %Y'),
+                    'client': project.get('client', ''),
+                    'project_name': project.get('name', ''),
+                    'budget': f'${float(project.get("budget", 0)):,.1f}M' if float(project.get('budget', 0)) >= 1 else f'${float(project.get("budget", 0)) * 1000:,.0f}K',
+                    'project_type': project.get('type', ''),
+                    'sqft': project.get('sqft', 0),
+                    'duration_weeks': est_duration_weeks
+                },
+                {
+                    'section': 'Budget',
+                    'type': 'budget',
+                    'total_budget': f'${float(project.get("budget", 0)):,.1f}M' if float(project.get('budget', 0)) >= 1 else f'${float(project.get("budget", 0)) * 1000:,.0f}K',
+                    'breakdown': budget_breakdown,
+                    'summary': {
+                        'total': float(project.get('budget', 0)),
+                        'sqft': project.get('sqft', 0),
+                        'cost_per_sqft': round(float(project.get('budget', 0)) * 1000000 / max(int(project.get('sqft', 0)), 1), 2),
+                        'estimated_duration': f'{est_duration_weeks} weeks'
+                    }
+                },
+                {
+                    'section': 'Signature',
+                    'type': 'signature',
+                    'title': 'Acceptance & Signature',
+                    'company_name': company.get('name', ''),
+                    'project_name': project.get('name', ''),
+                    'bid_amount': f'${float(project.get("budget", 0)):,.1f}M' if float(project.get('budget', 0)) >= 1 else f'${float(project.get("budget", 0)) * 1000:,.0f}K',
+                    'valid_until': time.strftime('%B %d, %Y', time.localtime(time.time() + 30 * 86400)),
+                    'notice': 'This quick bid is valid for 30 days. Full proposal with detailed scope, schedule, and team information available upon request.',
+                    'prepared_by': company.get('name', ''),
+                    'contact': company.get('phone', ''),
+                    'website': company.get('website', '')
+                }
+            ]
+
+            self.send_json({
+                'ok': True,
+                'id': doc_id,
+                'project': project,
+                'project_name': project.get('name', project_id),
+                'type': 'quick_bid',
+                'sections': sections,
+                'sections_count': len(sections),
+                'generated_at': time.strftime('%Y-%m-%d %H:%M'),
+                'company': company,
+                'experience': experience[:3]
+            })
+        except Exception as e:
+            self.send_json({'ok': False, 'error': str(e)}, 500)
+
+    def _save_proposal_data(self, data):
+        """Save full proposal dataset to persistent JSON."""
+        with open(PROPOSAL_DATA_FILE, 'w') as f:
+            json.dump(data, f, indent=2)
 
     # ─── LOGIN ───
     def handle_login(self):

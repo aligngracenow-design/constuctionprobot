@@ -614,7 +614,8 @@
       "n": 1,
       "page": "Cover Page",
       "cat": "Front Matter",
-      "req": true
+      "req": true,
+      "desc": "Professional cover page with GTB branding"
     },
     {
       "n": 23,
@@ -1143,5 +1144,19 @@
         "electric service - linear feet"
       ]
     }
-  ]
+  ],
+  "team_assignments": {
+    "p1": [
+      {
+        "member_id": "Graham Morris",
+        "role_on_project": "Executive Sponsor",
+        "is_poc": true
+      },
+      {
+        "member_id": "Jim",
+        "role_on_project": "Chief Estimator",
+        "is_poc": false
+      }
+    ]
+  }
 }
