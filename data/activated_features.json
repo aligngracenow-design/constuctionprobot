@@ -21,7 +21,18 @@
       "enabled": false
     },
     {
-      "id": "safety",
+      "id": "client_comms",
+      "name": "Client Communications Tools",
+      "enabled": false
+    },
+    {
+      "id": "marketing",
+      "name": "Marketing Tools",
+      "enabled": false
+    },
+    {
+      "id": "compliance",
+      "name": "Compliance Tools",
       "enabled": false
     }
   ]
