@@ -212,10 +212,10 @@ export default function App() {
 function HeroPage({ onStart, onDashboard, onProposals, onIntelligence, onSettings, onAccountability, onBids }: { onStart: () => void; onDashboard: () => void; onProposals: () => void; onIntelligence: () => void; onSettings: () => void; onAccountability: () => void; onBids: () => void }) {
   return (
     <div className="relative min-h-screen flex flex-col items-center justify-center px-4">
-      {/* Background glow */}
-      <div className="absolute inset-0 overflow-hidden">
-        <div className="absolute -top-40 left-1/2 -translate-x-1/2 w-[800px] h-[600px] bg-emerald-500/10 rounded-full blur-[120px]" />
-        <div className="absolute top-20 right-1/4 w-[400px] h-[400px] bg-indigo-500/10 rounded-full blur-[100px]" />
+      {/* Background glow — responsive sizing so mobile doesn't overflow */}
+      <div className="absolute inset-0 overflow-hidden pointer-events-none">
+        <div className="absolute -top-40 left-1/2 -translate-x-1/2 w-[400px] h-[300px] sm:w-[800px] sm:h-[600px] bg-emerald-500/10 rounded-full blur-[120px]" />
+        <div className="absolute top-20 right-1/4 w-[200px] h-[200px] sm:w-[400px] sm:h-[400px] bg-indigo-500/10 rounded-full blur-[100px] hidden sm:block" />
       </div>
 
       <div className="relative z-10 text-center max-w-2xl">
@@ -233,33 +233,33 @@ function HeroPage({ onStart, onDashboard, onProposals, onIntelligence, onSetting
           A 7-stage assessment that maps your operations, quantifies waste, and designs an AI workforce with measurable ROI.
         </p>
 
-        <div className="flex flex-col sm:flex-row gap-4 justify-center mb-16">
-          <Button size="lg" className="text-lg px-8 py-6 bg-gradient-to-r from-emerald-500 to-emerald-600 hover:from-emerald-400 hover:to-emerald-500 text-emerald-950 font-semibold shadow-lg shadow-emerald-500/20" onClick={onStart}>
+        <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 justify-center mb-12 sm:mb-16">
+          <Button size="lg" className="text-sm sm:text-lg px-4 sm:px-8 py-4 sm:py-6 bg-gradient-to-r from-emerald-500 to-emerald-600 hover:from-emerald-400 hover:to-emerald-500 text-emerald-950 font-semibold shadow-lg shadow-emerald-500/20" onClick={onStart}>
             Begin the Blueprint
-            <ArrowRight className="ml-2 w-5 h-5" />
+            <ArrowRight className="ml-2 w-4 h-4 sm:w-5 sm:h-5" />
           </Button>
-          <Button size="lg" variant="outline" className="text-lg px-8 py-6 border-zinc-700 hover:border-emerald-500/50 hover:text-emerald-400" onClick={onDashboard}>
-            <LayoutDashboard className="mr-2 w-5 h-5" />
+          <Button size="default" className="text-sm sm:text-lg px-4 sm:px-8 py-3 sm:py-6 border-zinc-700 hover:border-emerald-500/50 hover:text-emerald-400" variant="outline" onClick={onDashboard}>
+            <LayoutDashboard className="mr-2 w-4 h-4 sm:w-5 sm:h-5" />
             CEO Brief
           </Button>
-          <Button size="lg" variant="outline" className="text-lg px-8 py-6 border-zinc-700 hover:border-indigo-500/50 hover:text-indigo-400" onClick={onProposals}>
-            <FileText className="mr-2 w-5 h-5" />
+          <Button size="default" className="text-sm sm:text-lg px-4 sm:px-8 py-3 sm:py-6 border-zinc-700 hover:border-indigo-500/50 hover:text-indigo-400" variant="outline" onClick={onProposals}>
+            <FileText className="mr-2 w-4 h-4 sm:w-5 sm:h-5" />
             Proposal Engine
           </Button>
-          <Button size="lg" variant="outline" className="text-lg px-8 py-6 border-zinc-700 hover:border-violet-500/50 hover:text-violet-400" onClick={onIntelligence}>
-            <Brain className="mr-2 w-5 h-5" />
+          <Button size="default" className="text-sm sm:text-lg px-4 sm:px-8 py-3 sm:py-6 border-zinc-700 hover:border-violet-500/50 hover:text-violet-400" variant="outline" onClick={onIntelligence}>
+            <Brain className="mr-2 w-4 h-4 sm:w-5 sm:h-5" />
             Company Intelligence
           </Button>
-          <Button size="lg" variant="outline" className="text-lg px-8 py-6 border-zinc-700 hover:border-emerald-500/30 hover:text-emerald-400" onClick={onSettings}>
-            <Key className="mr-2 w-5 h-5" />
+          <Button size="default" className="text-sm sm:text-lg px-4 sm:px-8 py-3 sm:py-6 border-zinc-700 hover:border-emerald-500/30 hover:text-emerald-400" variant="outline" onClick={onSettings}>
+            <Key className="mr-2 w-4 h-4 sm:w-5 sm:h-5" />
             Integrations
           </Button>
-          <Button size="lg" variant="outline" className="text-lg px-8 py-6 border-zinc-700 hover:border-amber-500/50 hover:text-amber-400" onClick={onAccountability}>
-            <ShieldCheck className="mr-2 w-5 h-5" />
+          <Button size="default" className="text-sm sm:text-lg px-4 sm:px-8 py-3 sm:py-6 border-zinc-700 hover:border-amber-500/50 hover:text-amber-400" variant="outline" onClick={onAccountability}>
+            <ShieldCheck className="mr-2 w-4 h-4 sm:w-5 sm:h-5" />
             Accountability
           </Button>
-          <Button size="lg" variant="outline" className="text-lg px-8 py-6 border-zinc-700 hover:border-emerald-500/50 hover:text-emerald-400" onClick={onBids}>
-            <GitCompare className="mr-2 w-5 h-5" />
+          <Button size="default" className="text-sm sm:text-lg px-4 sm:px-8 py-3 sm:py-6 border-zinc-700 hover:border-emerald-500/50 hover:text-emerald-400" variant="outline" onClick={onBids}>
+            <GitCompare className="mr-2 w-4 h-4 sm:w-5 sm:h-5" />
             Bid Compare
           </Button>
         </div>
