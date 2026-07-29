@@ -128,6 +128,12 @@ AGENTS_DB = os.path.join(DATA_DIR, 'factory_agents.json')
 GRAPHIFY_GRAPH = os.path.join(DATA_DIR, 'graphify-out', 'graph.json')
 # Proposal engine data persistence (editable via UI)
 PROPOSAL_DATA_FILE = os.path.join(DATA_DIR, 'proposal-data.json')
+# Blueprint results persistence
+BLUEPRINT_RESULTS_FILE = os.path.join(DATA_DIR, 'blueprint_results.json')
+# Activated features (8 toggle flags)
+ACTIVATED_FEATURES_FILE = os.path.join(DATA_DIR, 'activated_features.json')
+# Hours log
+HOURS_LOG_FILE = os.path.join(DATA_DIR, 'hours_log.json')
 # Subcontractor directory — synced from Telegram bot, visible on dashboard
 SUBS_FILE = os.path.join(DATA_DIR, 'subs.json')
 # Construction ops data — tasks, punch, RFIs, COs, deliveries, crew, incidents, etc.
@@ -1439,6 +1445,14 @@ class FactoryHandler(PortalMixin, WorkspaceMixin, AIMixin, OpsMixin, EventBusMix
             self.handle_blueprint_get()
         elif self.path.startswith('/api/blueprint') and 'id=' in self.path:
             self.handle_blueprint_get()
+        elif self.path == '/api/blueprint/results':
+            self.handle_blueprint_results_get()
+        elif self.path == '/api/features/status':
+            self.handle_features_status()
+        elif self.path == '/api/hours/log':
+            self.handle_hours_log_get()
+        elif self.path == '/api/integrations/buildertrend/jobs':
+            self.handle_integration_buildertrend_jobs()
         elif self.path.startswith('/api/ops'):
             self.handle_ops_get()
         elif self.path.startswith('/api/events'):
@@ -3135,6 +3149,16 @@ loadGallery();
             self.handle_blueprint_recommend_agents()
         elif self.path == '/api/blueprint/email':
             self.handle_blueprint_email()
+        elif self.path == '/api/blueprint/save':
+            self.handle_blueprint_save()
+        elif self.path == '/api/features/activate':
+            self.handle_features_activate()
+        elif self.path == '/api/plan/upload':
+            self.handle_plan_upload()
+        elif self.path == '/api/hours/log':
+            self.handle_hours_log_post()
+        elif self.path == '/api/integrations/buildertrend/test':
+            self.handle_integration_buildertrend_test()
         elif self.path == '/api/proposals/generate':
             self.handle_proposals_generate()
         elif self.path == '/api/proposals/templates/update':
@@ -4338,6 +4362,213 @@ Use their actual $ numbers throughout."""
                 self.send_json({'error': f'Unknown BuilderTrend action: {action}', 'available': ['health', 'jobs', 'todos/JOB_ID', 'daily-logs/JOB_ID', 'schedule/JOB_ID', 'change-orders/JOB_ID', 'time/JOB_ID']}, 400)
         except Exception as e:
             self.send_json({'error': str(e)[:500]}, 500)
+
+    # ─── Blueprint Results ──────────────────────────────────────
+
+    def handle_blueprint_results_get(self):
+        """GET /api/blueprint/results — read saved blueprint results."""
+        try:
+            if os.path.exists(BLUEPRINT_RESULTS_FILE):
+                with open(BLUEPRINT_RESULTS_FILE) as f:
+                    data = json.load(f)
+            else:
+                data = {}
+            self.send_json(data)
+        except Exception as e:
+            self.send_json({'error': str(e)}, 500)
+
+    def handle_blueprint_save(self):
+        """POST /api/blueprint/save — save blueprint results."""
+        try:
+            body = json.loads(self.rfile.read(int(self.headers.get('Content-Length', 0))))
+            with open(BLUEPRINT_RESULTS_FILE, 'w') as f:
+                json.dump(body, f, indent=2)
+            self.send_json({'ok': True})
+        except Exception as e:
+            self.send_json({'ok': False, 'error': str(e)}, 500)
+
+    # ─── Features Activation ────────────────────────────────────
+
+    def _load_features(self):
+        """Load activated_features.json, seeding defaults if missing."""
+        if not os.path.exists(ACTIVATED_FEATURES_FILE):
+            default_features = [
+                {'id': 'estimating', 'name': 'Estimating', 'enabled': False},
+                {'id': 'bidding', 'name': 'Bidding', 'enabled': False},
+                {'id': 'project_mgmt', 'name': 'Project Management', 'enabled': False},
+                {'id': 'field_ops', 'name': 'Field Operations', 'enabled': False},
+                {'id': 'accounting', 'name': 'Accounting', 'enabled': False},
+                {'id': 'client_comms', 'name': 'Client Communications', 'enabled': False},
+                {'id': 'marketing', 'name': 'Marketing', 'enabled': False},
+                {'id': 'compliance', 'name': 'Compliance', 'enabled': False},
+            ]
+            with open(ACTIVATED_FEATURES_FILE, 'w') as f:
+                json.dump({'features': default_features}, f, indent=2)
+            return default_features
+        with open(ACTIVATED_FEATURES_FILE) as f:
+            data = json.load(f)
+        return data.get('features', [])
+
+    def handle_features_status(self):
+        """GET /api/features/status — return features list."""
+        try:
+            features = self._load_features()
+            self.send_json({'features': features})
+        except Exception as e:
+            self.send_json({'error': str(e)}, 500)
+
+    def handle_features_activate(self):
+        """POST /api/features/activate — toggle a feature on/off."""
+        try:
+            body = json.loads(self.rfile.read(int(self.headers.get('Content-Length', 0))))
+            feature_id = body.get('feature_id')
+            enabled = body.get('enabled', False)
+
+            features = self._load_features()
+            target = next((f for f in features if f['id'] == feature_id), None)
+            if not target:
+                self.send_json({'ok': False, 'error': f'Feature "{feature_id}" not found'}, 404)
+                return
+
+            target['enabled'] = enabled
+            with open(ACTIVATED_FEATURES_FILE, 'w') as f:
+                json.dump({'features': features}, f, indent=2)
+
+            self.send_json({'ok': True, 'feature': target})
+        except Exception as e:
+            self.send_json({'ok': False, 'error': str(e)}, 500)
+
+    # ─── Plan Upload + AI Analysis ──────────────────────────────
+
+    def handle_plan_upload(self):
+        """POST /api/plan/upload — analyze construction plan text via OpenRouter."""
+        try:
+            body = json.loads(self.rfile.read(int(self.headers.get('Content-Length', 0))))
+            text = body.get('text', '')
+
+            if not text:
+                self.send_json({'ok': False, 'error': 'No text provided'}, 400)
+                return
+
+            prompt = (
+                "Analyze this construction plan document. Extract: "
+                "total_square_footage (number), door_count (number), wall_types (array), "
+                "spec_callouts (array), csi_divisions (array of {div, name, estimated_cost}), "
+                "red_flags (array of {issue, severity, detail}). Return ONLY valid JSON."
+            )
+
+            messages = [
+                {'role': 'system', 'content': 'You are a construction document analyst. Return ONLY valid JSON, no markdown.'},
+                {'role': 'user', 'content': f'{prompt}\n\n---\n{text[:10000]}'}
+            ]
+
+            data = json.dumps({
+                'model': 'gpt-4o-mini',
+                'messages': messages,
+                'max_tokens': 2000,
+                'temperature': 0.3,
+            }).encode()
+
+            req = urllib.request.Request('https://openrouter.ai/api/v1/chat/completions',
+                data=data, headers={
+                    'Content-Type': 'application/json',
+                    'Authorization': f'Bearer {OR_KEY}',
+                    'HTTP-Referer': 'https://agentforce.works',
+                    'X-Title': 'ProBot Plan Analysis',
+                })
+            with urllib.request.urlopen(req, timeout=30) as r:
+                result = json.loads(r.read())
+                raw = result['choices'][0]['message']['content']
+
+            # Strip markdown fences if present
+            if raw.startswith('```'):
+                raw = raw.split('\n', 1)[-1].rsplit('```', 1)[0]
+            analysis = json.loads(raw)
+
+            self.send_json({'ok': True, 'analysis': analysis})
+        except json.JSONDecodeError:
+            self.send_json({'ok': False, 'error': 'AI returned malformed JSON', 'raw': raw[:500] if 'raw' in locals() else ''}, 500)
+        except Exception as e:
+            self.send_json({'ok': False, 'error': str(e)}, 500)
+
+    # ─── Hours Log ──────────────────────────────────────────────
+
+    def _load_hours_log(self):
+        """Load hours_log.json, returning empty list if missing."""
+        if not os.path.exists(HOURS_LOG_FILE):
+            return []
+        with open(HOURS_LOG_FILE) as f:
+            data = json.load(f)
+        return data if isinstance(data, list) else []
+
+    def handle_hours_log_post(self):
+        """POST /api/hours/log — append a hours entry."""
+        try:
+            body = json.loads(self.rfile.read(int(self.headers.get('Content-Length', 0))))
+            entry = {
+                'category': body.get('category', ''),
+                'hours_this_week': body.get('hours_this_week', 0),
+                'week_ending': body.get('week_ending', ''),
+            }
+            log = self._load_hours_log()
+            log.append(entry)
+            with open(HOURS_LOG_FILE, 'w') as f:
+                json.dump(log, f, indent=2)
+            self.send_json({'ok': True})
+        except Exception as e:
+            self.send_json({'ok': False, 'error': str(e)}, 500)
+
+    def handle_hours_log_get(self):
+        """GET /api/hours/log — return hours log sorted by week_ending desc."""
+        try:
+            log = self._load_hours_log()
+            log.sort(key=lambda x: x.get('week_ending', ''), reverse=True)
+            self.send_json(log)
+        except Exception as e:
+            self.send_json({'error': str(e)}, 500)
+
+    # ─── BuilderTrend Integration ───────────────────────────────
+
+    def handle_integration_buildertrend_test(self):
+        """POST /api/integrations/buildertrend/test — test a BuilderTrend API key."""
+        try:
+            body = json.loads(self.rfile.read(int(self.headers.get('Content-Length', 0))))
+            api_key = body.get('api_key', '')
+            if not api_key:
+                self.send_json({'ok': False, 'error': 'No api_key provided'}, 400)
+                return
+
+            bt = BuilderTrendClient()
+            result = bt.list_active_jobs(api_key)
+            if isinstance(result, dict):
+                jobs = result.get('data', result.get('results', result.get('jobs', [])))
+            elif isinstance(result, list):
+                jobs = result
+            else:
+                jobs = []
+            self.send_json({'ok': True, 'job_count': len(jobs)})
+        except Exception as e:
+            self.send_json({'ok': False, 'error': str(e)[:500]}, 500)
+
+    def handle_integration_buildertrend_jobs(self):
+        """GET /api/integrations/buildertrend/jobs — list jobs using stored API key."""
+        try:
+            keys_file = os.path.join(DATA_DIR, 'integration_keys.json')
+            if not os.path.exists(keys_file):
+                self.send_json({'ok': False, 'error': 'No integration keys configured'}, 404)
+                return
+            with open(keys_file) as f:
+                keys = json.load(f)
+            api_key = keys.get('buildertrend') or keys.get('bt_api_key', '')
+            if not api_key:
+                self.send_json({'ok': False, 'error': 'BuilderTrend API key not found in integration keys'}, 404)
+                return
+
+            bt = BuilderTrendClient()
+            result = bt.list_active_jobs(api_key)
+            self.send_json(result)
+        except Exception as e:
+            self.send_json({'ok': False, 'error': str(e)[:500]}, 500)
 
     def handle_integration_google(self):
         """GET /api/integrations/google/{action} — Google Workspace API proxy."""

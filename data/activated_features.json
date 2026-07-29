@@ -1,0 +1,10 @@
+{
+  "features": [
+    {"id": "estimating", "enabled": false},
+    {"id": "bidding", "enabled": false},
+    {"id": "project_mgmt", "enabled": false},
+    {"id": "field_ops", "enabled": false},
+    {"id": "accounting", "enabled": false},
+    {"id": "safety", "enabled": false}
+  ]
+}

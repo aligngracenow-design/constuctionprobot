@@ -148,6 +148,21 @@ def money(n):
     try: return f'${float(n):.1f}M'
     except: return '$?M'
 
+# ── Feature gate helper ──
+def _is_feature_enabled(feature_id):
+    """Check if a feature is enabled in activated_features.json.
+    Reads the file live on every call — no restart needed."""
+    _feat_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'data', 'activated_features.json')
+    try:
+        with open(_feat_path) as f:
+            data = json.load(f)
+        for feat in data.get('features', []):
+            if feat.get('id') == feature_id:
+                return feat.get('enabled', False) is True
+    except (FileNotFoundError, json.JSONDecodeError, Exception):
+        pass
+    return False
+
 # ═══════════════════════════════════════════════════════════════
 # BOT COMMANDS
 # ═══════════════════════════════════════════════════════════════
@@ -1366,6 +1381,9 @@ async def process_natural_language(update: Update, context: ContextTypes.DEFAULT
     if any(w in text_lower for w in ['meeting minutes', 'meetings', 'show meetings']):
         context.args = []; await bot_read_only.cmd_meetings(update, context); return
     if any(w in text_lower for w in ['morning', 'am briefing', 'good morning', 'morning brief']):
+        if not _is_feature_enabled('project_mgmt'):
+            await update.message.reply_text("📋 Project Management Agent not activated. Go to probot.works/automation to enable it.")
+            return
         await bot_read_only.cmd_morning(update, context); return
     if any(w in text_lower for w in ['end of day', 'eod', 'wrap up', 'wrap', 'closing out']):
         context.args = []; await bot_read_only.cmd_eod(update, context); return
@@ -1378,6 +1396,9 @@ async def process_natural_language(update: Update, context: ContextTypes.DEFAULT
     if any(w in text_lower for w in ['my role', 'what role', 'my access', 'my permission', 'what can i do']):
         await cmd_myrole(update, context); return
     if any(w in text_lower for w in ['what\'s happening today', 'whats happening today', "what's today", 'whats today', 'today brief', 'daily brief']):
+        if not _is_feature_enabled('project_mgmt'):
+            await update.message.reply_text("📋 Project Management Agent not activated. Go to probot.works/automation to enable it.")
+            return
         await cmd_today(update, context); return
     if any(w in text_lower for w in ['escalate', 'need help', 'urgent', 'emergency']):
         context.args = text.split()[1:] if len(text.split()) > 1 else []
@@ -1429,6 +1450,9 @@ async def process_natural_language(update: Update, context: ContextTypes.DEFAULT
         if trades_found:
             # If multiple trades, search for each one sequentially
             for idx, trade in enumerate(trades_found):
+                if not _is_feature_enabled('estimating'):
+                    await update.message.reply_text("📋 Estimating Agent not activated. Go to probot.works/automation to enable it.")
+                    return
                 context.args = [trade, location]
                 await cmd_findsub(update, context)
                 # Brief separator between multiple trade searches
@@ -1440,6 +1464,9 @@ async def process_natural_language(update: Update, context: ContextTypes.DEFAULT
     
     # Today / daily brief
     if any(w in text_lower for w in ['today', 'daily brief', 'what happened', 'daily report', 'morning brief']):
+        if not _is_feature_enabled('project_mgmt'):
+            await update.message.reply_text("📋 Project Management Agent not activated. Go to probot.works/automation to enable it.")
+            return
         await cmd_today(update, context); return
     
     # Messages
@@ -1451,6 +1478,9 @@ async def process_natural_language(update: Update, context: ContextTypes.DEFAULT
         context.args = text.split()[1:] if len(text.split()) > 1 else []
         await bot_read_only.cmd_myitems(update, context); return
     if any(w in text_lower for w in ['risks', 'risk dashboard', 'show risks', 'what risks', 'risk report', 'any risks']):
+        if not _is_feature_enabled('project_mgmt'):
+            await update.message.reply_text("📋 Project Management Agent not activated. Go to probot.works/automation to enable it.")
+            return
         await bot_read_only.cmd_risks(update, context); return
     if any(w in text_lower for w in ['find me a sub', 'search subs', 'sub directory', 'show subs', 'compare subs']):
         context.args = text.split()[1:] if len(text.split()) > 1 else []

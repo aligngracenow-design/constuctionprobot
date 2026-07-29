@@ -1,4 +1,4 @@
-import { useState, useCallback } from "react";
+import { useState, useCallback, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -6,13 +6,15 @@ import { Textarea } from "@/components/ui/textarea";
 import { Progress } from "@/components/ui/progress";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
-import { ArrowRight, ArrowLeft, Check, Sparkles, Save, LayoutDashboard, Mail, FileText, Brain, Key, ShieldCheck, GitCompare } from "lucide-react";
+import { ArrowRight, ArrowLeft, Check, Sparkles, Save, LayoutDashboard, Mail, FileText, Brain, Key, ShieldCheck, GitCompare, Zap } from "lucide-react";
 import CEODashboard from "./pages/CEODashboard";
 import ProposalEngine from "./pages/ProposalEngine";
 import CompanyIntelligence from "./pages/CompanyIntelligence";
 import IntegrationsSettings from "./pages/IntegrationsSettings";
 import AccountabilityDashboard from "./pages/AccountabilityDashboard";
 import BidComparison from "./pages/BidComparison";
+import AgentAutomation from "./pages/AgentAutomation";
+import PlanReader from "./pages/PlanReader";
 
 /* ═══════════════════════════════════════════════════════════════
    STAGES & QUESTIONS — 7 stages, 34 questions
@@ -181,7 +183,7 @@ const AGENT_CATALOG = [
    APP
    ═══════════════════════════════════════════════════════════════ */
 export default function App() {
-  const [page, setPage] = useState<"hero" | "wizard" | "results" | "dashboard" | "proposals" | "intelligence" | "settings" | "accountability" | "bids">("hero");
+  const [page, setPage] = useState<"hero" | "wizard" | "results" | "dashboard" | "proposals" | "intelligence" | "settings" | "accountability" | "bids" | "automation" | "planning">("hero");
   const [answers, setAnswers] = useState<Record<string, string>>({});
   const [savedId, setSavedId] = useState<string | null>(null);
 
@@ -193,13 +195,15 @@ export default function App() {
 
   return (
     <div className="min-h-screen bg-background">
-      {page === "hero" && <HeroPage onStart={() => setPage("wizard")} onDashboard={() => setPage("dashboard")} onProposals={() => setPage("proposals")} onIntelligence={() => setPage("intelligence")} onSettings={() => setPage("settings")} onAccountability={() => setPage("accountability")} onBids={() => setPage("bids")} />}
+      {page === "hero" && <HeroPage onStart={() => setPage("wizard")} onDashboard={() => setPage("dashboard")} onProposals={() => setPage("proposals")} onIntelligence={() => setPage("intelligence")} onSettings={() => setPage("settings")} onAccountability={() => setPage("accountability")} onBids={() => setPage("bids")} onAutomation={() => setPage("automation")} onPlanning={() => setPage("planning")} />}
       {page === "dashboard" && <CEODashboard onBack={() => setPage("hero")} onAccountability={() => setPage("accountability")} onBidCompare={() => setPage("bids")} />}
       {page === "proposals" && <ProposalEngine onBack={() => setPage("hero")} onBidCompare={() => setPage("bids")} />}
       {page === "intelligence" && <CompanyIntelligence onBack={() => setPage("hero")} />}
       {page === "settings" && <IntegrationsSettings onBack={() => setPage("hero")} />}
       {page === "accountability" && <AccountabilityDashboard onBack={() => setPage("hero")} />}
       {page === "bids" && <BidComparison onBack={() => setPage("hero")} />}
+      {page === "automation" && <AgentAutomation onBack={() => setPage("hero")} />}
+      {page === "planning" && <PlanReader onBack={() => setPage("hero")} onProposals={() => setPage("proposals")} />}
       {page === "wizard" && <BlueprintWizard onComplete={handleComplete} />}
       {page === "results" && <BlueprintResults answers={answers} savedId={savedId} setSavedId={setSavedId} onRestart={() => { setAnswers({}); setPage("hero"); }} />}
     </div>
@@ -209,7 +213,7 @@ export default function App() {
 /* ═══════════════════════════════════════════════════════════════
    HERO PAGE
    ═══════════════════════════════════════════════════════════════ */
-function HeroPage({ onStart, onDashboard, onProposals, onIntelligence, onSettings, onAccountability, onBids }: { onStart: () => void; onDashboard: () => void; onProposals: () => void; onIntelligence: () => void; onSettings: () => void; onAccountability: () => void; onBids: () => void }) {
+function HeroPage({ onStart, onDashboard, onProposals, onIntelligence, onSettings, onAccountability, onBids, onAutomation, onPlanning }: { onStart: () => void; onDashboard: () => void; onProposals: () => void; onIntelligence: () => void; onSettings: () => void; onAccountability: () => void; onBids: () => void; onAutomation: () => void; onPlanning: () => void }) {
   return (
     <div className="relative min-h-screen flex flex-col items-center justify-center px-4">
       {/* Background glow — responsive sizing so mobile doesn't overflow */}
@@ -261,6 +265,14 @@ function HeroPage({ onStart, onDashboard, onProposals, onIntelligence, onSetting
           <Button size="default" className="text-sm sm:text-lg px-4 sm:px-8 py-3 sm:py-6 border-zinc-700 hover:border-emerald-500/50 hover:text-emerald-400" variant="outline" onClick={onBids}>
             <GitCompare className="mr-2 w-4 h-4 sm:w-5 sm:h-5" />
             Bid Compare
+          </Button>
+          <Button size="default" className="text-sm sm:text-lg px-4 sm:px-8 py-3 sm:py-6 border-zinc-700 hover:border-yellow-500/50 hover:text-yellow-400" variant="outline" onClick={onAutomation}>
+            <Zap className="mr-2 w-4 h-4 sm:w-5 sm:h-5" />
+            Automation
+          </Button>
+          <Button size="default" className="text-sm sm:text-lg px-4 sm:px-8 py-3 sm:py-6 border-zinc-700 hover:border-indigo-500/50 hover:text-indigo-400" variant="outline" onClick={onPlanning}>
+            <FileText className="mr-2 w-4 h-4 sm:w-5 sm:h-5" />
+            Plan Reader
           </Button>
         </div>
 
@@ -441,6 +453,38 @@ function BlueprintResults({ answers, savedId, setSavedId, onRestart }: {
   const [saving, setSaving] = useState(false);
   const [emailing, setEmailing] = useState(false);
   const [emailed, setEmailed] = useState(false);
+
+  // Persist blueprint results to server when results page is shown
+  useEffect(() => {
+    (async () => {
+      try {
+        const payload = {
+          categories: roi.categories.map(c => ({
+            key: c.key,
+            label: c.label,
+            before_hrs: c.beforeHrs,
+            count: c.count,
+            reduction: c.reduction,
+            before_total: c.beforeTotal,
+            after_total: c.afterTotal,
+            savings: c.savings,
+            hours_recovered: c.hoursRecovered,
+          })),
+          total_savings: roi.total_savings,
+          total_before_hours: roi.total_before_hours,
+          total_recovered: roi.total_recovered,
+          saved_at: new Date().toISOString(),
+        };
+        await fetch("/api/blueprint/save", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+      } catch {
+        // silently fail — data persistence is best-effort
+      }
+    })();
+  }, []);
 
   const agents = AGENT_CATALOG.filter(a => roi.categories.some(c => c.key === a.role && c.savings > 1000))
     .sort((a, b) => {

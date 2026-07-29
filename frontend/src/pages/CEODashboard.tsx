@@ -4,7 +4,7 @@ import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import { AlertTriangle, CheckCircle2, Clock, DollarSign, Wrench, Brain, Zap, ChevronRight, RefreshCw, ArrowLeft, GitCompare, ShieldCheck, Download } from "lucide-react";
+import { AlertTriangle, CheckCircle2, Clock, DollarSign, Wrench, Brain, Zap, ChevronRight, RefreshCw, ArrowLeft, GitCompare, ShieldCheck, Download, TrendingUp } from "lucide-react";
 
 interface CEODashboardProps {
   onBack: () => void;
@@ -21,6 +21,7 @@ export default function CEODashboard({ onBack, onAccountability, onBidCompare }:
   const [greeting, setGreeting] = useState("Good Morning");
   const [pipeline, setPipeline] = useState({ value: 4200000, activeBids: 18, dueThisWeek: 6, winRate: 38, expectedRevenue: 1600000 });
   const [accountability, setAccountability] = useState<{ totalTasks: number; overdueCount: number; people: { name: string; count: number }[] } | null>(null);
+  const [hoursLog, setHoursLog] = useState<{ totalThisWeek: number; baseline: number; weekEnding: string } | null>(null);
 
   const fetchData = useCallback(async () => {
     setLoading(true);
@@ -80,16 +81,34 @@ export default function CEODashboard({ onBack, onAccountability, onBidCompare }:
     }
   }, []);
 
+  const fetchHoursLog = useCallback(async () => {
+    try {
+      const r = await fetch("/api/hours/log");
+      if (!r.ok) throw new Error("hours log fetch failed");
+      const data = await r.json();
+      const arr = Array.isArray(data) ? data : (data.logs || data.hours || []);
+      if (arr.length > 0) {
+        const totalThisWeek = arr.reduce((sum: number, h: any) => sum + (Number(h.hours_this_week ?? h.hours ?? 0)), 0);
+        const baseline = Number(arr[0].baseline ?? arr[0].blueprint_baseline ?? 160);
+        const weekEnding = arr[0].week_ending || '';
+        setHoursLog({ totalThisWeek, baseline, weekEnding });
+      }
+    } catch (e) {
+      // keep null — section hidden
+    }
+  }, []);
+
   useEffect(() => {
     const h = new Date().getHours();
     setGreeting(h < 12 ? "Good Morning" : h < 17 ? "Good Afternoon" : "Good Evening");
     fetchData();
     fetchPipeline();
     fetchAccountability();
-  }, [fetchData, fetchPipeline, fetchAccountability]);
+    fetchHoursLog();
+  }, [fetchData, fetchPipeline, fetchAccountability, fetchHoursLog]);
 
   // Poll every 60 seconds
-  const fetchAll = useCallback(() => { fetchData(); fetchPipeline(); fetchAccountability(); }, [fetchData, fetchPipeline, fetchAccountability]);
+  const fetchAll = useCallback(() => { fetchData(); fetchPipeline(); fetchAccountability(); fetchHoursLog(); }, [fetchData, fetchPipeline, fetchAccountability, fetchHoursLog]);
   useEffect(() => {
     const id = setInterval(fetchAll, 60000);
     return () => clearInterval(id);
@@ -397,6 +416,56 @@ li{margin-bottom:4px}
               {decisions.length > 0 && (
                 <div className="pt-2">
                   <div className="text-xs text-amber-400/80 font-semibold">Delay impact: ~$18,000</div>
+                </div>
+              )}
+            </CardContent>
+          </Card>
+
+          {/* HOURS RECOVERED */}
+          <Card className="glass border-indigo-500/10 hover:border-indigo-500/30 transition-colors">
+            <CardHeader className="pb-2">
+              <div className="flex items-center gap-2 text-xs text-muted-foreground font-mono uppercase tracking-wider">
+                <TrendingUp className="w-3.5 h-3.5 text-indigo-400" /> Hours Recovered
+              </div>
+            </CardHeader>
+            <CardContent>
+              {hoursLog ? (
+                <div>
+                  <div className="text-3xl font-bold font-mono mb-3">
+                    {hoursLog.totalThisWeek.toFixed(0)}
+                    <span className="text-sm text-muted-foreground font-normal"> hrs</span>
+                  </div>
+                  <div className="space-y-2 text-sm">
+                    <div className="flex justify-between">
+                      <span className="text-muted-foreground">This week logged</span>
+                      <span className="font-mono font-semibold text-emerald-400">{hoursLog.totalThisWeek.toFixed(1)}h</span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span className="text-muted-foreground">Blueprint baseline</span>
+                      <span className="font-mono font-semibold text-muted-foreground">{hoursLog.baseline}h</span>
+                    </div>
+                  </div>
+                  <div className="mt-3 pt-3 border-t border-zinc-800">
+                    <Progress
+                      value={hoursLog.baseline > 0 ? Math.min(100, (hoursLog.totalThisWeek / hoursLog.baseline) * 100) : 0}
+                      className="h-1.5 [&>[data-slot=progress-track]>[data-slot=progress-indicator]]:bg-gradient-to-r [&>[data-slot=progress-track]>[data-slot=progress-indicator]]:from-indigo-500 [&>[data-slot=progress-track]>[data-slot=progress-indicator]]:to-emerald-500"
+                    />
+                    <div className="text-xs text-muted-foreground mt-1">
+                      {hoursLog.totalThisWeek >= hoursLog.baseline
+                        ? `✓ At or above baseline`
+                        : `${((hoursLog.totalThisWeek / hoursLog.baseline) * 100).toFixed(0)}% of baseline`}
+                    </div>
+                  </div>
+                  {hoursLog.weekEnding && (
+                    <div className="text-[10px] text-muted-foreground mt-2 font-mono">
+                      Week ending: {hoursLog.weekEnding}
+                    </div>
+                  )}
+                </div>
+              ) : (
+                <div className="text-center py-4 text-muted-foreground">
+                  <TrendingUp className="w-8 h-8 mx-auto mb-2 opacity-50" />
+                  <p className="text-xs">Connect hours log to track time recovery</p>
                 </div>
               )}
             </CardContent>

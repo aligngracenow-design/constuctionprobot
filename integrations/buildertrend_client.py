@@ -81,6 +81,22 @@ class BuilderTrendClient:
         """GET /v2/jobs/{id}"""
         return self._api('GET', f'/jobs/{job_id}')
 
+    def list_active_jobs(self, api_key):
+        """GET /api/v1/jobs — list active jobs using v1 endpoint with a specific API key.
+
+        Used for testing connectivity with a user-provided key.
+        """
+        url = 'https://api.buildertrend.com/api/v1/jobs'
+        req = urllib.request.Request(url, method='GET')
+        req.add_header('x-api-key', api_key)
+        req.add_header('Accept', 'application/json')
+        try:
+            with urllib.request.urlopen(req, timeout=15) as r:
+                return json.loads(r.read())
+        except urllib.error.HTTPError as e:
+            err_body = e.read().decode(errors='replace')
+            raise BuilderTrendError(f"BuilderTrend GET /api/v1/jobs → HTTP {e.code}: {err_body[:500]}") from e
+
     # ─── 2. To-Dos ─────────────────────────────────────────────
 
     def list_todos(self, job_id=None):

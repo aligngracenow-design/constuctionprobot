@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ProBot Platform — Architecture & Plan</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:#020617;font-family:'JetBrains Mono',monospace;color:#e2e8f0;padding:40px}
+h1{font-size:28px;font-weight:800;margin-bottom:6px;background:linear-gradient(135deg,#34d399,#22d3ee);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.sub{color:#94a3b8;font-size:12px;margin-bottom:30px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-bottom:30px}
+.card{background:#0f172a;border:1px solid #1e293b;border-radius:12px;padding:20px}
+.card h2{font-size:11px;text-transform:uppercase;letter-spacing:.1em;color:#34d399;margin-bottom:12px;border-bottom:1px solid #1e293b;padding-bottom:8px}
+.card h3{font-size:12px;color:#e2e8f0;margin:12px 0 6px}
+.card ul{list-style:none;padding:0}
+.card li{font-size:10px;color:#94a3b8;padding:4px 0;border-bottom:1px solid #0f172a;display:flex;align-items:center;gap:6px}
+.card li::before{content:"›";color:#34d399;font-weight:700}
+.flow{margin-bottom:4px}
+.flow-name{color:#22d3ee;font-weight:600;font-size:11px}
+.flow-detail{color:#64748b;font-size:9px}
+.section{margin-bottom:40px}
+.section h2{font-size:14px;color:#34d399;margin-bottom:12px;border-bottom:1px solid #1e293b;padding-bottom:6px}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.pill{display:inline-block;font-size:9px;padding:2px 8px;border-radius:10px;margin:2px;font-weight:600}
+.pill-green{background:rgba(52,211,153,.15);color:#34d399;border:1px solid rgba(52,211,153,.3)}
+.pill-cyan{background:rgba(34,211,238,.15);color:#22d3ee;border:1px solid rgba(34,211,238,.3)}
+.pill-violet{background:rgba(167,139,250,.15);color:#a78bfa;border:1px solid rgba(167,139,250,.3)}
+.pill-amber{background:rgba(251,191,36,.15);color:#fbbf24;border:1px solid rgba(251,191,36,.3)}
+.pill-rose{background:rgba(251,113,133,.15);color:#fb7185;border:1px solid rgba(251,113,133,.3)}
+.tag{display:inline-block;font-size:8px;padding:2px 6px;border-radius:4px;background:#1e293b;color:#64748b;margin:1px}
+hr{border:0;border-top:1px solid #1e293b;margin:20px 0}
+.verdict{background:linear-gradient(135deg,rgba(52,211,153,.1),rgba(34,211,238,.05));border:1px solid rgba(52,211,153,.3);border-radius:12px;padding:20px;margin-bottom:30px}
+.verdict h2{color:#34d399;font-size:13px;margin-bottom:8px}
+.verdict p{font-size:11px;color:#94a3b8;line-height:1.7}
+.highlight{color:#34d399;font-weight:600}
+.warn{color:#fbbf24}
+@media(max-width:768px){.grid,.two-col{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<h1>ProBot Platform — Architecture & Scope of Work</h1>
+<p class="sub">Green Touch Builders × Visionary Tech Consulting LLC · For Graham Morris · July 2026</p>
+
+<div class="verdict">
+<h2>🧠 The Big Picture: One Platform, One Brain, One Truth</h2>
+<p>
+ProBot is an AI-powered construction operating system. It sits BETWEEN a GC's existing tools (BuilderTrend, QuickBooks, Google Workspace, Bluebeam) and the people who need to make decisions (Graham, Paul, Marty, Sam). It doesn't replace those tools — it connects to them, reads data FROM them, and presents it in one unified command center.<br><br>
+<strong>The core idea:</strong> <span class="highlight">Text ProBot (or talk to it) → it answers from live data → you take action.</span> No logging into 5 different apps. No spreadsheets. One conversation.
+</p>
+</div>
+
+<div class="grid">
+  <div class="card">
+    <h2>📱 How the User Interacts</h2>
+    <h3>Three Ways In</h3>
+    <ul>
+      <li><strong>Telegram Bot</strong> — Text or voice message. "What's on my jobsite today?" "Send the National Theatre proposal." "Find me a concrete sub near Arlington." <span class="warn">(always available, push notifications)</span></li>
+      <li><strong>ProBot.works Web App</strong> — Full dashboard. CEO Brief, Proposal Engine, Bid Comparison, Company Intelligence, Accountability, Integrations. <span class="warn">(deep visual analysis, 22-page proposals)</span></li>
+      <li><strong>AI Brain Chat</strong> — Ask anything. "Show me my pipeline." "Which subs have the best on-time rate?" "What's the status of Peterson Restaurant?" <span class="warn">(live data context injected into every question)</span></li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h2>⚙️ What It Connects To</h2>
+    <ul>
+      <li><strong>BuilderTrend</strong> — Primary daily driver. Jobs, schedules, budgets. ProBot reads & writes.</li>
+      <li><strong>Google Workspace</strong> — Gmail (send proposals), Calendar (meetings), Drive (docs), Meet (transcripts)</li>
+      <li><strong>QuickBooks</strong> — Expenses, line items, financial data</li>
+      <li><strong>Procore</strong> — Project management (secondary)</li>
+      <li><strong>Bluebeam</strong> — PDF markup, takeoffs</li>
+      <li><strong>Microsoft 365</strong> — Email fallback</li>
+      <li><strong>Autodesk Cloud</strong> — Design coordination</li>
+      <li><strong>Monday.com</strong> — Task tracking</li>
+    </ul>
+  </div>
+</div>
+
+<div class="section">
+<h2>📡 The Data Flow — How It All Ties Together</h2>
+<div class="two-col">
+  <div class="card">
+    <h2>1. Discovery Phase</h2>
+    <ul>
+      <li>Company uploads their sub list (CSV bulk import: 100s of subs in one paste)</li>
+      <li>ProBot connects to BuilderTrend → pulls active jobs, schedules, budgets</li>
+      <li>All data lives in JSON files: <span class="tag">proposal-data.json</span> <span class="tag">sub_directory.json</span> <span class="tag">bids.json</span></li>
+      <li>Every page can be accessed via the brain chat for questions</li>
+    </ul>
+  </div>
+  <div class="card">
+    <h2>2. Bid / Proposal Phase</h2>
+    <ul>
+      <li>New project comes in → GC adds it to Pipeline (9 active bids)</li>
+      <li>For each trade: ProBot finds subs by rating × performance × availability</li>
+      <li>Send bid requests → receive bids → compare 3+ per trade</li>
+      <li><strong>Bid Engine</strong> calculates TRUE cost (base + transport + tax), detects anomalies, flags captive manufacturers</li>
+      <li>Scope Gap Matrix shows exactly what each sub includes or excludes</li>
+      <li>Winner → "Add to Proposal" → contract entry created</li>
+    </ul>
+  </div>
+  <div class="card">
+    <h2>3. Proposal Generation</h2>
+    <ul>
+      <li>Select project + templates (32 available, from Cover to Warranty)</li>
+      <li>Pick "Generate Proposal" → 22-page branded GTB document</li>
+      <li>Green gradient cover, CSI budget breakdown, schedule, team bios, insurance cert, signature</li>
+      <li>Editable preview — click any text to edit before download</li>
+      <li>Quick Bid: condensed 3-page version for fast quotes</li>
+      <li>Download as HTML or PDF (print)</li>
+      <li>Send to client (email pipeline)</li>
+    </ul>
+  </div>
+  <div class="card">
+    <h2>4. Build & Accountability</h2>
+    <ul>
+      <li><strong>CEO Brief Dashboard</strong> — 10-second morning view of all active jobs, risks, financial pulse</li>
+      <li><strong>Accountability Dashboard</strong> — Tasks assigned, overdue items, team member load</li>
+      <li><strong>Company Intelligence</strong> — Business development, lead tracking</li>
+      <li>Telegram bot sends daily brief, EOD summary, health checks</li>
+      <li>Cron jobs run automatically: backup, tunnel check, weekly report</li>
+    </ul>
+  </div>
+</div>
+</div>
+
+<div class="section">
+<h2>🔀 Critical Execution Flows (from graph analysis)</h2>
+<div class="grid">
+  <div class="card">
+    <h2>#1 handle_text (Telegram) — 73 nodes, 0.68 criticality</h2>
+    <div class="flow"><span class="flow-name">Text Message</span> <span class="flow-detail">→ RBAC Check → process_natural_language → AI routing → cmd_today / cmd_risks / cmd_findsub / cmd_morning</span></div>
+    <div style="margin-top:8px">
+      <span class="pill pill-amber">Telegram</span>
+      <span class="pill pill-green">RBAC</span>
+      <span class="pill pill-cyan">AI Router</span>
+      <span class="pill pill-violet">Commands</span>
+    </div>
+  </div>
+  <div class="card">
+    <h2>#2 handle_voice (Telegram) — 74 nodes, 0.68 criticality</h2>
+    <div class="flow"><span class="flow-name">Voice Message</span> <span class="flow-detail">→ Speech-to-text → Same AI router as text → Command or chat response</span></div>
+    <div style="margin-top:8px">
+      <span class="pill pill-amber">Telegram</span>
+      <span class="pill pill-cyan">ElevenLabs</span>
+      <span class="pill pill-green">AI</span>
+    </div>
+  </div>
+  <div class="card">
+    <h2>#3 App (React Frontend) — 54 nodes, 0.69 criticality</h2>
+    <div class="flow"><span class="flow-name">Web Browser</span> <span class="flow-detail">→ Hero → 7 pages (Wizard, CEO, Proposals, Intel, Settings, Accountability, Bids) → API calls to factory_server</span></div>
+    <div style="margin-top:8px">
+      <span class="pill pill-cyan">Vite+React+TS</span>
+      <span class="pill pill-green">Tailwind v4</span>
+      <span class="pill pill-violet">shadcn/ui</span>
+    </div>
+  </div>
+  <div class="card">
+    <h2>#4 do_GET/do_POST (Server) — 151/140 nodes, 0.74 criticality</h2>
+    <div class="flow"><span class="flow-name">HTTP Server</span> <span class="flow-detail">→ ThreadingMixIn → FactoryHandler → route → mixin handler → service → JSON store</span></div>
+    <div style="margin-top:8px">
+      <span class="pill pill-green">Python stdlib</span>
+      <span class="pill pill-amber">8 mixins</span>
+      <span class="pill pill-rose">50+ endpoints</span>
+    </div>
+  </div>
+</div>
+</div>
+
+<div class="section">
+<h2>🤖 The Telegram Bot — The "Always On" Access Point</h2>
+<p style="font-size:11px;color:#94a3b8;margin-bottom:12px">The Telegram bot (@ConstructionProBot) is the SMS/text interface to ProBot. It's async (uses python-telegram-bot with PTB v20.x), runs alongside the web server, and shares ALL the same data.</p>
+<div class="two-col">
+  <div class="card">
+    <h2>What It Does</h2>
+    <ul>
+      <li><strong>/cmd_today</strong> — "What's on my jobsite?" → reads ops.json + proposals → returns today's tasks, upcoming deadlines, risk flags</li>
+      <li><strong>/cmd_findsub</strong> — "Find me a concrete sub near Arlington" → searches 69 subs by trade + zip → returns top 3 by rating + availability</li>
+      <li><strong>/cmd_risks</strong> — "Show me red flags" → scans pipeline for overdue bids, expired proposals, high-anomaly sub bids</li>
+      <li><strong>/cmd_morning</strong> — Daily brief → risk score, open items, agent status, overdue tasks</li>
+      <li><strong>Natural Language</strong> — Any text -> process_natural_language -> AI parses intent -> routes to correct command</li>
+      <li><strong>Voice</strong> — Send voice message -> ElevenLabs STT -> same AI routing</li>
+    </ul>
+  </div>
+  <div class="card">
+    <h2>How It Ties Into Everything</h2>
+    <ul>
+      <li><strong>↔ Brain Chat</strong> — Shares the same OpenRouter AI (gpt-4o-mini). Brain context injected into both Telegram AND web chat.</li>
+      <li><strong>↔ Dashboard</strong> — Telegram commands read/write the SAME data files as the web dashboard. Updates via Telegram show on the CEO Brief page instantly.</li>
+      <li><strong>↔ BuilderTrend</strong> — When integrated, Telegram can query BuilderTrend jobs, update statuses, and write back to BuilderTrend from a text message.</li>
+      <li><strong>↔ ProBot.works</strong> — The bot runs on the SAME server. One factory_server.py handles BOTH web API requests AND Telegram bot commands. No separate infrastructure.</li>
+      <li><strong>↔ Cron Jobs</strong> — The bot can deliver cron outputs. Daily brief pops up as a Telegram message at 7am.</li>
+    </ul>
+  </div>
+</div>
+</div>
+
+<div class="section">
+<h2>🎯 ProBot Method™ — The 5-Phase Plan for Graham</h2>
+<div class="two-col">
+  <div class="card" style="border-left:3px solid #34d399">
+    <h2>Phase 1: Discover</h2>
+    <p style="font-size:10px;color:#94a3b8;margin-bottom:8px">✅ DONE</p>
+    <ul>
+      <li>Digital Twin Blueprint assessment (7 stages, 34 questions)</li>
+      <li>9 pipeline projects loaded with budgets and statuses</li>
+      <li>Company profile: Green Touch, team, past projects</li>
+    </ul>
+  </div>
+  <div class="card" style="border-left:3px solid #22d3ee">
+    <h2>Phase 2: Quantify</h2>
+    <p style="font-size:10px;color:#94a3b8;margin-bottom:8px">✅ DONE</p>
+    <ul>
+      <li>69 subcontractors across 16 CSI divisions, rated and tracked</li>
+      <li>Bid comparison engine: true cost, anomaly detection, scope gap analysis</li>
+      <li>CSI 16-division tracker shows exactly which trades need bids</li>
+      <li>Historical bid pricing for cost benchmarking</li>
+    </ul>
+  </div>
+  <div class="card" style="border-left:3px solid #a78bfa">
+    <h2>Phase 3: Design</h2>
+    <p style="font-size:10px;color:#94a3b8;margin-bottom:8px">✅ DONE</p>
+    <ul>
+      <li>22-page professional proposal generator with GTB branding</li>
+      <li>32 templates: cover letter, executive summary, CSI budget, schedule, team bios, contract summary, warranty & terms</li>
+      <li>Editable preview, download as HTML/PDF, send to client</li>
+      <li>Quick Bid for fast quotes (3-page condensed)</li>
+    </ul>
+  </div>
+  <div class="card" style="border-left:3px solid #fbbf24">
+    <h2>Phase 4: Deploy</h2>
+    <p style="font-size:10px;color:#94a3b8;margin-bottom:8px">🔄 IN PROGRESS</p>
+    <ul>
+      <li>BuilderTrend integration — Graham enters API key → ProBot reads jobs</li>
+      <li>Self-service Integrations page for all 8 clients</li>
+      <li>AI Data Chat — brain now answers from live proposal/bid/sub data</li>
+      <li>Cron: daily brief, EOD summary, health checks, backups</li>
+    </ul>
+  </div>
+</div>
+</div>
+
+<div class="section">
+<h2>💡 What's Missing & Should We Simplify?</h2>
+<div class="grid">
+  <div class="card">
+    <h2>Missing (Not Yet Built)</h2>
+    <ul>
+      <li><span class="warn">BuilderTrend write-back</span> — Can read BT now, but can't write status updates yet</li>
+      <li><span class="warn">Send to Client email endpoint</span> — UI exists, backend /api/proposals/send returns 404</li>
+      <li><span class="warn">In-app notifications</span> — No push/notification system for deadlines or bid responses</li>
+      <li><span class="warn">Multi-user login</span> — Currently single-user (password-protected). No per-user roles beyond Telegram RBAC</li>
+      <li><span class="warn">Sub bid response tracking</span> — Bid requests are sent but no auto-follow-up or reminder system</li>
+      <li><span class="warn">Invoice generation</span> — Contracts exist but no billing/invoice from awarded subs</li>
+    </ul>
+  </div>
+  <div class="card">
+    <h2>Should We Simplify? — My Take</h2>
+    <ul>
+      <li><strong>YES — Drop the Client Portal.</strong> It's spec'd (003) but Graham uses Telegram + BuilderTrend. A client portal adds complexity with no clear ROI. Skip it.</li>
+      <li><strong>YES — Drop Microsoft 365 + Autodesk + Monday integrations.</strong> Graham doesn't use them. They just bloat the config page. Focus on BuilderTrend + Google + QuickBooks.</li>
+      <li><strong>YES — Merge Accountability Dashboard into CEO Brief.</strong> Two dashboards for the same person. CEO Brief should BE the accountability dashboard.</li>
+      <li><strong>MAYBE — Remove Blueprint Wizard from the flow.</strong> It's a 34-question assessment that was useful once. After Phase 1, it becomes dead UI. Keep it as a reference page, not a required step.</li>
+      <li><strong>NO — Keep all 3 access methods</strong> (Telegram, Web, Brain Chat). Different moments call for different interfaces. Driving = voice. At desk = web. Curious question = brain chat.</li>
+    </ul>
+  </div>
+</div>
+</div>
+
+<div class="section">
+<h2>📊 Technical Health (from Code Graph)</h2>
+<div class="grid">
+  <div class="card">
+    <h2>Codebase Stats</h2>
+    <ul>
+      <li>114 files parsed, 2,686 functions/classes</li>
+      <li>23,404 edges (connections between them)</li>
+      <li>608 execution flows detected</li>
+      <li>40 code communities</li>
+    </ul>
+  </div>
+  <div class="card">
+    <h2>Risk Areas</h2>
+    <ul>
+      <li><span class="warn">20 untested hotspots</span> — do_GET, FactoryHandler, main, CEODashboard all have zero test coverage</li>
+      <li>High coupling between telegram_bot.py (70 nodes) and bot_helpers.py (10 nodes) — 123 edges</li>
+      <li>factory_server.py is 6,200+ lines in a single file — should be refactored</li>
+    </ul>
+  </div>
+</div>
+</div>
+
+<hr>
+<p style="font-size:10px;color:#475569;text-align:center;margin-top:20px">
+ProBot Platform · Visionary Tech Consulting LLC · ProBot Method™ · Built for Green Touch Builders<br>
+Live: <span style="color:#34d399">https://exhaust-ben-cluster-elegant.trycloudflare.com/app/</span>
+</p>
+
+</body>
+</html>
